@@ -25,7 +25,7 @@ MAG_NOTCH = (187.06, -105.78)    # left: PCB/plate edge notch for a magnet post 
 FOOT_D = 10.5
 TENT_MAG = [(66, -45), (145, -30), (70, -95), (165, -110)]   # left, desk face (2026-11-07, MX only): tent + left/right stacking; right = mirrored so the halves meet bottom to bottom.  Floor >= mag_h + 0.8 there, clear of feet / battery
 MCU_MAG = (190.34, -33.5)      # left: the MCU cover's phi6 magnet (2026-10-24, user): in a top case boss over the XIAO's USB end, a steel disc in the cover
-POCKET_W, POCKET_IN, POCKET_OUT = 17.0, -2.0, CASE_OFF + 0.2   # gasket pocket: width along edge, extent along the tab normal
+POCKET_W, POCKET_IN, POCKET_OUT = 19.0, -2.0, CASE_OFF + 0.2   # gasket pocket: width along edge, extent along the tab normal
 POCKET_R = 1.0      # its corners (the top case slot ends inside the ring: ~3.7 deep -> R >= 0.9)
 POCKET_OUT_B = CASE_OFF + 12.0  # bottom pockets run out past the outline (the back arc is up to ~10 out; their R corners stay outside)
 C2 = 245.84         # right = left mirrored about x = 122.92
@@ -137,7 +137,7 @@ def gasket_pockets(info, out_r=None):
     for t in info:
         a, n, d, m = t['a'], t['n'], t['d'], t['mid']
         P = lambda s, r: tuple(a + d * s + n * r)
-        w = max(POCKET_W, t['width'] + 0.6)
+        w = max(POCKET_W, t['width'] + 2.6)   # +1 per side (2026-11-09: gaskets run oversize)
         s0, s1 = m - w / 2, m + w / 2
         out.append(Polygon([P(s0, POCKET_IN), P(s1, POCKET_IN), P(s1, out_r), P(s0, out_r)]).buffer(-POCKET_R, quad_segs=16).buffer(POCKET_R, quad_segs=16))
     return out
@@ -572,6 +572,7 @@ def tangent_joins(curves, max_deg=15.0):
         a0, a1 = math.atan2(*(ta - cen)[::-1]), math.atan2(*(tb - cen)[::-1])
         d = (a1 - a0) % (2 * math.pi) if s > 0 else -((a0 - a1) % (2 * math.pi))
         mid = cen + r * np.array((math.cos(a0 + d / 2), math.sin(a0 + d / 2)))
+        if math.dist(mid, c[2]) > 1.0: continue                  # the exact fillet went the other way round (EC, 2026-11-26): keep the fit
         out[a] = ('line', out[a][1], tuple(ta)); out[b] = ('line', tuple(tb), out[b][2])
         out[k] = ('arc', tuple(ta), tuple(mid), tuple(tb))
     res = []                                            # drop ~zero lines (Fusion refuses them), joining their neighbours
@@ -593,6 +594,7 @@ def fix_cuts(cuts, base, r=0.0):
             k = min(cuts, key=lambda n: cuts[n].distance(q))
             if cuts[k].distance(q) > 0.05: continue
             g = unary_union([cuts[k], q.buffer(0.05)])
+            if r: g = g.buffer(r, quad_segs=8).buffer(-r, quad_segs=8).buffer(-r, quad_segs=8).buffer(r, quad_segs=8)   # 2026-11-09: the absorbed fin left a R0.07 nub
             cuts[k] = Polygon(max(getattr(g, 'geoms', [g]), key=lambda x: x.area).exterior); grown = True
         if not grown: return cuts
     raise AssertionError('cut fins did not converge')

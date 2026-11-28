@@ -1,11 +1,11 @@
 """production meshes (+ keycaps from the KiCad footprints, PCB from Edge.Cuts) -> site/models/*.txt + manifest.json
-for the product site.  Run: ./venv/bin/python site/build_models.py  A .txt is base64 of raw float32 triangles (x y z * 3 per face; artifacts don't serve .bin),
+for the product site.  Run: ./venv/bin/python site/build_models.py [mx|lp|ec ...]  A .txt is base64 of raw float32 triangles (x y z * 3 per face; artifacts don't serve .bin),
 plate top z = 0, as in production/.  ponytail: keycaps are the same tapered mock as fusion/keycap.py, swap in a real model if the look matters"""
 import base64, json, os, re, sys, zipfile, xml.etree.ElementTree as ET
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + '/..')
 from geo import outline, arcpts, B
-import shapely
+import shapely, shapely.affinity
 from shapely.geometry import LineString
 from shapely.ops import polygonize, unary_union
 from stl import load
@@ -13,7 +13,10 @@ P = HERE + '/../../production/'; OUT = HERE + '/models/'
 PCBS = {'left': 'mx/left/mx.kicad_pcb', 'right': 'mx/right/mx_right.kicad_pcb'}
 # rim above the plate, keycap (bottom, top, height), PCB top, as in pcb_step.py / fusion/keycap.py / stage0.py
 V = {'mx': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.0, stl='tb_placed.stl', cover=(3.9, 3.0), sw_top=(11.0, 11.0), sw_h=5.5),
-     'lp': dict(sfx='_lp', rim=3.3, cap=(18.0, (15.5, 15.5), 3.5), pcb=-2.2, stl='tb_placed_lp.stl', cover=(4.8, 2.5), sw_top=(13.0, 13.0), sw_h=2.8)}
+     'lp': dict(sfx='_lp', rim=3.3, cap=(18.0, (15.5, 15.5), 3.5), pcb=-2.2, stl='tb_placed_lp.stl', cover=(4.8, 2.5), sw_top=(13.0, 13.0), sw_h=2.8),
+     # EC (Topre, left only, make_ec.py): PCB top -5.96 (pcb_gap 4.76), Topre housings as boxes 14.6 x 14 below the plate
+     'ec': dict(sfx='_ec', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0), sw_top=(13.0, 13.0), sw_h=4.0, sides=('left',))}
+EC_PCB = 'ec/main/ec.kicad_pcb'
 BALL_R = 17.0
 # GPL-3.0 mesh: not copied into site/models, the page fetches it from the fork (pinned in trackball/README.md) and moves it
 TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md').read(), re.M)[1] + '/trackballcase_low.stl'
@@ -49,11 +52,17 @@ def cover(spec, z, t):
     poly = max(polygonize(unary_union(lines)), key=lambda p: p.area)
     return extrude(poly, t) + [0, 0, z]
 
-def keys(path):
+def keys(path, fp='Hotswap', shift=(0, 0)):
     txt = open(B + path).read(); out = []
-    for m in re.finditer(r'\(footprint "[^"]*Hotswap[^"]*"(.*?)\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', txt, re.S):
-        out.append((float(m[2]), -float(m[3]), float(m[4] or 0)))
+    for m in re.finditer(r'\(footprint "[^"]*' + fp + r'[^"]*"(.*?)\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', txt, re.S):
+        out.append((float(m[2]) + shift[0], -float(m[3]) + shift[1], float(m[4] or 0)))
     return out
+
+def spec_poly(spec, key):
+    """plan polygon from a spec curve list (one closed loop of lines / arcs)"""
+    segs = json.load(open(HERE + '/../' + spec))[key]
+    lines = [LineString(np.round(arcpts(g[1], g[2], g[3], 8) if g[0] == 'arc' else g[1:], 2)) for g in segs if g[0] in ('line', 'arc')]
+    return max(polygonize(unary_union(lines)), key=lambda p: p.area)
 
 def rrect(w, d, r, n=5):
     pts = []
@@ -101,10 +110,27 @@ def ball_z(t):
         if n > best[0]: best = (n, z)
     return round(float(best[1]), 1)
 
-man = {'parts': {}}
+ONLY = sys.argv[1:]          # e.g. `build_models.py ec`: rebuild only these variants, keep the others in the manifest
+man = json.load(open(OUT + 'manifest.json')) if ONLY else {'parts': {}}
 for vk, c in V.items():
+    if ONLY and vk not in ONLY: continue
     for side, sk in (('left', 'L'), ('right', 'R')):
-        s = c['sfx']; parts = {
+        if side not in c.get('sides', ('left', 'right')): continue
+        s = c['sfx']
+        if vk == 'ec':      # plate / PCB / keys of the EC board, moved into the MX left frame the case is drawn in
+            spec = '%s%s_spec.json' % (side, s); sh = json.load(open(HERE + '/../' + spec))['_ec_shift']
+            plate = spec_poly(spec, 'PLATE_SURFACE').difference(unary_union([shapely.geometry.Point(h[1]).buffer(h[2], 32) for h in json.load(open(HERE + '/../' + spec)).get('PLATE_HOLE', [])]))
+            ks = keys(EC_PCB, 'ecs_pad', sh)
+            parts = {
+                'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),
+                'top': tris_3mf(P + 'case_print/sage60_%s%s_top.3mf' % (side, s)),
+                'cover': cover(spec, *c['cover']),
+                'plate': extrude(plate, 1.2) - [0, 0, 1.2],
+                'pcb': extrude(shapely.affinity.translate(outline(B + EC_PCB)[0], *sh), 1.6) + [0, 0, c['pcb'] - 1.6],
+                'caps': caps(ks, c['cap'], c['rim']),
+                # ponytail: Topre housing = boxes (above the plate, and 14.6 x 14 down to the PCB)
+                'sw': np.vstack([caps(ks, (15.6, c['sw_top'], c['sw_h']), 0), caps(ks, (14.3, (14.3, 14.3), -c['pcb']), c['pcb'])])}
+        else: parts = {
             'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),
             'top': tris_3mf(P + 'case_print/sage60_%s%s_top.3mf' % (side, s)),
             'cover': cover('%s%s_spec.json' % (side, s), *c['cover']),
@@ -113,7 +139,11 @@ for vk, c in V.items():
             'caps': caps(keys(PCBS[side]), c['cap'], c['rim']),
             # ponytail: switch = housing boxes only, no stem or real model
             'sw': np.vstack([caps(keys(PCBS[side]), (15.6, c['sw_top'], c['sw_h']), 0), caps(keys(PCBS[side]), (14.0, (14.0, 14.0), -c['pcb']), c['pcb'])])}
+        if vk == 'mx':     # magnetic tent wedge (tent_3mf.py), placed under the desk face
+            from tent_3mf import tent, tris, placed
+            parts['tent'] = placed(tris(tent(json.load(open(HERE + '/../%s_spec.json' % side)), side)[0]))
         info ={'n': tilt_normal(parts['bottom']).tolist(), 'parts': {}}
+        if 'tent' in parts: info['tn'] = tilt_normal(parts['tent']).tolist()
         lo, hi = parts['top'].reshape(-1, 3).min(0), parts['top'].reshape(-1, 3).max(0)
         info['bbox'] = [lo.round(2).tolist(), hi.round(2).tolist()]
         for k, t in parts.items():

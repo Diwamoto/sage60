@@ -19,6 +19,8 @@ pcb/**/*-backups/
 # Trackball case: GPL-3.0, lives in the fork (case/trackball/README.md)
 case/trackball/*.stl
 production/case_print/trackballcase_low.3mf
+production/case_print/trackballcase_collar_*.3mf
 
 # Local ZMK build output (firmware/zmk/build.sh)
 firmware/zmk/out/
+production/case_print/sage60_right_lp_mock.stl

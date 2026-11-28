@@ -3,7 +3,7 @@ exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
 
 def run(_c):
     spec = json.load(open(SCR + '%s%s_spec.json' % (SIDE, SFX))); R = spec['_rings']
-    mags = [c[1] for c in spec['MAGNETS']]
+    mags = [c[1] for c in spec['MAGNETS' if 'MAGNETS' in spec else 'SCREW_MAG']]
     d = design(DOC); r = d.rootComponent
     ex = r.features.extrudeFeatures
     sk = lambda n: r.sketches.itemByName(n)
@@ -34,7 +34,7 @@ def run(_c):
     extrude('MCU_WALL_CLIP', sk('MCU_RING').profiles.item(0), FO.IntersectFeatureOperation, start=fromE('SHELF_TOP'), dist='shelf_d + mcu_cover_z', bodies=[ring])
     ci = r.features.combineFeatures.createInput(get(), oc([ring])); ci.operation = FO.JoinFeatureOperation
     r.features.combineFeatures.add(ci).name = 'MCU_WALL_JOIN'
-    extrude('MAGNET_CUT', allp('MAGNETS'), FO.CutFeatureOperation, dist='-( mag_h )')
+    if sk('MAGNETS'): extrude('MAGNET_CUT', allp('MAGNETS'), FO.CutFeatureOperation, dist='-( mag_h )')
     # the top case's magnet boss sits on the MCU wall: lowered under it (+ clr)
     extrude('MCU_MAG_CUT', allp('MCU_MAG_CUT'), FO.CutFeatureOperation, start=offS('mcu_cover_z'), dist='-( mcu_mag_h + mcu_mag_floor + clr )', bodies=[get()])
     # the floor is flat at cav_z (MX too since 2026-10-06, the rest is filled); MX: the battery + JST pocket below it
@@ -45,7 +45,14 @@ def run(_c):
     log.append(('F_inner at', [tuple(round(v, 1) for v in edge_info(e, body)['xy']) for e in es]))
     ok, bad = fillet(r, es, 'inner_r', 'FILLET_INNER'); log.append(('F_inner', len(es), bad))
     slot_cuts(r, spec, [get()], '')
-    extrude('GASKET_POCKET_CUT', allp('GASKET_POCKET'), FO.CutFeatureOperation, start=offS('-( plate_t + gasket_t + gasket_pocket )'), dist='gasket_pocket + plate_t + gasket_t - shelf_d')
+    if sk('GASKET_POCKET'):
+        extrude('GASKET_POCKET_CUT', allp('GASKET_POCKET'), FO.CutFeatureOperation, start=offS('-( plate_t + gasket_t + gasket_pocket )'), dist='gasket_pocket + plate_t + gasket_t - shelf_d')
+    if EC:
+        ped = '-( plate_t + pcb_gap + pcb_t + head_clr )'                # pedestal top = under the screw head + washer
+        extrude('TAB_RELIEF_CUT', allp('TAB_RELIEF'), FO.CutFeatureOperation, start=fromE('SHELF_TOP'), dist='-tab_clr', bodies=[get()])
+        extrude('EAR_POCKET_CUT', allp('EAR_POCKET'), FO.CutFeatureOperation, start=fromE('SHELF_TOP'), dist=ped + ' + shelf_d', bodies=[get()])
+        extrude('SCREW_PED', allp('SCREW_PED'), FO.JoinFeatureOperation, start=offS('-cav_z'), dist='cav_z + ' + ped, bodies=[get()])
+        extrude('SCREW_MAG_CUT', allp('SCREW_MAG'), FO.CutFeatureOperation, start=offS(ped), dist='-( mag_t + 0.1 mm )', bodies=[get()])
     v0 = get().volume
     up_into_body = pl('DESK_PLANE').geometry.normal.z > 0
     extrude('FEET_CUT', allp('FEET'), FO.CutFeatureOperation, dist='foot_t' if up_into_body else '-foot_t', bodies=[get()])
@@ -54,6 +61,7 @@ def run(_c):
     log.append(('feet removed cm3', round(v0 - get().volume, 4)))
     if SIDE == 'right':
         extrude('TB_POCKET_CUT', sk('TB_POCKET').profiles.item(0), FO.CutFeatureOperation, start=fromE('SHELF_TOP'), to=pl('TB_SEAT'))
+        extrude('TB_SENSOR_SLOT_CUT', sk('TB_SENSOR_SLOT').profiles.item(0), FO.CutFeatureOperation, start=fromE('TB_SEAT'), dist='-tb_sensor_clr')
         extrude('TB_MAG_CUT', allp('TB_MAGS'), FO.CutFeatureOperation, dist='-tb_mag_h')
         bf = r.features.baseFeatures.add(); bf.name = 'TB_CASE_REF'
         bf.startEdit()

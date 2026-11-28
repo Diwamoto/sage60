@@ -31,6 +31,7 @@ nav a[aria-current=page]{color:var(--ink);font-weight:500}
 .ctl{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;display:flex;gap:2px;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-radius:99px;padding:3px;z-index:2}
 .ctl button{border:0;background:none;border-radius:99px;padding:5px 14px;font-size:.8rem;cursor:pointer;color:var(--mute);min-height:30px}
 .ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
+.evnote{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:14px;z-index:2;max-width:min(420px,70%);font-size:.78rem;line-height:1.5;color:var(--mute);background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-radius:8px;padding:6px 10px}
 .hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:20px;font:400 .72rem var(--mono);color:var(--mute);z-index:2;pointer-events:none}
 .tov{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;padding:7px 18px;background:var(--ink);color:#fff;border-radius:99px;text-decoration:none;font-size:.82rem;font-weight:500}
 #viewer{position:fixed;inset:0;z-index:20;background:var(--bg)}
@@ -117,8 +118,10 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
  <div class="ctl" role="group" aria-label="モデルの切り替え">
   <button type="button" data-v="mx">MX</button>
   <button type="button" data-v="lp">ロープロ</button>
+  <button type="button" data-v="ec">EC</button>
  </div>
  <span class="hint">ドラッグで回転</span>
+ <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中で、左手側だけです。PCB・ハウジング・キーキャップは簡易形状です。</p>
  <a class="tov" href="#viewer" data-go="viewer" hidden>ビュアーで見る</a>
 </div>
 <div id="viewer" hidden><a class="back" href="#home" data-go="home">← ギャラリーに戻る</a></div>
@@ -143,6 +146,10 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
    <section class="step" data-view="tilt">
     <h2 id="tiltH">傾きは、机に当たる面だけで。</h2>
     <p id="tiltP">内部はプレート面を基準に作り、底面だけを 7° で切っています。手前の高さは約 20 mm、奥は約 35 mm です。</p>
+   </section>
+   <section class="step" data-view="tent">
+    <h2 id="tentH">磁石で付く、テント。</h2>
+    <p id="tentP">机側の磁石 4 個に、12° のくさびを吸い付けます。内側が上がり、手首をひねらずに打てます。くさびの裏はゴム足の逃げと鉄の円板の凹みだけです。</p>
    </section>
    <section class="step" data-view="explode">
     <h2>ネジを使わず、磁石で閉じる。</h2>
@@ -228,9 +235,10 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
    <p>バッテリー EEMB 552036（5.5 × 20 × 36）は、JST コネクタの左に横向きで置きます。ここだけ深さ 14.4 mm まで掘り、ほかは埋めています。ロープロは空洞全体がバッテリーの深さ（11.6 mm）です。</p>
   </section>
 
-  <section data-view="tilt" id="docs-tilt" data-toc="傾斜とゴム足">
-   <h2>傾斜とゴム足</h2>
+  <section data-view="tilt" id="docs-tilt" data-toc="傾斜、ゴム足、テント">
+   <h2>傾斜、ゴム足、テント</h2>
    <p>内部はすべてプレート面を基準に作り、底面だけを 7° で切ります。ロープロは傾斜なしです。φ10 のゴム足を机側の四隅の凹みに貼ります。MX は机側に φ6×3 の磁石を 4 個埋め、テントや、裏返した左右どうしの連結に使います。</p>
+   <p>テントは 12° のくさびで、外側の厚さ 3 mm から内側へ厚くなります（最大約 34 mm）。上面は机側の面と同じ形で、磁石の下に φ8.2×0.6 の鉄の円板の凹み、ゴム足の下に φ11.5×1.5 の逃げがあります。試作用の 3MF は <code>case/tent_3mf.py</code> で作ります。ロープロは床が薄いので、はめ込み式の中間ケース経由にする予定です（未作成）。</p>
    <p>上ケースの外壁も机まで下ろし、下端を同じ傾斜で切っています。机の上から下ケースは見えません。</p>
   </section>
 
@@ -279,6 +287,17 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
      <tr><th>トラックボール座面</th><td>−9.0</td><td>−6.2</td></tr>
     </tbody>
    </table></div>
+  </section>
+
+  <section data-view="explode" id="docs-ec" data-toc="EC（東プレ）">
+   <h2>EC（東プレ）</h2>
+   <p>東プレのスイッチを移植する版で、設計中です（左手側だけ）。右上のボタンで切り替えられます。外形は MX 左の外形を 2.6 mm 外へ広げたもので、それ以外もなるべく MX と同じにしています。</p>
+   <ul>
+    <li>PCB は上ケースのボスに M2 で留めます（耳 4 か所と PCB の中 2 か所）。東プレのハウジングはプレートを通って PCB に乗るので、プレートと PCB の間隔はハウジングで決まります。</li>
+    <li>プレートは MX 左と同じ外形で、ガスケットはタブの上だけに置きます。下はガスケット無しで、0.5 mm 浮かせます。</li>
+    <li>下ケースは磁石で付く受け皿です。磁石は各ネジの真下にあり、ネジ頭の鉄のワッシャを吸います。耳の所は下ケースの壁を外まで切り欠き、上ケースの壁で覆います。</li>
+    <li>プレート上面から PCB 上面までは 5.96 mm（鋼 1.2 mm のプレート＋3/16 インチのスペーサー、<a href="https://github.com/tomsmalley/custom-topre-guide">custom-topre-guide</a>）。実測していないので、試作で確かめます。</li>
+   </ul>
   </section>
 
   <section data-view="under" id="docs-cnc" data-toc="CNC と検証">
@@ -337,7 +356,7 @@ SAGE60_LP=1 ./venv/bin/python make_left.py &amp;&amp; SAGE60_LP=1 ./venv/bin/pyt
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const CX = 122.92, CY = -75, RAD = Math.PI / 180;
 // how far each part lifts when exploded, mm
-const LIFT = {bottom:0, tb:32, ball:70, pcb:26, plate:52, sw:52, top:90, cover:124, caps:150};
+const LIFT = {bottom:0, tb:32, ball:70, pcb:26, plate:52, sw:52, top:90, cover:124, caps:150, tent:0};
 // views: focus half (both / L / R), target (production coords of that half, or scene coords for both), azimuth, elevation, distance, explode, hidden parts
 const VIEWS = {
  hero:   {f:'both', t:[0,-4,0],      az:-12, el:46, d:620},
@@ -353,6 +372,7 @@ const VIEWS = {
  switch: {f:'L', t:[190,-52,-2],      az:68,  el:20, d:170},
  ballopen:{f:'R',t:[150,-118,0],      az:40,  el:42, d:240, hide:['top','caps','cover','plate','sw','ball']},
  compare:{f:'R', t:[105,-78,0],       az:-62, el:16, d:420},
+ tent:   {f:'both', t:[0,0,22],      az:-14, el:12, d:700, tent:1},
 };
 const S = {variant:'mx', view:'hero', tx:0,ty:0,tz:0, az:0,el:40,d:560, ex:0, lx:-84,rx:84, rot:1, ua:0,ue:0, first:true};
 const halves = {}; let man, renderer, scene, cam, dirty = true, last = 0;
@@ -392,6 +412,7 @@ function initGL(){
   sw:new THREE.MeshStandardMaterial({color:0x101113, roughness:.5, envMapIntensity:.25}),
   caps:new THREE.MeshStandardMaterial({color:0x121315, roughness:.58, envMapIntensity:.35}),
   tb:new THREE.MeshStandardMaterial({color:0x1b1c1f, roughness:.55, envMapIntensity:.2, side:THREE.DoubleSide}),
+  tent:new THREE.MeshStandardMaterial({color:0x3a3d42, roughness:.7, envMapIntensity:.15, side:THREE.DoubleSide}),
   ball:new THREE.MeshPhysicalMaterial({color:0x0b3fb0, roughness:.2, clearcoat:1, clearcoatRoughness:.08, envMapIntensity:.5}),
  };
  new ResizeObserver(resize).observe($('#stage'));
@@ -414,9 +435,8 @@ async function stlPositions({url, at}){
 async function loadVariant(v){
  const out = {};
  for (const [side, k] of [['left','L'],['right','R']]){
-  const info = man.parts[v+k], H = new THREE.Group(), T = new THREE.Group(), meshes = {};
-  // tilt so the desk face lies flat, centred on the half
-  T.quaternion.setFromUnitVectors(new THREE.Vector3(...info.n), new THREE.Vector3(0,0,-1));
+  const info = man.parts[v+k]; if (!info) continue;   // EC: left only
+  const H = new THREE.Group(), T = new THREE.Group(), meshes = {};
   H.add(T);
   const add = (part, pos) => {
    let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -431,11 +451,14 @@ async function loadVariant(v){
   ]);
   if (info.ball){ const [x,y,z,r] = info.ball, b = new THREE.Mesh(new THREE.SphereGeometry(r,64,48), scene.userData.M.ball); b.position.set(x,y,z); b.userData.z0 = z; meshes.ball = b; }
   for (const m of Object.values(meshes)){ m.castShadow = m.receiveShadow = true; T.add(m); }
-  // desk height: lowest point of the bottom case after the tilt
-  const box = new THREE.Box3(); H.updateMatrixWorld(true);
-  for (const part of ['bottom','top']) box.expandByObject(meshes[part]);
-  H.userData = {T, meshes, z0:-box.min.z};
-  H.position.z = -box.min.z; H.visible = false; scene.add(H);
+  // tilt so the desk face (or the tent's) lies flat; height: lowest point of what stands on the desk
+  const seat = (n, parts) => {
+   T.quaternion.setFromUnitVectors(new THREE.Vector3(...n), new THREE.Vector3(0,0,-1)); H.position.z = 0; H.updateMatrixWorld(true);
+   const box = new THREE.Box3(); for (const part of parts) box.expandByObject(meshes[part]);
+   return {q:T.quaternion.clone(), z:-box.min.z};
+  };
+  H.userData = {T, meshes, tent:info.tn && seat(info.tn, ['tent']), desk:seat(info.n, ['bottom','top'])};
+  H.position.z = H.userData.desk.z; H.visible = false; scene.add(H);
   out[k] = H;
  }
  halves[v] = out;
@@ -446,16 +469,24 @@ function layout(){
  const hs = halves[S.variant]; if (!hs) return;
  for (const v in halves) for (const k in halves[v]) halves[v][k].visible = v === S.variant;
  const place = (H, x, rot) => {
+  const o = (viewOf(S.view).tent && H.userData.tent) || H.userData.desk;
+  H.userData.T.quaternion.copy(o.q); H.position.z = o.z;
   H.rotation.z = rot; H.position.x = x; H.position.y = 0;
   H.updateMatrix(); const c = CENTER.clone().applyQuaternion(H.userData.T.quaternion).applyAxisAngle(new THREE.Vector3(0,0,1), rot);
   H.position.x -= c.x; H.position.y -= c.y;
  };
- place(hs.L, S.lx, -S.rot*9*RAD); place(hs.R, S.rx, S.rot*9*RAD);
- const V = VIEWS[S.view], hide = V.hide || [];
- for (const k of ['L','R']) for (const [part, m] of Object.entries(hs[k].userData.meshes)){
-  const lift = LIFT[part]*S.ex; m.visible = !hide.includes(part);
+ if (hs.L) place(hs.L, S.lx, -S.rot*9*RAD); if (hs.R) place(hs.R, S.rx, S.rot*9*RAD);
+ const V = viewOf(S.view), hide = V.hide || [];
+ for (const k of ['L','R']) if (hs[k]) for (const [part, m] of Object.entries(hs[k].userData.meshes)){
+  const lift = LIFT[part]*S.ex; m.visible = !hide.includes(part) && (part !== 'tent' || !!V.tent);
   if (part === 'ball') m.position.z = m.userData.z0 + lift; else m.position.z = lift;
  }
+}
+const C2 = 245.84;
+function viewOf(n){
+ const V = VIEWS[n], hs = halves[S.variant];
+ if (!hs || hs[V.f] || V.f === 'both' || V.f !== 'R') return V;
+ return {...V, f:'L', t:[C2 - V.t[0], V.t[1], V.t[2]], az:-V.az, hide:[...(V.hide||[]), 'tb', 'ball']};
 }
 function targetOf(V){
  const hs = halves[S.variant];
@@ -466,7 +497,7 @@ function targetOf(V){
 function frame(){
  requestAnimationFrame(frame);
  const now = performance.now(), dt = Math.min(.2, (now-last)/1000); last = now;
- const V = VIEWS[S.view], k = S.first || matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1-Math.exp(-dt*6);
+ const V = viewOf(S.view), k = S.first || matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1-Math.exp(-dt*6);
  const go = (n, to) => { const d = to - S[n]; if (Math.abs(d) > 1e-3){ S[n] += d*k; dirty = true; } else S[n] = to; };
  go('lx', V.f==='R' ? -520 : V.f==='L' ? 0 : -84); go('rx', V.f==='L' ? 520 : V.f==='R' ? 0 : 84); go('rot', V.f==='both'?1:0);
  go('ex', V.ex||0); go('az', V.az); go('el', V.el); go('d', V.d);
@@ -511,9 +542,13 @@ st.addEventListener('pointermove', e => {
 // variant
 async function setVariant(v){
  S.variant = v; for (const b of $$('.ctl button')) b.setAttribute('aria-pressed', b.dataset.v===v);
- $('#tiltH').textContent = v==='mx' ? '傾きは、机に当たる面だけで。' : 'ロープロは、水平で薄く。';
- $('#tiltP').textContent = v==='mx' ? '内部はプレート面を基準に作り、底面だけを 7° で切っています。手前の高さは約 20 mm、奥は約 35 mm です。'
+ $('#tiltH').textContent = v==='lp' ? 'ロープロは、水平で薄く。' : '傾きは、机に当たる面だけで。';
+ $('#tiltP').textContent = v!=='lp' ? '内部はプレート面を基準に作り、底面だけを 7° で切っています。手前の高さは約 20 mm、奥は約 35 mm です。'
   : 'ロープロは傾斜なしで、ケースの高さは 15.1 mm です。XIAO のカバーをケーブルの成形部の上に通すため、MCU の部分だけ 20.4 mm の台になっています。';
+ $('#tentH').textContent = v==='mx' ? '磁石で付く、テント。' : 'テントは、MX から。';
+ $('#evNote').hidden = v !== 'ec';
+ $('#tentP').textContent = v==='mx' ? '机側の磁石 4 個に、12° のくさびを吸い付けます。内側が上がり、手首をひねらずに打てます。くさびの裏はゴム足の逃げと鉄の円板の凹みだけです。'
+  : 'ロープロは床が薄く磁石を埋められないので、はめ込み式の中間ケース経由でテントを付ける予定です（未作成）。';
  if (renderer && !halves[v]) await loadVariant(v);
  dirty = true;
 }
@@ -571,7 +606,8 @@ for (const b of $$('.ctl button')) b.setAttribute('aria-pressed', b.dataset.v===
  try {
   initGL();
   man = await (await fetch('models/manifest.json')).json();
-  await loadVariant('mx'); S.first = true; dirty = true;
+  const qv = new URLSearchParams(location.search).get('v');   // ?v=ec opens that variant
+  await loadVariant('mx'); if (['lp','ec'].includes(qv)) await setVariant(qv); S.first = true; dirty = true;
  } catch (e) {
   console.error(e);
   st.insertAdjacentHTML('beforeend','<div id="fail">3D モデルを表示できませんでした。このブラウザで WebGL が使えるか確認してください。</div>');

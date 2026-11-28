@@ -1,5 +1,5 @@
 """right case geometry = left mirrored (x' = 245.84 - x) + trackball changes -> right_spec.json, tb_placed.stl, right_geo.png"""
-import json, pickle, struct
+import json, pickle, struct, math, sys
 from casegeo import *
 from shapely.geometry import MultiPolygon
 from make_left import build_left
@@ -7,15 +7,19 @@ from tb import tb_tris, footprint, TBX, TBY
 
 TB_ZREL0 = 2.0 + PLATE_T + PCB_GAP + 0.3 + 3.7   # Fusion z = STL z_rel - this (case bottom z_rel 2 -> TB_SEAT = -(plate_t+pcb_gap+tb_gap+tb_leg_h))
 TB_CLR, BALL_R = 0.5, 17.0
+TB_TOP_CLR = 0.2   # top case hole around the trackball case / ball (0.5 + ball 1.0 left a gap showing the PCB, 2026-11-09)
+BALL_ZC, BALL_CLR = 8.9, 2.0   # ball centre z (sphere fit to the cup), its clearance where it pokes out of the cup over the bottom case
 SHELF_REL = TB_ZREL0 - PLATE_T          # z_rel of the shelf top (-shelf_d)
-X_R, RIM = 168.0, 5.5               # thumb access: right limit, rim kept along the thumb cluster (4 -> 5.5: the top case rim was < 3 mm beside the keycaps)
+X_R, RIM = 168.0, 5.5   # X_R: capped at the trackball hole's right edge below (2026-11-09, user: no gap right of the sensor housing); thumb access: right limit, rim kept along the thumb cluster (4 -> 5.5: the top case rim was < 3 mm beside the keycaps)
 MAG_A2 = (C2 - MAG_NOTCH[0], MAG_NOTCH[1])     # magnet in the right PCB's notch = the shared plate's notch flipped (notch_fillet.py)
 MAG_B = (185.5, -110.5)                       # magnet at the right front corner; the outline grows round it (2026-10-05)
 HULL_X0 = 110.0                               # the front right of this is one convex hull (2026-10-28)
 import os
 DEBUG = os.environ.get('DEBUG') == '1'
 THIN_TOP, THIN_BOT = 3.0, 2.0       # around the trackball, top / bottom case parts narrower than this are cut away (slivers where the cuts meet the outline)
-TB_SCREWS = [(TBX + 9.59, TBY - 7.72), (TBX + 9.59, TBY + 8.48)]   # hex bosses of the trackball case = its two magnets (2026-10-29, were M1.7 screws; tb_socket_cut.py)
+TB_MAGS_OLD = [(TBX + 9.59, TBY - 7.72), (TBX + 9.59, TBY + 8.48)]   # hex bosses of the trackball case = its two magnets (2026-10-29, were M1.7 screws; tb_socket_cut.py)
+TB_MAG_SHIFT = 1.5   # (2026-11-11) magnets moved this far out from the ball axis: their pockets opened into the cup (0.8 lid needs 1.4 / 0.9)
+TB_SCREWS = [(TBX + (x - TBX) * (1 + TB_MAG_SHIFT / math.hypot(x - TBX, y - TBY)), TBY + (y - TBY) * (1 + TB_MAG_SHIFT / math.hypot(x - TBX, y - TBY))) for x, y in TB_MAGS_OLD]
 TB_CB_D = 3.6                       # (feet keep-out round them)
 FRONT_LOW_R = 2.0                   # lowered frame in front of the trackball: corner R
 TB_FRONT_LIP = 4.0      # TB_FRONT_LOW under the thumb keys: this far outside their opening's front edge
@@ -23,6 +27,11 @@ TB_FRONT_X0 = 88.0      # ... from the trackball side to this x, then out square
 TB_FRONT_LOW_GAP = 3.0  # ... or until this far from the wall, if that comes first
 THUMB_FRONT = (0.966, 0.259)   # direction of the thumb keys' front edge
 FRONT_N = ((-0.431, -0.902), (0.888, -0.459))   # outward normals of the outline's left / right edges beside the trackball
+# J1 tongue, its socket and the sensor board move down with the PCB on the gaskets and hit the bottom case when typing (2026-11-10,
+# user: worst on right shift / slash): this much room round the tongue and the socket, and a slot TB_SENSOR_SLOT (tb_sensor_clr deep)
+# under the sensor board's bottom edge, which sat on TB_SEAT.  The slot keeps CLR on its -x side: the trackball case's frame is 0.4 off
+SENSOR_CLR, SENSOR_SLOT_D = 1.0, 1.5   # SENSOR_SLOT_D = Fusion tb_sensor_clr
+YC_J1, SB_X0, SB_X1, SOCK_X1, SB_HALF = -122.395, 157.34, 158.94, 163.14, 11.0   # fusion/stage6.py: J1 row, sensor board, socket face
 
 def opening_rounded(p, r):
     p = p.buffer(-r, quad_segs=16).buffer(r, quad_segs=16)
@@ -36,6 +45,8 @@ def build_right():
     tabs, body, info = tabs_and_body(plate, pcb)
     # sharp corners where the PCB is convex, the PCB's own fillets where it is concave
     cav = Polygon(unary_union([spcb.buffer(0.3, join_style=2, mitre_limit=10), pcb.buffer(0.3, quad_segs=16)]).exterior).simplify(0.002)
+    tongue = pcb.intersection(box(160, -140, 175, -105.5))                       # J1 tongue (x 163.4..169.9)
+    cav = Polygon(unary_union([cav, tongue.buffer(SENSOR_CLR, quad_segs=16)]).exterior)
     assert cav.contains(pcb.buffer(0.1)), 'cavity does not clear the PCB'
     # trackball case footprints
     t = tb_tris()
@@ -43,14 +54,18 @@ def build_right():
     fp_lo = footprint(t, zmax=SHELF_REL)
     fp_hi = footprint(t, zmin=SHELF_REL)
     # top case hole (above the shelf) and bottom pocket (shelf -> seat) for the trackball case, R1.5 on the solid's inner corners
-    h = unary_union([fp_hi, Point(TBX, TBY).buffer(BALL_R, quad_segs=32)])
+    h = unary_union([fp_hi, Point(TBX, TBY).buffer(BALL_R + 0.3 - TB_TOP_CLR, quad_segs=32)])   # ball + 0.3 (its section in the top case is <= BALL_R)
     h = Polygon(max(getattr(h, 'geoms', [h]), key=lambda g: g.area).exterior)
-    tbhole = opening_rounded(h.buffer(TB_CLR, quad_segs=16).buffer(2, quad_segs=16).buffer(-2, quad_segs=16), 1.5)
+    tbhole = opening_rounded(h.buffer(TB_TOP_CLR, quad_segs=16).buffer(2, quad_segs=16).buffer(-2, quad_segs=16), 1.5)
     pocket = opening_rounded(fp_lo.buffer(TB_CLR, quad_segs=16).buffer(1.5, quad_segs=16).buffer(-1.5, quad_segs=16), 1.5)
     # J1's round-pin socket on the sensor board (fusion/stage6.py) reaches 0.27 below the PCB top over the tongue's cut-out: in the
     # pocket with CLR all round (the pocket's fit alone grazed its corner in LP).  The sensor board's bottom edge is then on TB_SEAT,
     # level with the trackball case's legs at its ends (no slot under it: it would undercut the legs)
-    pocket = unary_union([pocket, box(158.94 - CLR, -122.395 - 8.89 - CLR, 163.14 + CLR, -122.395 + 8.89 + CLR)])
+    pocket = unary_union([pocket, box(SB_X1 - CLR, YC_J1 - 8.89 - SENSOR_CLR, SOCK_X1 + SENSOR_CLR, YC_J1 + 8.89 + SENSOR_CLR)])
+    # only under the board (the socket hangs 4 above TB_SEAT): reaching the cavity left a 0.1 wedge between them.  R0.7 >= cnc_r(1.5)
+    sensor_slot = box(SB_X0 - CLR, YC_J1 - SB_HALF - 0.5, SB_X1 + SENSOR_CLR, YC_J1 + SB_HALF + 0.5).buffer(-0.7).buffer(0.7, quad_segs=16)   # +x SENSOR_CLR (2026-11-11, FDM: 0.3 too tight); -x CLR: the frame is 0.4 off; ends 0.5: the legs
+    frame = footprint(t, zmax=2.05)                     # the trackball case's bottom face on TB_SEAT
+    assert sensor_slot.intersection(frame).area < 1e-3, 'sensor slot undercuts the trackball case'
     # top ring opening: plate body + open_clr, keycaps + KEY_CLR, trackball hole -> the top case covers the bare PCB around the trackball
     caps = unary_union(keycaps(B + 'mx/right/mx_right.kicad_pcb')).buffer(2.5, join_style=2).buffer(-2.5, join_style=2)
     keyhole = opening_rounded(unary_union([body.buffer(OPEN_CLR, quad_segs=16), caps.buffer(KEY_CLR - GUARD_R, join_style=2).buffer(GUARD_R, quad_segs=16)]), 1.5)
@@ -85,7 +100,7 @@ def build_right():
     d = (b - a) / np.linalg.norm(b - a); n = np.array((-d[1], d[0]))
     if n[0] < 0: n = -n
     c = a + n * RIM; top = c + d * ((-95 - c[1]) / d[1])
-    access = opening_rounded(Polygon([tuple(top), tuple(c), (c[0], -220), (X_R, -220), (X_R, -95)]), 2.0)
+    access = opening_rounded(Polygon([tuple(top), tuple(c), (c[0], -220), (min(X_R, tbhole.bounds[2]), -220), (min(X_R, tbhole.bounds[2]), -95)]), 2.0)
     # magnet B at the right front corner (2026-10-05, user: a bump just big enough for it is fine)
     keep0 = unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [access.buffer(3.0), tbhole.buffer(1.0), pocket.buffer(1.0), post.buffer(10)])
     mag_b, ext = magnet_bump(ext, opening, cavity, keep0, MAG_B)
@@ -95,6 +110,9 @@ def build_right():
     # the trackball and row 4 that left 2-4 mm strips, hard to print -> dropped 2026-10-04, the PCB edge shows there.)
     # In front of the ball centre the case encloses the trackball case (2026-10-04).
     access_cut = opening_rounded(access.intersection(box(0, TBY, 250, 0)), 2.0)
+    # (2026-11-09) the ball pokes out of the cup beside the notch's straight line and grazed the bottom case's top (121.9, -126.2):
+    # the whole trackball opening goes down to the deck (2026-11-09, user: no step showing beside the ball; tbhole holds the ball + BALL_CLR)
+    access_cut = unary_union([access_cut, opening_rounded(tbhole.intersection(case.buffer(-THIN_BOT - 0.5)), 2.5)])
     # cut away what is left thinner than THIN near the trackball: top case (ring + skirt) and the bottom above the deck share TB_ACCESS,
     # the bottom below the deck goes into TB_POCKET.  CNC: TB_ACCESS goes through the whole top case (R for its height), the pocket
     # is ~8 deep (RING_R), and where the pocket meets the cavity the corners get reliefs too.
@@ -155,7 +173,9 @@ def build_right():
     Q, Ql = on(T[0]), on(x)
     (r0, r1) = ends[1]
     w = np.array(wo.interpolate(wo.project(Point(*Ql))).coords[0]); o = (w - Ql) / np.linalg.norm(w - Ql)
-    front_low = opening_rounded(Polygon([tuple(T), tuple(Q), tuple(Ql), tuple(Ql + 40 * o), (Ql[0] + 40 * o[0], -250), (r1[0], -250), r1, r0]), FRONT_LOW_R)
+    # (2026-11-17, user: no step under the thumb, one straight edge -- design over thumb room) straight from T out square to the wall
+    n0 = np.array(FRONT_N[0]); Tw = np.array(T) + 60 * n0
+    front_low = opening_rounded(Polygon([tuple(T), tuple(Tw), (Tw[0], -250), (r1[0], -250), r1, r0]), FRONT_LOW_R)
     # J1 header + round-pin socket (fusion/stage6.py: socket on the sensor board's +x face 158.94, header leads into J1 at x 166.64,
     # pins y -122.395 +- 8.89) stand 2.27 above the PCB: in LP that is above the top ring's underside -> a pocket there (stage4 J1_RELIEF)
     j1_relief = box(158.94 - CLR, -122.395 - 8.89 - CLR, 166.64 + 0.25 + CLR, -122.395 + 8.89 + CLR).buffer(-1.0).buffer(1.0, quad_segs=16)
@@ -192,6 +212,9 @@ if __name__ == '__main__':
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
     spec['TB_ACCESS'] = sum([fit('TB_ACCESS', g) for g in getattr(G['access_cut'], 'geoms', [G['access_cut']])], [])
     spec['TB_FRONT_LOW'] = fit('TB_FRONT_LOW', G['front_low'])
+    assert G['sensor_slot'].within(unary_union([G['pocket'], G['cavity']]).buffer(-0.05)), 'sensor slot leaves the pocket'
+    assert -TB_ZREL0 + 2.0 - SENSOR_SLOT_D - desk_z(G['sensor_slot'].bounds[1]) >= FLOOR_T, 'sensor slot too close to the desk'
+    spec['TB_SENSOR_SLOT'] = fit('TB_SENSOR_SLOT', G['sensor_slot'])
     if LP: spec['J1_RELIEF'] = fit('J1_RELIEF', G['j1_relief'])
     spec['TB_MAGS'] = [('circle', p, MAG_D / 2) for p in TB_SCREWS]
     spec['GASKET_POCKET'] = sum([fit('GASKET_POCKET', p) for p in G['pockets_b']], [])
@@ -218,6 +241,12 @@ if __name__ == '__main__':
     a = np.frombuffer(bytes(d[84:84 + 50 * n]), dtype=np.dtype([('n', '<3f4'), ('v', '<9f4'), ('a', '<u2')])).copy()
     v = a['v'].reshape(-1, 3); v += np.array([TBX, TBY, -TB_ZREL0], dtype=np.float32); a['v'] = v.reshape(-1, 9)
     open('tb_placed%s.stl' % SFX, 'wb').write(bytes(d[:84]) + a.tobytes())
+    if not LP:   # (2026-11-17) MX: the cup drawn from scratch (trackball/tb_collar.py, D3) instead of trackballcase_low
+        sys.path.insert(0, 'trackball'); import tb_collar as C
+        m = C.build(*C.VARIANTS['D3'])[0].translate(tuple(C.REST + [TBX, TBY, 0])).to_mesh()
+        tri = np.array(m.vert_properties)[:, :3][np.array(m.tri_verts)]
+        b = np.zeros(len(tri), dtype=a.dtype); b['v'] = tri.reshape(-1, 9)
+        open('tb_placed.stl', 'wb').write(bytes(80) + struct.pack('<I', len(b)) + b.tobytes())
     try: import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     except ImportError: print('no matplotlib (requirements-debug.txt): right%s_geo.png not written' % SFX); raise SystemExit
     fig, ax = plt.subplots(figsize=(18, 14))

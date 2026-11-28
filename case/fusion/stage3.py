@@ -24,8 +24,8 @@ def run(_c):
     # TOP_RING : outer = CASE_OUTER + clr, inner = keys opening U trackball hole
     s = r.sketches.add(XY); s.name = 'TOP_RING'; proj_offset(s, ['clr']); draw(s, spec['TOP_RING_INNER'])
     for n in ['TOP_MCU_OPEN', 'TOP_MAG']:
-        s = new_sketch(r, n, XY, spec[n])
-    for c in s.sketchCurves.sketchCircles:
+        if n in spec: s = new_sketch(r, n, XY, spec[n])
+    for c in (s.sketchCurves.sketchCircles if 'TOP_MAG' in spec else []):
         g = c.centerSketchPoint.geometry
         s.sketchDimensions.addDiameterDimension(c, adsk.core.Point3D.create(g.x + 0.3, g.y + 0.3, 0)).parameter.expression = 'mag_d'
     def widest(s):
@@ -50,7 +50,11 @@ def run(_c):
         extrude('TOP_GUARD_' + X, allp('TOP_GUARD'), FO.JoinFeatureOperation, 'guard_z', 'top_h - guard_z', bodies=[m])
         extrude('TOP_MCU_OPEN_' + X, sk('TOP_MCU_OPEN').profiles.item(0), FO.CutFeatureOperation, '-shelf_d', 'shelf_d + top_h', bodies=[m])
         extrude('TOP_GASKET_SLOT_' + X, allp('TOP_GASKET_SLOT'), FO.CutFeatureOperation, '-shelf_d', 'shelf_d + gasket_t + gasket_pocket', bodies=[m])
-        extrude('TOP_MAG_' + X, allp('TOP_MAG'), FO.CutFeatureOperation, '-shelf_d', 'mag_h_top', bodies=[m])
+        if sk('TOP_MAG'): extrude('TOP_MAG_' + X, allp('TOP_MAG'), FO.CutFeatureOperation, '-shelf_d', 'mag_h_top', bodies=[m])
+        if EC:      # M2 bosses from the PCB top up into the ring / guard, tapped from below
+            extrude('TOP_BOSS_' + X, allp('TOP_BOSS'), FO.JoinFeatureOperation, '-( plate_t + pcb_gap )', 'pcb_gap + plate_t - shelf_d', bodies=[m])    # to the ring underside
+            extrude('TOP_BOSS_GUARD_' + X, allp('TOP_BOSS_GUARD'), FO.JoinFeatureOperation, '-( plate_t + pcb_gap )', 'plate_t + pcb_gap + guard_z + 0.5 mm', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
+            extrude('TOP_TAP_' + X, allp('TOP_TAP'), FO.CutFeatureOperation, '-( plate_t + pcb_gap )', 'tap_l', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
         extrude('TOP_WALL_A', widest(sk('TOP_WALL')), FO.JoinFeatureOperation, 'top_h', to=pl('DESK_PLANE'), bodies=[m])
         # the walnut MCU cover runs out over the skirt (2026-10-06): the skirt in the MCU opening is lowered to mcu_cover_z
         if LP:          # low profile: the MCU part stands above top_h (raised block) -> the outer wall there goes up to mcu_cover_z

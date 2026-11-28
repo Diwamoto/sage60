@@ -22,7 +22,7 @@ def run(_c):
     new_sketch(r, 'CASE_OUTER', XY, spec['CASE_OUTER'])
     new_sketch(r, 'CAVITY', XY, spec['CAVITY'])
     new_sketch(r, 'MCU_RING', SHELF, spec['MCU_RING'])
-    dims(new_sketch(r, 'MAGNETS', SHELF, spec['MAGNETS']), 'mag_d')
+    if 'MAGNETS' in spec: dims(new_sketch(r, 'MAGNETS', SHELF, spec['MAGNETS']), 'mag_d')
     MCUT = off_plane('MCU_RING_TOP', XY, 'mcu_cover_z')
     dims(new_sketch(r, 'MCU_MAG', XY, spec['MCU_MAG']), 'mag_d')       # the MCU cover's magnet (top case boss, 2026-10-24)
     dims(new_sketch(r, 'MCU_DISC', XY, spec['MCU_DISC']), 'disc_d')    # steel disc in the cover's underside
@@ -31,7 +31,13 @@ def run(_c):
     if 'BAT_POCKET' in spec: new_sketch(r, 'BAT_POCKET', XY, spec['BAT_POCKET'])     # MX (flat floor, 2026-10-06)
     for n in ('USB_RECESS', 'USB_RCPT', 'SW_SCOOP', 'SW_OPEN'):      # plan slots, cut upward from their bottom z (CNC, 2026-10-05)
         new_sketch(r, n, XY, spec[n])
-    new_sketch(r, 'GASKET_POCKET', XY, spec['GASKET_POCKET'])          # bottom (runs out past the wall)
+    if 'GASKET_POCKET' in spec: new_sketch(r, 'GASKET_POCKET', XY, spec['GASKET_POCKET'])          # bottom (runs out past the wall)
+    if EC:                                                             # EC: screws, their pedestals + magnets, ear pockets, tab reliefs
+        for n in ('EAR_POCKET', 'TAB_RELIEF', 'SCREW_PED'): new_sketch(r, n, XY, spec[n])
+        dims(new_sketch(r, 'SCREW_MAG', XY, spec['SCREW_MAG']), 'mag_d')
+        new_sketch(r, 'TOP_BOSS', XY, spec['TOP_BOSS'])
+        new_sketch(r, 'TOP_BOSS_GUARD', XY, spec['TOP_BOSS_GUARD'])
+        new_sketch(r, 'TOP_TAP', XY, spec['TOP_TAP'])
     new_sketch(r, 'TOP_GASKET_SLOT', XY, spec['TOP_GASKET_SLOT'])      # top ring (ends inside it)
     # rubber feet on the (tilted) desk face; machined from below along the desk normal (setup 2)
     def desk_circles(name, circles, expr):
@@ -47,6 +53,7 @@ def run(_c):
     if SIDE == 'right':
         SEAT = off_plane('TB_SEAT', XY, '-( plate_t + pcb_gap + tb_gap + tb_leg_h )')
         new_sketch(r, 'TB_POCKET', XY, spec['TB_POCKET'])
+        new_sketch(r, 'TB_SENSOR_SLOT', XY, spec['TB_SENSOR_SLOT'])
         dims(new_sketch(r, 'TB_MAGS', SEAT, spec['TB_MAGS']), 'mag_d')   # magnets facing the trackball case's (2026-10-29, were M1.7 screws from the desk)
     for p in cp: p.isLightBulbOn = False
     for s in r.sketches:

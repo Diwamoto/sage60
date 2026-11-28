@@ -39,12 +39,13 @@ VISOR_X, VISOR_Z = 10.0, 17.7
 # Hood (2026-11-16, drawn from scratch: nothing of the old case is read).  It drops on from above over the sensor board standing
 # in J1's socket, so every void is open to the bottom.  Fusion coordinates; sizes from the parts (tb_socket_cut.PARTS) + clearance.
 HOOD = ((152.4, -135.4), (164.2, -109.5))   # outer box (x, y); z: Z_BOT in the PCB hole, HOOD_Z_TONGUE over the PCB tongue
-HOOD_TONGUE_X, HOOD_Z_TONGUE, HOOD_R = 158.5, -4.7, 2.0   # x from which the hood sits on the tongue; corner radius
+HOOD_TONGUE_X, HOOD_Z_TONGUE, HOOD_R, HOOD_TOP_R = 158.5, -4.7, 4.0, 2.5   # tongue from x; corner radius; top edge round (2026-11-17: softer, was 2 / 1)
 HOOD_VOIDS = [((153.7, -132.3, -20), (157.4, -112.5, 16.0)),      # IC + lens in front of the board
               ((157.2, -134.3, -20), (159.35, -110.5, 14.8)),     # the sensor board (157.34 .. 158.94, 22 wide, top 14.5)
               ((159.35, -128.4, -20), (162.65, -116.4, 12.0)),    # its back: parts, the socket
               ((158.9, -131.695, -20), (166.0, -113.095, -2.2)),  # the J1 socket (6604S, 17.8 wide) and header pass under the back wall
-              ((150.0, -125.3, 6.2), (153.8, -119.3, 12.7))]      # lens window, toward the ball
+              ((150.0, -125.3, 6.2), (153.8, -119.3, 12.7)),      # lens window, toward the ball
+              ((152.7, -125.0, -20), (153.8, -120.0, 12.7))]      # (2026-11-17) the lens's nose, 1 forward of the IC, slides down to the window
 # Supports (kepeo: https://kepeo.hatenablog.com/entry/2024/09/08/134648): three 120 deg apart, one straight opposite the
 # sensor (az 180), SUP_EL below the equator (kepeo: 15 stable .. 25 lighter; 15 keeps them inside the cone), a 2 mm ball
 # pressed into a hex pocket (2.0 across flats) from the inside, pocket bottom at BALL_R + 2.
@@ -54,7 +55,14 @@ SUP_AZ, SUP_EL = (180, 60, -60), 15
 # sits 0.09 nearer the sensor and 0.28 lower than REST (REST was a compromise with the cup fit), so S held it a bit far off.
 # Rev. 3 moves the ball (supports + cup) DX toward the sensor; the hood is untouched (the ball touches it at DX ~0.45).
 # Rev. 3 printed D1..D3 (DX 0.1/0.2/0.3); D3 tracked best (2026-11-15) and is the one kept.
-VARIANTS = {'D3': (None, (0.3, 0, -0.28)), 'D4': (None, (0.4, 0, -0.28))}   # D4: hood contact at ~0.45
+# (2026-11-17) opening trial on D3's ball position: wall from the far left (W) or opening width (mm; ball 34, < 34 holds it)
+D3 = (0.3, 0, -0.28)
+# Print 1 (33.2 / 33.57 / 33.9 / 34.2): only 34.2 let the ball in (PLA doesn't give), so round 34.2.
+# Print 2: falls out upside down.  Print 3: opening 34.2 + a thin oval lip catching LIP mm (diameter) front and back
+LIP_T = 1.0
+# (2026-11-28) final shape, D3's ball; the lip still untried: 0 (none) .. 0.3
+VARIANTS = {'F0': (None, D3, 34.2, 0.0), 'F1': (None, D3, 34.2, 0.1), 'F2': (None, D3, 34.2, 0.2), 'F3': (None, D3, 34.2, 0.3)}
+NUMBER = {'F0': '0', 'F1': '1', 'F2': '2', 'F3': '3'}   # cut into the bottom: lip mm x 10
 
 def unit(e, a):
     e, a = np.radians(e), np.radians(a)
@@ -82,7 +90,7 @@ def fbox(lo, hi):
     return mf.Manifold.cube(tuple(hi - lo)).translate(tuple(lo))
 
 def hood(x0=None):
-    """the sensor hood: a rounded box (from x0 if given), its top edge rounded RIM_R"""
+    """the sensor hood: a rounded box (from x0 if given), its top edge rounded HOOD_TOP_R"""
     (hx0, y0), (x1, y1) = HOOD
     x0 = hx0 if x0 is None else x0
     r = HOOD_R
@@ -90,10 +98,20 @@ def hood(x0=None):
     o = np.array([TBX, TBY, 0]) + REST
     sq = sq.translate((-o[0], -o[1]))
     zt = VISOR_Z - o[2]
-    h = mf.Manifold.extrude(sq, VISOR_Z - RIM_R - Z_BOT).translate((0, 0, Z_BOT - o[2]))
-    cap = mf.Manifold.batch_hull([mf.Manifold.extrude(sq.offset(-RIM_R * (1 - np.cos(t)), mf.JoinType.Round), 0.01).translate((0, 0, zt - RIM_R + RIM_R * np.sin(t) - 0.01)) for t in np.linspace(0, np.pi / 2, 6)])
+    h = mf.Manifold.extrude(sq, VISOR_Z - HOOD_TOP_R - Z_BOT).translate((0, 0, Z_BOT - o[2]))
+    cap = mf.Manifold.batch_hull([mf.Manifold.extrude(sq.offset(-HOOD_TOP_R * (1 - np.cos(t)), mf.JoinType.Round), 0.01).translate((0, 0, zt - HOOD_TOP_R + HOOD_TOP_R * np.sin(t) - 0.01)) for t in np.linspace(0, np.pi / 2, 10)])
     h = h + cap
     return h - fbox((HOOD_TONGUE_X, -200, -50), (200, 0, HOOD_Z_TONGUE))      # over the tongue it sits higher
+
+def bottom_number(m, text, depth=0.4, size=2.4):
+    """text cut into the flat bottom ring (thumb side of the push-out hole), reading from below"""
+    from matplotlib.textpath import TextPath
+    from matplotlib.font_manager import FontProperties
+    polys = [p for p in TextPath((0, 0), text, size=size, prop=FontProperties(family='DejaVu Sans', weight='bold')).to_polygons() if len(p) > 2]
+    pts = np.vstack(polys); c = (pts.min(0) + pts.max(0)) / 2
+    bb = m.bounding_box(); x0 = -8.3                         # mid ring (push-out hole r 6.8 .. cone r 9.8)
+    cs = mf.CrossSection([[(x0 - (q[1] - c[1]), -(q[0] - c[0])) for q in p] for p in polys], mf.FillRule.EvenOdd)
+    return mf.Manifold.extrude(cs, depth + 1).translate((0, 0, bb[2] - 1))
 
 def label(text, depth=0.4, size=5.0):
     """text cut into the hood's top (x ~ 20.5, reads from the thumb side, -x), depth deep"""
@@ -105,7 +123,7 @@ def label(text, depth=0.4, size=5.0):
     zv = VISOR_Z - REST[2]
     return mf.Manifold.extrude(cs, depth + 1).translate((0, 0, zv - depth))
 
-def build(narrow, off=(0, 0, 0)):
+def build(narrow, off=(0, 0, 0), open_d=None, lip=0.0):
     cupsph = mf.Manifold.sphere(CUP_R, SEG).translate((0, 0, CUP_DZ)) ^ mf.Manifold.sphere(BALL_R + G_UP, SEG)
     ztop = 0.0 if narrow is None else np.sqrt((BALL_R + G_UP) ** 2 - (BALL_R - narrow / 2) ** 2)
     el = np.degrees(np.arcsin(ztop / BALL_R))
@@ -113,12 +131,43 @@ def build(narrow, off=(0, 0, 0)):
     zv = VISOR_Z - REST[2]
     # visor: the hood's box carried on toward the ball to x = VISOR_X, rounded by the cup's outer sphere, above the frame
     visor = (hood(VISOR_X + TBX + REST[0]) ^ mf.Manifold.sphere(RO, SEG)).trim_by_plane((0, 0, 1), Z_FRAME - REST[2])
-    # back wall (2026-11-17): the far half (y > 0, nobody touches it) goes on up to a straight line, seen from the front, from
-    # the rim at the left (x = -RO) to the hood's top at VISOR_X
-    k = (zv - ztop) / (VISOR_X + RO); nb = np.array([k, 0, -1]) / np.hypot(k, 1)
-    back = (mf.Manifold.sphere(RO, SEG) - cupsph).trim_by_plane((0, 1, 0), 0).trim_by_plane((0, 0, 1), ztop - 2).trim_by_plane((0, 0, -1), -zv)
-    back = back.trim_by_plane(tuple(nb), float(nb @ [-RO, 0, ztop]))
-    cup = cup + visor + back
+    # wall (2026-11-17): all round, its top a plane rising from the rim at the far left up to the hood's top at VISOR_X (an
+    # oval from above, a straight line from the front), its edge rounded full (a torus of the wall's thickness, like the MX
+    # Ergo's).  open_d: the opening's width instead (the plane turns about the hood's end to get it; < 2 BALL_R holds the ball).
+    tr = (RO - BALL_R - G_UP) / 2; rm = RO - tr                                        # edge round; wall's mid sphere
+    za, zb_ = ztop - tr, zv - tr                                                       # the round's centre: flush with rim / hood top
+    dist = lambda k: (zb_ - k * VISOR_X) / np.hypot(k, 1)                              # plane z = zb_ + k (x - VISOR_X)
+    width = lambda k: 2 * np.sqrt(max((BALL_R + G_UP) ** 2 - dist(k) ** 2, 0))
+    k = (zb_ - za) / (VISOR_X + RO)
+    if open_d is not None:
+        lo, hi = 0.0, zb_ / VISOR_X                                                    # width grows with k up to the centre
+        for _ in range(60):
+            k = (lo + hi) / 2
+            lo, hi = (k, hi) if width(k) < open_d else (lo, k)
+    up = np.array([-k, 0, 1]) / np.hypot(k, 1)
+    c0 = dist(k) * up                                                                  # centre of the plane's circles
+    # (2026-11-28 final) above the frame the cup and the hood are one convex body: the hull of the cup's sphere and the hood's
+    # box, cut by the wall's plane and the hood's top, every edge rounded tr (a Minkowski sum with a ball of tr).  So the joint
+    # runs on tangent planes instead of a corner, and the rim's round goes on round the hood.
+    o = np.array([TBX, TBY, 0]) + REST
+    (x0, y0), (x1, y1) = HOOD
+    rr = HOOD_R - tr
+    sq = mf.CrossSection.square((x1 - x0 - 2 * HOOD_R, y1 - y0 - 2 * HOOD_R)).translate((x0 + HOOD_R - o[0], y0 + HOOD_R - o[1]))
+    zf = Z_FRAME - REST[2] - tr
+    box = mf.Manifold.extrude(sq.offset(rr, mf.JoinType.Round, circular_segments=32), zv - tr - zf).translate((0, 0, zf))
+    sph = mf.Manifold.sphere(RO - tr, SEG // 2).translate(tuple(off)).trim_by_plane((0, 0, -1), -(zv - tr)).trim_by_plane((0, 0, 1), zf)
+    # (2026-11-28) and below the frame too: down to the flat bottom Z_BOT the hull takes the cone's foot (r LOW), the hood's
+    # footprint and the magnet ears, so the underside is one smooth surface; the cases and PCB then cut only what they must
+    zbt = Z_BOT - REST[2]
+    mags = [(x - TBX - REST[0], y - TBY - REST[1]) for x, y in TB_SCREWS]
+    feet = [mf.Manifold.cylinder(0.01, LOW[0][0] - tr, LOW[0][0] - tr, 64).translate(tuple(np.array(off) * [1, 1, 0] + [0, 0, zbt + tr])),
+            mf.Manifold.extrude(sq.offset(rr, mf.JoinType.Round, circular_segments=32), 0.01).translate((0, 0, zbt + tr))]
+    feet += [mf.Manifold.cylinder(0.01, MAG_BOSS_R - tr, MAG_BOSS_R - tr, 48).translate((c[0], c[1], zbt + tr)) for c in mags]
+    core = mf.Manifold.batch_hull([box, sph] + feet).trim_by_plane(tuple(-up), float(-up @ (c0 + np.array(off)) ))
+    body = core.minkowski_sum(mf.Manifold.sphere(tr, 24)).trim_by_plane((0, 0, 1), zbt)
+    body = body - fbox((HOOD_TONGUE_X, -200, -50), (200, 0, HOOD_Z_TONGUE))           # over the PCB tongue it sits higher
+    print('  wall: rises from the rim at x %.1f, opening %.2f wide (ball %.0f)' % (VISOR_X - (zb_ - za) / k, width(k), 2 * BALL_R))
+    cup = body
     parts = case_part('sage60_right_top') + case_part('sage60_right_bottom')
     grow = lambda p, c: [p.translate(d) for d in [(0, 0, 0)] + [tuple(c * np.eye(3)[i] * k) for i in range(3) for k in (1, -1)]]
     # the cases, 0.3 all round; the bottom case only 0.1: its pocket still has a tab (thumb side, z -4) where the old case was
@@ -128,14 +177,23 @@ def build(narrow, off=(0, 0, 0)):
     zb = Z_BOT - REST[2]
     cyl = lambda c, r, h, z=zb: mf.Manifold.cylinder(h, r, r, 96).translate((c[0], c[1], z))
     mags = [(x - TBX - REST[0], y - TBY - REST[1]) for x, y in TB_SCREWS]
-    bosses = [mf.Manifold.batch_hull([cyl(c, MAG_BOSS_R, MAG_H + LID), cyl((HOOD_X + 1.0, c[1]), MAG_BOSS_R, MAG_H + LID)]) for c in mags]
-    m = (hood() - parts) + cup + (mf.Manifold.batch_boolean(bosses, mf.OpType.Add) - parts)       # bosses: no 0.3, as the old ears
+    foot = mf.Manifold.revolve(mf.CrossSection([profile(ztop)]), SEG // 4).translate(tuple(off)).trim_by_plane((0, 0, -1), -(zb + MAG_H + LID))
+    bosses = [mf.Manifold.batch_hull([foot, cyl(c, MAG_BOSS_R, MAG_H + LID), cyl((HOOD_X + 1.0, c[1]), MAG_BOSS_R, MAG_H + LID)]) for c in mags]   # ears flow out of the cone
+    hd = hood().trim_by_plane((0, 0, -1), -(Z_FRAME - REST[2]))
+    m = cup
     m = m - mf.Manifold.batch_boolean([cyl(c, MAG_D / 2, MAG_H, zb - 0.01) for c in mags], mf.OpType.Add)
     m = m - cyl((0, 0), 6.8, 10.0, zb - 1.0)                                              # push-out hole under the ball
     for a in SUP_AZ:
         u = unit(-SUP_EL, a)
         m = m - along(mf.Manifold.cylinder(BALL_R + 2.0 - 15.0, 1.0 / np.cos(np.pi / 6), 1.0 / np.cos(np.pi / 6), 6), u, u * 15.0 + off)
     m = m - cupsph.translate(off) - mf.Manifold.sphere(BALL_R + HOOD_CLR, SEG // 2).translate(off)
+    if lip:   # (2026-11-18) MX Ergo style: a thin lip LIP_T under the opening, an oval whose short axis (y, thumb / keys)
+        # is lip narrower than the ball, so only two arcs catch and the ring flexes oval; the long axis (x, sensor) stays open
+        o = np.array(off, float); cc = c0 + o
+        slab = mf.Manifold.sphere(BALL_R + G_UP, SEG).translate(tuple(o)).trim_by_plane(tuple(-up), float(-up @ cc))
+        slab = slab.trim_by_plane(tuple(up), float(up @ cc) - LIP_T)
+        hole = mf.Manifold.cylinder(20, 1, 1, SEG, True).scale((BALL_R + 1.0, BALL_R - lip / 2, 1))
+        m = m + (slab - hole.rotate((0, np.degrees(np.arctan2(-k, 1)), 0)).translate(tuple(cc)))
     m = m - mf.Manifold.batch_boolean([fbox(lo, hi) for lo, hi in HOOD_VOIDS], mf.OpType.Add)
     return m, el, ztop
 
@@ -163,7 +221,7 @@ def plate(meshes, path):
 def site():
     """TB_SEG=96 tb_collar.py: D3, coarse, as the site's model (base64 float32 triangles, Fusion coordinates)"""
     import base64
-    mesh = build(*VARIANTS['D3'])[0].translate(tuple(REST + [TBX, TBY, 0])).to_mesh()
+    mesh = build(*VARIANTS['F0'])[0].translate(tuple(REST + [TBX, TBY, 0])).to_mesh()
     tri = np.array(mesh.vert_properties)[:, :3][np.array(mesh.tri_verts)]
     open(os.path.join(HERE, '../site/models/mx_right_tb.txt'), 'wb').write(base64.b64encode(tri.astype('<f4').tobytes()))
     print('site model: %d triangles' % len(tri))
@@ -172,8 +230,9 @@ def main():
     if 'TB_SEG' in os.environ: return site()
     top, bot = case_part('sage60_right_top'), case_part('sage60_right_bottom')
     out = {}
-    for name, (narrow, off) in VARIANTS.items():
-        m, el, zl = build(narrow, off)
+    for name, args in VARIANTS.items():
+        m, el, zl = build(*args); narrow, off = args[0], args[1]
+        m = m - bottom_number(m, NUMBER[name])
         print('%-4s opening -%.1f (rim %5.1f deg, %4.1f from the top case top) | case overlap %.3f mm3 | ball overlap %.3f | max z %.1f'
               % (name, narrow or 0, el, REST[2] + zl - 7.0, (m ^ top).volume() + (m ^ bot).volume(),
                  (m ^ mf.Manifold.sphere(BALL_R, 256).translate(off)).volume(), m.bounding_box()[5] + REST[2]))

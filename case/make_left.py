@@ -25,7 +25,7 @@ def build_left():
     assert cavity.buffer(1e-6).contains(inner), inner.difference(cavity).area
     # magnet at the thumb step (front left): MAG_WALL 0.8 (2026-10-05) needs the outline pushed out a little there
     pockets = gasket_pockets(info)                       # top slots (end inside the ring)
-    pockets_b = list(fix_cuts({i: p for i, p in enumerate(gasket_pockets(info, POCKET_OUT_B))}, Polygon(case0.exterior).difference(cavity)).values())   # bottom: run out past the wall
+    pockets_b = list(fix_cuts({i: p for i, p in enumerate(gasket_pockets(info, POCKET_OUT_B))}, Polygon(case0.exterior).difference(cavity), POCKET_R).values())   # bottom: run out past the wall
     keep0 = unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [Point(MAG_NOTCH).buffer(10)])
     case0 = ensure_boss(case0, MAG_NOTCH)                 # low profile: CASE_OFF 3.5 left 0.6 outside the notch magnet
     case_base = round_poly(case0, OUTER_R, CONCAVE_R)     # before the magnet bump (the right case mirrors this)

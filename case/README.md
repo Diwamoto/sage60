@@ -5,10 +5,12 @@ Fusion の `sage60_case`（左右・MX/ロープロ共用、切り替えは stag
 
 ## 手順
 ```sh
+# Docker でも可: docker build -t sage60-case . && docker run --rm -v "$PWD/..":/w -w /w/case sage60-case python make_right.py
 python3.14 -m venv venv && ./venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt   # 初回のみ
 ./venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements-debug.txt   # 任意: *_geo.png が要るときだけ（matplotlib）
 ./venv/bin/python make_left.py      # left_spec.json  (+ left_geo.png で確認)
 ./venv/bin/python make_right.py     # right_spec.json, tb_placed.stl (+ right_geo.png)
+./venv/bin/python make_ec.py       # EC 左（東プレ）の平面だけ: left_ec_spec.json (+ left_ec_geo.png)。MX 左の外形を EC_GROW 広げ、PCB を上ケースのボスに M2 で留める
 ./venv/bin/python make_checkpts.py  # 干渉チェック用の点
 ./venv/bin/python pcb_step.py       # models/{left,right}{,_lp}_pcb.step（PCB＋部品＋スイッチ＋キーキャップ。KiCadが変わったら）
 ```
@@ -38,7 +40,7 @@ Fusion では exec の globals に `'LP': True` を足す（`{'SIDE': 'left', 'L
 ## プレートの3MF（試作プリント用）
 ```sh
 ./venv/bin/python plate_3mf.py      # production/plate/sage60_{left,right}_plate.3mf（左右別プレート 1.2mm、MX / Choc v2 共通。`production/plate/mx_{left,right}_plate.dxf` を Python で押し出す）
-./venv/bin/python mcu_cover_3mf.py  # production/case_print/sage60_{left,right}{,_lp}_cover.3mf（MCU カバーの3Dプリント代替。DXF と同じ spec から押し出し＋裏の φ8.2×0.6 凹み）
+./venv/bin/python mcu_cover_3mf.py  # production/case_print/sage60{,_lp}_cover.3mf（左右まとめて1ファイル。MCU カバーの3Dプリント代替。DXF と同じ spec から押し出し＋裏の φ8.2×0.6 凹み）
 # ケース: Fusion で fusion/export_3mf.py を exec（globals SIDE / LP）→ production/case_print/sage60_<side>{,_lp}_{bottom,top,cover}.3mf（モデルの向きのまま。上ケースはスライサーで裏返す）
 ```
 
@@ -84,6 +86,9 @@ MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/
 - `j1_thin_pin.py`（2026-10-29）：右 PCB の J1 を細ピンのL字ヘッダ用に x 166.64 へ。丸ピンソケットの胴が当たる舌の左下を x 163.4 まで削り、SDIO / MOTION を引き直し。適用後に `kicad-cli pcb drc --refill-zones --save-board`。
 - `tongue_trim.py`（2026-10-06）：右 PCB の J1 の舌の左の辺を 158.9→159.9（センサー基板との隙間）。SDIO / MOTION を J1 の右側へ引き直し（MOTION はビアで裏面）、GND のステッチビアを2つ。適用後に `kicad-cli pcb drc --refill-zones --save-board`。
 - `tongue_edge.py`：右 PCB の J1 の舌の左の辺を x 158.0→158.9 にして、トラックボールケースの脚の腕を避ける（0.49mm 重なり→0.36mm の隙間）。舌に沿う SDIO / MOTION の配線も0.32右へ。
+
+## oneshot/ec_ears.py
+EC 左 PCB（`pcb/ec/main`）に、上ケースへ M2 で留める耳4か所と M2 の穴6か所（H1〜H6）を入れた一回限りのスクリプト（2026-11-24 適用済み。再実行すると二重に入る）。KiCad の Python で動かし、あと `kicad-cli pcb drc --refill-zones --save-board`。耳は縁に垂直な幅8の長方形＋R4の半円（付け根 R1.5）。E1 は段差の上の辺を左へ伸ばした形、角の E3・E4 は縁から円へ直線で伸ばす（へこみ無し）。Edge.Cuts は元の線・円弧を残し、耳のまわりだけ線と円弧で描き直す。kicad-cli は起動時のフォルダ読み込みで止まることがあるので、ゾーンの塗り直しは KiCad の Python（`pcbnew.ZONE_FILLER`）でもできる。
 
 ## oneshot/shorten_tabs.py
 プレートのタブを5→2.5mmにした一回限りのスクリプト（2026-10-02に適用済み。再実行するとさらに短くなる）。2026-10-09 に `cut -0.9 keep 1.2` で 2.5→3.4mm に伸ばした（適用済み）。

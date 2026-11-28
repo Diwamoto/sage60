@@ -1,4 +1,4 @@
-"""MCU cover for 3D printing (stand-in for the walnut one) -> production/case_print/sage60_{left,right}{,_lp}_cover.3mf.
+"""MCU cover for 3D printing (stand-in for the walnut one) -> production/case_print/sage60{,_lp}_cover.3mf (left + right in one file).
 Same source as mcu_cover_dxf.py: MCU_COVER outline + MCU_DISC recess (phi8.2 x 0.6 on the underside) from {side}{_lp}_spec.json.
 Thickness MX 3.0 / low profile 2.5.  z 0 = underside (seat on the MCU wall), Fusion XY."""
 import json, math, os
@@ -31,6 +31,7 @@ def segs(curves):
 
 if __name__ == '__main__':
     for sfx, t in T.items():
+        tris, total = [], 0
         for side in ('left', 'right'):
             spec = json.load(open(os.path.join(HERE, '%s%s_spec.json' % (side, sfx))))
             poly = max(polygonize(unary_union(list(segs(spec['MCU_COVER'])))), key=lambda p: p.area)
@@ -40,6 +41,9 @@ if __name__ == '__main__':
                 body -= m3.Manifold.cylinder(RECESS, r, r, 96).translate((x, y, 0))
                 want -= math.pi * r * r * RECESS
             mesh = body.to_mesh()
-            vol, lo, hi = write_3mf(np.asarray(mesh.vert_properties)[:, :3][np.asarray(mesh.tri_verts)], os.path.join(OUT, 'sage60_%s%s_cover.3mf' % (side, sfx)))
-            print('%-5s%-3s %.1f x %.1f x %.2f mm  recess %d  volume %.1f mm3 (%+.2f%%)' % (side, sfx, *(hi - lo), len(spec['MCU_DISC']), vol, 100 * (vol / want - 1)))
-            assert abs(hi[2] - lo[2] - t) < 0.01 and abs(vol / want - 1) < 0.005
+            tris.append(np.asarray(mesh.vert_properties)[:, :3][np.asarray(mesh.tri_verts)])
+            total += want
+        # the two covers sit at their mirrored case positions, so they never overlap
+        vol, lo, hi = write_3mf(np.concatenate(tris), os.path.join(OUT, 'sage60%s_cover.3mf' % sfx))
+        print('%-3s %.1f x %.1f x %.2f mm  volume %.1f mm3 (%+.2f%%)' % (sfx, *(hi - lo), vol, 100 * (vol / total - 1)))
+        assert abs(hi[2] - lo[2] - t) < 0.01 and abs(vol / total - 1) < 0.005

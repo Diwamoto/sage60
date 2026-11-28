@@ -4,7 +4,7 @@ exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
 PARAMS = [
     ('tilt', '7 deg', 'deg', '傾斜角（底面だけをこの角度で切る）'),
     ('plate_t', '1.2 mm', 'mm', 'プレート厚（MX もロープロと同じ 1.2mm の共通プレートを使う。2026-10-04）'),
-    ('gasket_t', '1.5 mm', 'mm', 'ガスケット厚（タブの上下とも）'),
+    ('gasket_t', '3 mm', 'mm', 'ガスケット厚（タブの上下とも。2026-11-09 ユーザー決定）'),
     ('clr', '0.3 mm', 'mm', '上下ケースの嵌め合いクリアランス'),
     ('tab_depth', '3.4 mm', 'mm', 'プレートのタブの長さ（形は駆動しない）'),
     ('wall', '2 mm', 'mm', '上ケース外壁の厚さ'),
@@ -35,7 +35,7 @@ PARAMS = [
     ('top_h', '7 mm', 'mm', '上ケース天面の高さ（プレート上面から）'),
     ('guard_z', '1 mm', 'mm', '親指〜MCU間のガード（上ケース）の下面。プレート上面から浮かせる（ガスケットで動くため）'),
     ('open_clr', '1 mm', 'mm', '上ケース開口とプレート本体の隙間（形は駆動しない）'),
-    ('gasket_pocket', '1 mm', 'mm', 'ガスケット溝の深さ'),
+    ('gasket_pocket', '-0.6 mm', 'mm', 'ガスケット溝の余裕（負＝潰し量。3mmを2.4mmに潰す＝20%。2026-11-09）'),
     ('shelf_d', 'plate_t', 'mm', '上下の合わせ面（棚の上面）の深さ'),
     ('foot_d', '10.5 mm', 'mm', 'ゴム足の凹みの径（φ10ゴム足）'),
     ('foot_t', '1 mm', 'mm', 'ゴム足の凹みの深さ。足は厚さ1mm以下を埋めて底を平らにする（テント・左右の連結磁石を密着させるため、2026-11-07）'),
@@ -45,6 +45,7 @@ TB_PARAMS = [
     ('tb_gap', '0.3 mm', 'mm', 'センサー箱の下面とPCB上面の隙間'),
     ('tb_leg_h', '3.7 mm', 'mm', 'トラックボールケース底面〜センサー箱下面（STL実測）'),
     ('tb_mag_h', 'mag_t + 0.1 mm', 'mm', 'トラックボールケース用の磁石穴の深さ（座面から。2026-10-29 ネジをやめ、ケースの耳の磁石と向かい合わせ）'),
+    ('tb_sensor_clr', '1.5 mm', 'mm', 'センサー基板の下端の下の逃げ TB_SENSOR_SLOT（TB_SEAT から。打鍵で PCB ごと沈んで当たった、2026-11-10。make_right.SENSOR_SLOT_D と同じ）'),
     ('tb_deck_d', '2.5 mm', 'mm', 'トラックボール奥の床の深さ（棚の上面から）'),
     ('tb_front_drop', '7 mm', 'mm', 'トラックボールの手前で上ケースの天面を下げる量（枠は残す。MXはプレート上面の高さまで＝リング1.2mm）'),
     ('j1_hdr_h', '2.5 mm', 'mm', 'J1のL字細ピンヘッダ（秋月 PHA-1x40RG、2.0）と丸ピンソケット（6604S、ピンの中心1.0から±1.27で上端2.27）の高さ（PCB上面から）。LPは上ケースのリング下面に逃げ J1_RELIEF'),
@@ -72,6 +73,17 @@ LP_PARAMS = {
     'tb_front_drop': ('0.7 mm', 'LP: 天面 +1.3。J1_RELIEF（+0.5まで）の上に0.8mm残す（2026-10-28。1.0だと0.5mm）'),
     'mcu_mag_floor': ('0 mm', 'MCUカバー用の磁石穴は貫通（下の肉 0.8 だと保持部の下面 +0.9 が XIAO のシールドの上面 +1.27 に当たる）。磁石は接着'),
 }
+# EC (Topre, left only): the PCB hangs from top-case bosses (M2), the plate floats on the housings, gasket over the tabs only
+EC_PARAMS = {
+    'pcb_gap': ('4.76 mm', 'プレート下面〜PCB上面（東プレ：鋼1.2プレート＋3/16インチのスペーサー。tomsmalley/custom-topre-guide。実測なし、試作で確認）'),
+    'sock_h': ('0 mm', 'EC はホットスワップソケット無し'),
+    'floor_t': ('2.4 mm', '床の最小の厚さ（手前の端）。EC：ネジ頭の下の磁石（E3）の下に 0.8 残す（2.0 だと 0.64）'),
+}
+EC_EXTRA = [
+    ('tab_clr', '0.5 mm', 'mm', 'EC：プレートのタブの下の逃げ（プレートはハウジングで浮く。下にガスケット無し）'),
+    ('head_clr', '2 mm', 'mm', 'EC：PCB下面〜磁石の台の上面（M2なべ頭＋鉄ワッシャ）'),
+    ('tap_l', '5 mm', 'mm', 'EC：ボスの M2 タップの深さ（PCB上面から）'),
+]
 LP_EXTRA = [            # (both since 2026-10-06: MX's battery pocket)
     ('pcb_t', '1.6 mm', 'mm', 'PCB厚'),
     ('sock_h', '1.8 mm', 'mm', 'ホットスワップソケットの高さ（PCB下面から）'),
@@ -101,9 +113,11 @@ def run(_c):
             if not p.dependentParameters.count: p.deleteMe()
     assert up.count == 0
     ps = []
-    for n, e, u, cm in LP_EXTRA + PARAMS + (TB_PARAMS if SIDE == 'right' else []):
+    for n, e, u, cm in LP_EXTRA + PARAMS + (EC_EXTRA if EC else []) + (TB_PARAMS if SIDE == 'right' else []):
         if LP and n in LP_PARAMS:
             e, c2 = LP_PARAMS[n]; cm = c2 or cm
+        if EC and n in EC_PARAMS:
+            e, cm = EC_PARAMS[n]
         ps.append((up.add(n, VI.createByString('1 ' + u), u, cm), e))
     for p, e in ps:             # expressions may refer to parameters added later
         p.expression = e
