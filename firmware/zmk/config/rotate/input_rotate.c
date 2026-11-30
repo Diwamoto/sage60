@@ -40,12 +40,12 @@ struct rotate_params {
     int16_t wake_threshold; /* counts */
     int16_t scale_pct;      /* 100 = 1x */
     int16_t scroll_div;     /* ball counts per scroll step; added later, may be absent */
+    int16_t wake_ms;        /* added later, may be absent */
 } __packed;
 
 struct rotate_config {
     struct rotate_params defaults;
     int idle_ms;
-    int wake_ms;    /* roll this long before the cursor moves, unless wake_layer is on */
     int wake_layer; /* -1 = none */
 };
 
@@ -78,7 +78,8 @@ static void apply(struct rotate_data *d) {
 static bool valid(const struct rotate_params *p) {
     return p->angle >= -180 && p->angle <= 180 && p->angle_y >= -180 && p->angle_y <= 180 &&
            p->wake_threshold >= 0 && p->wake_threshold <= 200 && p->scale_pct >= 10 &&
-           p->scale_pct <= 1000 && p->scroll_div >= 1 && p->scroll_div <= 100;
+           p->scale_pct <= 1000 && p->scroll_div >= 1 && p->scroll_div <= 100 &&
+           p->wake_ms >= 0 && p->wake_ms <= 2000;
 }
 
 static void rotate_cb(struct input_event *evt, void *user_data) {
@@ -112,7 +113,7 @@ static void rotate_cb(struct input_event *evt, void *user_data) {
         d->wake_acc += abs(d->x) + abs(d->y);
         d->x = d->y = 0;
         bool held = (cfg->wake_layer >= 0 && zmk_keymap_layer_active(cfg->wake_layer)) ||
-                    now - d->wake_start >= cfg->wake_ms;
+                    now - d->wake_start >= d->p.wake_ms;
         d->awake = d->wake_acc >= d->p.wake_threshold && held;
         return;
     }
@@ -161,11 +162,11 @@ static int rot_settings_set(const char *name, size_t len, settings_read_cb read_
     if (!inst) {
         return 0;
     }
-    /* Older saves lack scroll_div; it keeps the devicetree default. */
+    /* Older saves lack the later fields; they keep the devicetree defaults. */
     struct rotate_params p = inst->p;
-    size_t old = offsetof(struct rotate_params, scroll_div);
 
-    if ((len != sizeof(p) && len != old) || read_cb(cb_arg, &p, len) != len || !valid(&p)) {
+    if ((len != sizeof(p) && len != offsetof(struct rotate_params, scroll_div) &&
+         len != offsetof(struct rotate_params, wake_ms)) || read_cb(cb_arg, &p, len) != len || !valid(&p)) {
         return 0; /* keep devicetree defaults */
     }
     inst->p = p;
@@ -181,8 +182,10 @@ SETTINGS_STATIC_HANDLER_DEFINE(sage60_rot, "sage60/rot", NULL, rot_settings_set,
  * sage60,uart-tap device sits in front of the real port (zmk,studio-rpc-uart
  * points at the tap): bytes inside Studio frames (SOF 0xAB .. EOF 0xAD, ESC
  * 0xAC) pass through to Studio, plain text lines outside frames are ours:
- *   "get"            -> "rot <angle> <angle_y> <wake_threshold> <scale_pct> <scroll_div>"
- *   "set a b c d e"  -> same reply after applying and saving, or "err"
+ *   "get"            -> "rot <angle> <angle_y> <wake_threshold> <scale_pct> <scroll_div> <wake_ms>"
+ *   "set a b c d e f" -> same reply after applying and saving, or "err"
+ *   "led <0-7>"      -> onboard LED on (bit 0 red, 1 green, 2 blue), "ok"
+ *   "bat" / "conn"   -> run the rgbled widget's battery / connection blink, "ok"
  * A stray 0xAD outside a frame is dropped, so a client can send one first to
  * resync if Studio left a frame half-sent. case/site/tune.html uses this. */
 
@@ -192,6 +195,19 @@ SETTINGS_STATIC_HANDLER_DEFINE(sage60_rot, "sage60/rot", NULL, rot_settings_set,
 #include <zephyr/sys/ring_buffer.h>
 
 #define TAP_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(sage60_uart_tap)
+
+/* Onboard RGB LED, when the rgbled_adapter shield is in the build. The widget
+ * takes it back on its next blink. */
+#define HAVE_LED (DT_NODE_EXISTS(DT_ALIAS(led_red)) && IS_ENABLED(CONFIG_RGBLED_WIDGET))
+#if HAVE_LED
+#include <zephyr/drivers/led.h>
+void indicate_battery(void);
+void indicate_connectivity(void);
+static const struct device *const led_dev = DEVICE_DT_GET(DT_PARENT(DT_ALIAS(led_red)));
+static const uint8_t rgb_idx[] = {DT_NODE_CHILD_IDX(DT_ALIAS(led_red)),
+                                  DT_NODE_CHILD_IDX(DT_ALIAS(led_green)),
+                                  DT_NODE_CHILD_IDX(DT_ALIAS(led_blue))};
+#endif
 #define SOF 0xAB
 #define ESC 0xAC
 #define EOF_ 0xAD
@@ -212,16 +228,30 @@ static void tune_puts(const char *s) {
 
 static void tune_work_fn(struct k_work *work) {
     struct rotate_params p;
-    int a, b, c, d, e;
+    int a, b, c, d, e, f;
     char out[48];
 
     if (!inst) {
         return;
     }
-    if (sscanf(cmd, "set %d %d %d %d %d", &a, &b, &c, &d, &e) == 5) {
-        p = (struct rotate_params){a, b, c, d, e};
+#if HAVE_LED
+    if (sscanf(cmd, "led %d", &a) == 1 && a >= 0 && a <= 7) {
+        for (int i = 0; i < 3; i++) {
+            (a & BIT(i) ? led_on : led_off)(led_dev, rgb_idx[i]);
+        }
+        tune_puts("ok\n");
+        return;
+    }
+    if (strcmp(cmd, "bat") == 0 || strcmp(cmd, "conn") == 0) {
+        (cmd[0] == 'b' ? indicate_battery : indicate_connectivity)();
+        tune_puts("ok\n");
+        return;
+    }
+#endif
+    if (sscanf(cmd, "set %d %d %d %d %d %d", &a, &b, &c, &d, &e, &f) == 6) {
+        p = (struct rotate_params){a, b, c, d, e, f};
         if (a != p.angle || b != p.angle_y || c != p.wake_threshold || d != p.scale_pct ||
-            e != p.scroll_div || !valid(&p)) {
+            e != p.scroll_div || f != p.wake_ms || !valid(&p)) {
             tune_puts("err\n");
             return;
         }
@@ -234,8 +264,8 @@ static void tune_work_fn(struct k_work *work) {
         tune_puts("err\n");
         return;
     }
-    snprintf(out, sizeof(out), "rot %d %d %d %d %d\n", inst->p.angle, inst->p.angle_y,
-             inst->p.wake_threshold, inst->p.scale_pct, inst->p.scroll_div);
+    snprintf(out, sizeof(out), "rot %d %d %d %d %d %d\n", inst->p.angle, inst->p.angle_y,
+             inst->p.wake_threshold, inst->p.scale_pct, inst->p.scroll_div, inst->p.wake_ms);
     tune_puts(out);
 }
 
@@ -368,9 +398,9 @@ static int rotate_init(const struct device *dev) {
                 .wake_threshold = DT_INST_PROP(n, wake_threshold),                                 \
                 .scale_pct = DT_INST_PROP(n, scale_pct),                                           \
                 .scroll_div = DT_INST_PROP(n, scroll_div),                                         \
+                .wake_ms = DT_INST_PROP(n, wake_ms),                                               \
             },                                                                                     \
         .idle_ms = DT_INST_PROP(n, idle_ms),                                                       \
-        .wake_ms = DT_INST_PROP(n, wake_ms),                                                       \
         .wake_layer = DT_INST_PROP(n, wake_layer),                                                 \
     };                                                                                             \
     DEVICE_DT_INST_DEFINE(n, rotate_init, NULL, &rotate_data_##n, &rotate_config_##n, POST_KERNEL, \
