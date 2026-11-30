@@ -97,6 +97,7 @@ select{font:400 14px/20px var(--sans);height:36px;width:100%;padding:0 8px;borde
 #form label:last-of-type{border-bottom:0;padding-bottom:0}
 #form output{font:400 13px/20px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
 #form small{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--mute)}
+#tb-why{margin-top:12px;color:var(--accent)}
 #led{display:grid;gap:12px}
 #led svg{width:140px;margin:0 auto}
 #led small{font-size:12px;line-height:16px;color:var(--mute)}
@@ -146,6 +147,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:
 
   <section id="form" hidden>
    <div class="row"><h2 class="grow">トラックボール</h2><button id="reset" class="quiet">初期値に戻す</button></div>
+   <p id="tb-why" hidden></p>
   <label><span>横の傾き補正</span><output id="o-angle"></output>
    <input id="angle" type="range" min="-60" max="60" step="1">
    <small>真横に転がしたとき右下へ流れるなら小さく、右上なら大きく</small></label>
@@ -273,8 +275,17 @@ $('connect').onclick = async () => {
     await writer.write(new Uint8Array([0xAD]));
 
     // Trackball tuning: only firmware with the serial tap answers.
-    const v = parse(await ask('get'));
-    if (v) { show(v); $('form').hidden = false; }
+    // A stale line (e.g. a late reply from the last session) can arrive first, so retry.
+    let v = null, raw = null;
+    for (let i = 0; i < 3 && !v; i++) v = parse(raw = await ask('get'));
+    if (v) show(v);
+    $('form').hidden = false;
+    for (const x of $('form').querySelectorAll('label')) x.hidden ||= !v;
+    $('reset').hidden = !v;
+    $('tb-why').hidden = !!v;
+    $('tb-why').textContent = raw === null
+      ? 'トラックボールの設定を読めません: キーボードが「get」に応答しません(左半分のファームが古いか、つないでいるのが右半分の可能性があります)'
+      : `トラックボールの設定を読めません: 想定外の返答「${raw}」(ファームとこのページの版が合っていない可能性があります)`;
     $('led').hidden = await ask('led 0') !== 'ok'; // only firmware with the rgbled widget
 
     // Keymap: the Studio RPC client is loaded on demand so tuning works offline.
@@ -302,6 +313,7 @@ navigator.serial?.addEventListener('disconnect', e => { if (e.target === port) {
 
 // ---- trackball ----
 function show(v) {
+  for (const x of $('form').querySelectorAll('label')) x.hidden = false;
   $('wake_ms').closest('label').hidden = nFields < 6;
   for (const f of FIELDS.slice(0, nFields)) { $(f).value = v[f]; $('o-' + f).textContent = v[f] + UNIT[f]; }
 }

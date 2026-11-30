@@ -8,9 +8,12 @@
  *
  * After the ball has been still for idle-ms, motion is swallowed until it
  * adds up to wake-threshold counts, so keystroke vibration doesn't move the
- * cursor (or wake the auto mouse layer). Outside wake-layer it must also keep
- * rolling (no idle-ms gap) for wake-ms, so a brush of the ball while typing
- * doesn't switch to the mouse layer.
+ * cursor (or wake the auto mouse layer).
+ *
+ * A sage60,layer-gate input processor sits in front of the temp layer
+ * processor: the cursor moves at once, but the layer only turns on after
+ * wake-ms of rolling without an idle-ms gap, so brushing the ball while
+ * typing doesn't switch layers.
  *
  * A sage60,scroll-scaler input processor divides scroll-layer motion by the
  * scroll divisor kept here, so scroll speed is tunable too.
@@ -46,7 +49,6 @@ struct rotate_params {
 struct rotate_config {
     struct rotate_params defaults;
     int idle_ms;
-    int wake_layer; /* -1 = none */
 };
 
 struct rotate_data {
@@ -56,7 +58,6 @@ struct rotate_data {
     float rem_x, rem_y;
     int64_t last_ms;
     int32_t wake_acc;
-    int64_t wake_start;
     bool awake;
 };
 
@@ -107,14 +108,9 @@ static void rotate_cb(struct input_event *evt, void *user_data) {
     }
     d->last_ms = now;
     if (!d->awake) {
-        if (d->wake_acc == 0) {
-            d->wake_start = now;
-        }
         d->wake_acc += abs(d->x) + abs(d->y);
         d->x = d->y = 0;
-        bool held = (cfg->wake_layer >= 0 && zmk_keymap_layer_active(cfg->wake_layer)) ||
-                    now - d->wake_start >= d->p.wake_ms;
-        d->awake = d->wake_acc >= d->p.wake_threshold && held;
+        d->awake = d->wake_acc >= d->p.wake_threshold;
         return;
     }
 
@@ -153,6 +149,37 @@ static struct zmk_input_processor_driver_api scroll_api = {.handle_event = scrol
 
 DEVICE_DT_DEFINE(DT_COMPAT_GET_ANY_STATUS_OKAY(sage60_scroll_scaler), NULL, NULL, NULL, NULL,
                  POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &scroll_api);
+#endif
+
+/* ---- delayed mouse layer ---- */
+
+#if DT_HAS_COMPAT_STATUS_OKAY(sage60_layer_gate)
+#define GATE_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(sage60_layer_gate)
+
+/* param1/param2 are passed through to the wrapped processor (layer, timeout). */
+static int gate_handle(const struct device *dev, struct input_event *evt, uint32_t p1, uint32_t p2,
+                       struct zmk_input_processor_state *state) {
+    static int64_t start, last;
+    const struct device *next = DEVICE_DT_GET(DT_PHANDLE(GATE_NODE, processor));
+    int64_t now = k_uptime_get();
+
+    if (!inst || zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(p1))) {
+        return zmk_input_processor_handle_event(next, evt, p1, p2, state);
+    }
+    if (now - last > DT_PROP(GATE_NODE, idle_ms)) {
+        start = now; /* new roll */
+    }
+    last = now;
+    if (now - start < inst->p.wake_ms) {
+        return ZMK_INPUT_PROC_CONTINUE; /* motion passes, layer waits */
+    }
+    return zmk_input_processor_handle_event(next, evt, p1, p2, state);
+}
+
+static struct zmk_input_processor_driver_api gate_api = {.handle_event = gate_handle};
+
+DEVICE_DT_DEFINE(GATE_NODE, NULL, NULL, NULL, NULL, POST_KERNEL,
+                 CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &gate_api);
 #endif
 
 /* ---- persistence ---- */
@@ -401,7 +428,6 @@ static int rotate_init(const struct device *dev) {
                 .wake_ms = DT_INST_PROP(n, wake_ms),                                               \
             },                                                                                     \
         .idle_ms = DT_INST_PROP(n, idle_ms),                                                       \
-        .wake_layer = DT_INST_PROP(n, wake_layer),                                                 \
     };                                                                                             \
     DEVICE_DT_INST_DEFINE(n, rotate_init, NULL, &rotate_data_##n, &rotate_config_##n, POST_KERNEL, \
                           CONFIG_INPUT_INIT_PRIORITY, NULL);                                       \

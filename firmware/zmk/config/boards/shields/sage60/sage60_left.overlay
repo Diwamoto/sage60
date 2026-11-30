@@ -71,10 +71,9 @@
         /* Ignore the first few counts after the ball rests, so typing
          * vibration doesn't nudge the cursor. Raise if it still does. */
         wake-threshold = <6>;
-        /* Outside MOUSE the ball must roll this long before the cursor moves
-         * and MOUSE turns on, so brushing it while typing `ls` does nothing. */
+        /* The ball must roll this long before MOUSE turns on (the cursor
+         * moves at once), so brushing it while typing `ls` keeps the layer. */
         wake-ms = <500>;
-        wake-layer = <MOUSE>;
         scroll-div = <12>; /* ball counts per scroll step, lower is faster */
     };
 
@@ -90,10 +89,16 @@
         bindings = <&kp LC(UP)>, <&kp ESC>;
     };
 
+    mouse_gate: mouse_gate {
+        compatible = "sage60,layer-gate";
+        #input-processor-cells = <2>;
+        processor = <&zip_temp_layer>;
+    };
+
     trackball_listener {
         compatible = "zmk,input-listener";
         device = <&trackball_rot>;
-        input-processors = <&zip_temp_layer MOUSE 3600000>;
+        input-processors = <&mouse_gate MOUSE 3600000>;
 
         gesture {
             layers = <GESTURE>;

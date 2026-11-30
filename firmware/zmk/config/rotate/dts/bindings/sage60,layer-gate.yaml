@@ -1,0 +1,18 @@
+description: |
+  Wraps a layer-activating input processor (zip_temp_layer). Motion always
+  passes; the wrapped processor only runs once the ball has rolled for the
+  wake-ms of sage60,input-rotate without an idle-ms gap, or while its layer
+  (param1) is already on. Cells are passed through to the wrapped processor.
+
+compatible: "sage60,layer-gate"
+
+include: ip_two_param.yaml
+
+properties:
+  processor:
+    type: phandle
+    required: true
+  idle-ms:
+    type: int
+    default: 200
+    description: A pause longer than this starts the count again.

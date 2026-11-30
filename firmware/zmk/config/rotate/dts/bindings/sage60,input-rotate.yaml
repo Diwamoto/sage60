@@ -30,11 +30,7 @@ properties:
   wake-ms:
     type: int
     default: 0
-    description: Continuous rolling needed before motion passes, unless wake-layer is active.
-  wake-layer:
-    type: int
-    default: -1
-    description: Layer (the mouse layer) where wake-ms is skipped. -1 = never skip.
+    description: Rolling needed before sage60,layer-gate lets the layer turn on (tunable).
   scroll-div:
     type: int
     default: 12
