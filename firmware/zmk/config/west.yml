@@ -18,5 +18,10 @@ manifest:
     - name: ec-support-zmk-module
       remote: petejohanson
       revision: main
+    # XIAO's onboard RGB LED: battery colour on boot / &ind_bat, red blink when low.
+    # Tracks ZMK main (zmk is pinned to a post-v0.3 main commit above).
+    - name: zmk-rgbled-widget
+      url: https://github.com/caksoylar/zmk-rgbled-widget
+      revision: main
   self:
     path: config

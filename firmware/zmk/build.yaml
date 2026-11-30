@@ -5,12 +5,12 @@ include:
   # snippet: the shield routes Studio through its own shared serial port
   # (the snippet's chosen would override it), so only its cpp flag is kept.
   - board: xiao_ble//zmk
-    shield: sage60_left
+    shield: sage60_left rgbled_adapter
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DZMK_BEHAVIORS_KEEP_ALL
     artifact-name: sage60_left
   # Right = mx_right (XIAO nRF52840 Plus + PMW3610).
   - board: xiao_ble//zmk
-    shield: sage60_right
+    shield: sage60_right rgbled_adapter
     artifact-name: sage60_right
   - board: xiao_ble//zmk
     shield: settings_reset

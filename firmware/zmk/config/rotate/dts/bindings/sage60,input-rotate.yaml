@@ -27,6 +27,14 @@ properties:
     type: int
     default: 200
     description: Stillness after which wake-threshold applies again.
+  wake-ms:
+    type: int
+    default: 0
+    description: Continuous rolling needed before motion passes, unless wake-layer is active.
+  wake-layer:
+    type: int
+    default: -1
+    description: Layer (the mouse layer) where wake-ms is skipped. -1 = never skip.
   scroll-div:
     type: int
     default: 12

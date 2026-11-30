@@ -91,6 +91,10 @@
         x-input-code = <INPUT_REL_X>;
         y-input-code = <INPUT_REL_Y>;
         force-awake;
+        /* Sample every 4 ms instead of 8: the sensor compares successive frames,
+         * so at 8 ms a fast roll moves too far between them and it loses track
+         * (cursor stalls mid-flick). Costs right-half battery while active. */
+        force-awake-4ms-mode;
     };
 };
 

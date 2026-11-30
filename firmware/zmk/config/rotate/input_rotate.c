@@ -8,7 +8,9 @@
  *
  * After the ball has been still for idle-ms, motion is swallowed until it
  * adds up to wake-threshold counts, so keystroke vibration doesn't move the
- * cursor (or wake the auto mouse layer).
+ * cursor (or wake the auto mouse layer). Outside wake-layer it must also keep
+ * rolling (no idle-ms gap) for wake-ms, so a brush of the ball while typing
+ * doesn't switch to the mouse layer.
  *
  * A sage60,scroll-scaler input processor divides scroll-layer motion by the
  * scroll divisor kept here, so scroll speed is tunable too.
@@ -29,6 +31,7 @@
 #include <zephyr/input/input.h>
 #include <zephyr/settings/settings.h>
 #include <drivers/input_processor.h>
+#include <zmk/keymap.h>
 
 /* Storage format: little-endian int16 fields. */
 struct rotate_params {
@@ -42,6 +45,8 @@ struct rotate_params {
 struct rotate_config {
     struct rotate_params defaults;
     int idle_ms;
+    int wake_ms;    /* roll this long before the cursor moves, unless wake_layer is on */
+    int wake_layer; /* -1 = none */
 };
 
 struct rotate_data {
@@ -51,6 +56,7 @@ struct rotate_data {
     float rem_x, rem_y;
     int64_t last_ms;
     int32_t wake_acc;
+    int64_t wake_start;
     bool awake;
 };
 
@@ -100,9 +106,14 @@ static void rotate_cb(struct input_event *evt, void *user_data) {
     }
     d->last_ms = now;
     if (!d->awake) {
+        if (d->wake_acc == 0) {
+            d->wake_start = now;
+        }
         d->wake_acc += abs(d->x) + abs(d->y);
         d->x = d->y = 0;
-        d->awake = d->wake_acc >= d->p.wake_threshold;
+        bool held = (cfg->wake_layer >= 0 && zmk_keymap_layer_active(cfg->wake_layer)) ||
+                    now - d->wake_start >= cfg->wake_ms;
+        d->awake = d->wake_acc >= d->p.wake_threshold && held;
         return;
     }
 
@@ -359,6 +370,8 @@ static int rotate_init(const struct device *dev) {
                 .scroll_div = DT_INST_PROP(n, scroll_div),                                         \
             },                                                                                     \
         .idle_ms = DT_INST_PROP(n, idle_ms),                                                       \
+        .wake_ms = DT_INST_PROP(n, wake_ms),                                                       \
+        .wake_layer = DT_INST_PROP(n, wake_layer),                                                 \
     };                                                                                             \
     DEVICE_DT_INST_DEFINE(n, rotate_init, NULL, &rotate_data_##n, &rotate_config_##n, POST_KERNEL, \
                           CONFIG_INPUT_INIT_PRIORITY, NULL);                                       \
