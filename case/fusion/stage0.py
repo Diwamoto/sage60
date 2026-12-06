@@ -78,11 +78,13 @@ EC_PARAMS = {
     'pcb_gap': ('4.76 mm', 'プレート下面〜PCB上面（東プレ：鋼1.2プレート＋3/16インチのスペーサー。tomsmalley/custom-topre-guide。実測なし、試作で確認）'),
     'sock_h': ('0 mm', 'EC はホットスワップソケット無し'),
     'floor_t': ('2.4 mm', '床の最小の厚さ（手前の端）。EC：ネジ頭の下の磁石（E3）の下に 0.8 残す（2.0 だと 0.64）'),
+    'tb_mag_h': ('mag_t', 'EC 右：トラックボールケース用の磁石穴は座面と面一（ボールが PCB ごと 0.96 低く、mag_t + 0.1 だと下の肉が 0.7）'),
 }
 EC_EXTRA = [
     ('tab_clr', '0.5 mm', 'mm', 'EC：プレートのタブの下の逃げ（プレートはハウジングで浮く。下にガスケット無し）'),
     ('head_clr', '2 mm', 'mm', 'EC：PCB下面〜磁石の台の上面（M2なべ頭＋鉄ワッシャ）'),
     ('tap_l', '5 mm', 'mm', 'EC：ボスの M2 タップの深さ（PCB上面から）'),
+    ('mcu_r', '1.8 mm', 'mm', 'EC：MCU 開口の角の R（PCB 下面まで埋めたので深さ 11.5 → R1.65 以上。make_ec.EC_MCU_R）'),
 ]
 LP_EXTRA = [            # (both since 2026-10-06: MX's battery pocket)
     ('pcb_t', '1.6 mm', 'mm', 'PCB厚'),

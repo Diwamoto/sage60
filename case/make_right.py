@@ -1,5 +1,6 @@
 """right case geometry = left mirrored (x' = 245.84 - x) + trackball changes -> right_spec.json, tb_placed.stl, right_geo.png"""
-import json, pickle, struct, math, sys
+import json, pickle, struct, math, sys, os
+import manifold3d as mf
 from casegeo import *
 from shapely.geometry import MultiPolygon
 from make_left import build_left
@@ -37,6 +38,17 @@ def opening_rounded(p, r):
     p = p.buffer(-r, quad_segs=16).buffer(r, quad_segs=16)
     return Polygon(max(getattr(p, 'geoms', [p]), key=lambda g: g.area).exterior)
 
+def collar_fp(zmin=-1e9, zmax=1e9):
+    """(2026-12-01) MX: footprint of the new trackball case's smooth outside (tb_collar.outer_placed) between two z_rel (the
+    frame of tb.footprint): its exact projection, so the cases' openings follow it and nothing of theirs bites its underside"""
+    global _COLLAR
+    if '_COLLAR' not in globals():
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trackball')); import tb_collar as C
+        _COLLAR = C.outer_placed()
+    lo, hi = max(zmin - TB_ZREL0, -100), min(zmax - TB_ZREL0, 100)
+    pr = (_COLLAR ^ mf.Manifold.cube((1000, 1000, hi - lo)).translate((-500, -500, lo))).project()
+    return unary_union([Polygon(p).buffer(0) for p in pr.to_polygons()])
+
 def build_right():
     L = build_left()
     plate, _ = plate_outline('right')
@@ -50,9 +62,10 @@ def build_right():
     assert cav.contains(pcb.buffer(0.1)), 'cavity does not clear the PCB'
     # trackball case footprints
     t = tb_tris()
-    fp_all = footprint(t)
-    fp_lo = footprint(t, zmax=SHELF_REL)
-    fp_hi = footprint(t, zmin=SHELF_REL)
+    fp = (lambda **k: footprint(t, **k)) if LP else collar_fp
+    fp_all = fp()
+    fp_lo = fp(zmax=SHELF_REL)
+    fp_hi = fp(zmin=SHELF_REL)
     # top case hole (above the shelf) and bottom pocket (shelf -> seat) for the trackball case, R1.5 on the solid's inner corners
     h = unary_union([fp_hi, Point(TBX, TBY).buffer(BALL_R + 0.3 - TB_TOP_CLR, quad_segs=32)])   # ball + 0.3 (its section in the top case is <= BALL_R)
     h = Polygon(max(getattr(h, 'geoms', [h]), key=lambda g: g.area).exterior)
@@ -64,7 +77,7 @@ def build_right():
     pocket = unary_union([pocket, box(SB_X1 - CLR, YC_J1 - 8.89 - SENSOR_CLR, SOCK_X1 + SENSOR_CLR, YC_J1 + 8.89 + SENSOR_CLR)])
     # only under the board (the socket hangs 4 above TB_SEAT): reaching the cavity left a 0.1 wedge between them.  R0.7 >= cnc_r(1.5)
     sensor_slot = box(SB_X0 - CLR, YC_J1 - SB_HALF - 0.5, SB_X1 + SENSOR_CLR, YC_J1 + SB_HALF + 0.5).buffer(-0.7).buffer(0.7, quad_segs=16)   # +x SENSOR_CLR (2026-11-11, FDM: 0.3 too tight); -x CLR: the frame is 0.4 off; ends 0.5: the legs
-    frame = footprint(t, zmax=2.05)                     # the trackball case's bottom face on TB_SEAT
+    frame = fp(zmax=2.05)                     # the trackball case's bottom face on TB_SEAT
     assert sensor_slot.intersection(frame).area < 1e-3, 'sensor slot undercuts the trackball case'
     # top ring opening: plate body + open_clr, keycaps + KEY_CLR, trackball hole -> the top case covers the bare PCB around the trackball
     caps = unary_union(keycaps(B + 'mx/right/mx_right.kicad_pcb')).buffer(2.5, join_style=2).buffer(-2.5, join_style=2)
@@ -243,7 +256,7 @@ if __name__ == '__main__':
     open('tb_placed%s.stl' % SFX, 'wb').write(bytes(d[:84]) + a.tobytes())
     if not LP:   # (2026-11-17) MX: the cup drawn from scratch (trackball/tb_collar.py, D3) instead of trackballcase_low
         sys.path.insert(0, 'trackball'); import tb_collar as C
-        m = C.build(*C.VARIANTS['D3'])[0].translate(tuple(C.REST + [TBX, TBY, 0])).to_mesh()
+        m = C.build(*C.VARIANTS['F0'])[0].translate(tuple(C.REST + [TBX, TBY, 0])).to_mesh()
         tri = np.array(m.vert_properties)[:, :3][np.array(m.tri_verts)]
         b = np.zeros(len(tri), dtype=a.dtype); b['v'] = tri.reshape(-1, 9)
         open('tb_placed.stl', 'wb').write(bytes(80) + struct.pack('<I', len(b)) + b.tobytes())

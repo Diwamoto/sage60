@@ -38,6 +38,7 @@ def run(_c):
         new_sketch(r, 'TOP_BOSS', XY, spec['TOP_BOSS'])
         new_sketch(r, 'TOP_BOSS_GUARD', XY, spec['TOP_BOSS_GUARD'])
         new_sketch(r, 'TOP_TAP', XY, spec['TOP_TAP'])
+        for n in ('TOP_FILL', 'BOTTOM_LOWER'): new_sketch(r, n, XY, spec[n])   # flat underside (2026-12-05; the seat edges are in TOP_FILL)
     new_sketch(r, 'TOP_GASKET_SLOT', XY, spec['TOP_GASKET_SLOT'])      # top ring (ends inside it)
     # rubber feet on the (tilted) desk face; machined from below along the desk normal (setup 2)
     def desk_circles(name, circles, expr):

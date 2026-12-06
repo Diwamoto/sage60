@@ -120,6 +120,7 @@ for vk, c in V.items():
         if vk == 'ec':      # plate / PCB / keys of the EC board, moved into the MX left frame the case is drawn in
             spec = '%s%s_spec.json' % (side, s); sh = json.load(open(HERE + '/../' + spec))['_ec_shift']
             plate = spec_poly(spec, 'PLATE_SURFACE').difference(unary_union([shapely.geometry.Point(h[1]).buffer(h[2], 32) for h in json.load(open(HERE + '/../' + spec)).get('PLATE_HOLE', [])]))
+            plate = plate.difference(spec_poly(spec, 'PLATE_WINDOW'))      # the scan module's window (E6's hole in it)
             ks = keys(EC_PCB, 'ecs_pad', sh)
             parts = {
                 'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),

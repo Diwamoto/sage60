@@ -52,6 +52,12 @@ def run(_c):
         extrude('TOP_GASKET_SLOT_' + X, allp('TOP_GASKET_SLOT'), FO.CutFeatureOperation, '-shelf_d', 'shelf_d + gasket_t + gasket_pocket', bodies=[m])
         if sk('TOP_MAG'): extrude('TOP_MAG_' + X, allp('TOP_MAG'), FO.CutFeatureOperation, '-shelf_d', 'mag_h_top', bodies=[m])
         if EC:      # M2 bosses from the PCB top up into the ring / guard, tapped from below
+            # flat underside (2026-12-05): solid round the PCB down to its bottom, the ears in 1.6 seats (make_ec.ec_fill)
+            void = point_profiles(sk('TOP_FILL'), spec['_pts']['TOP_FILL_VOID'])
+            extrude('TOP_FILL_' + X, oc([p for p in profiles(sk('TOP_FILL')) if not any(p == v for v in void)]), FO.JoinFeatureOperation, '-( plate_t + pcb_gap + pcb_t )', 'plate_t + pcb_gap + pcb_t - shelf_d', bodies=[m])
+            extrude('TOP_SEAT_' + X, oc(point_profiles(sk('TOP_FILL'), spec['_pts']['TOP_SEAT'])), FO.CutFeatureOperation, '-( plate_t + pcb_gap + pcb_t )', 'pcb_t', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
+            extrude('TOP_MCU_OPEN_FILL_' + X, sk('TOP_MCU_OPEN').profiles.item(0), FO.CutFeatureOperation, '-( plate_t + pcb_gap + pcb_t )', 'plate_t + pcb_gap + pcb_t - shelf_d', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
+            m = r.bRepBodies.itemByName('MOCK_' + X)
             extrude('TOP_BOSS_' + X, allp('TOP_BOSS'), FO.JoinFeatureOperation, '-( plate_t + pcb_gap )', 'pcb_gap + plate_t - shelf_d', bodies=[m])    # to the ring underside
             extrude('TOP_BOSS_GUARD_' + X, allp('TOP_BOSS_GUARD'), FO.JoinFeatureOperation, '-( plate_t + pcb_gap )', 'plate_t + pcb_gap + guard_z + 0.5 mm', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
             extrude('TOP_TAP_' + X, allp('TOP_TAP'), FO.CutFeatureOperation, '-( plate_t + pcb_gap )', 'tap_l', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
@@ -70,7 +76,7 @@ def run(_c):
         bx = [p for c in spec['TOP_MCU_OPEN'] if c[0] == 'line' for p in c[1:3]]
         xs, y0 = {round(min(p[0] for p in bx), 3), round(max(p[0] for p in bx), 3)}, min(p[1] for p in bx)
         es = [e for e in vertical_edges(m) if (lambda i: i['concave'] and not i['tangent'] and (any(abs(i['xy'][0] - x) < 0.05 for x in xs) or abs(i['xy'][1] - y0) < 0.05))(edge_info(e, m))]
-        ok, bad = fillet(r, es, 'inner_r', 'TOP_MCU_FILLET_' + X)
+        ok, bad = fillet(r, es, 'mcu_r' if EC else 'inner_r', 'TOP_MCU_FILLET_' + X)
         print('TOP_MCU_FILLET', len(es), bad)
         m = r.bRepBodies.itemByName('MOCK_' + X)
         # the MCU cover's magnet (2026-10-24): a boss off the skirt under the cover, over the XIAO's USB end

@@ -90,18 +90,44 @@ Fusion 操作は `fusion-mcp` スキル。ドキュメントは Admin Project �
   - 組み立て順：下ケース → PCB とプレート → センサー基板を差す → 上ケース・トラックボールケース。
   - `J1_REF`（stage6）で干渉を見る。ロープロは `J1_RELIEF` で逃がす。
 
-## EC（東プレ、左だけ。設計中、2026-11-26〜）
+## EC（東プレ。設計中、2026-11-26〜。右は下の「EC 右」）
 MX と別の構造。メモリ `sage60-ec-case` に経緯。数値の正は `case/make_ec.py`（平面）と `fusion/stage0.py` の `EC_PARAMS` / `EC_EXTRA`。
 - PCB を上ケースのボスに M2 で留める（耳 4・PCB の中 2、`case/oneshot/ec_ears.py` で PCB に適用済み）。プレートは浮き、ハウジングが PCB に乗る。ガスケットは MX と同じタブの上だけ（下は `tab_clr` 浮かせる）。上下ケースは磁石（各ネジの真下、ネジ頭の鉄ワッシャを吸う）。
 - 外形は MX 左の外形を `EC_GROW` 2.6 広げ、凸の角は MX と同じ R（`OUTER_R`、外壁の外面 `WALL_OUT_R`）に戻す（ユーザー「MX の外径を拡大して」「外周の R は元くらいに」）。耳の所は下ケースの壁を外まで切る `EAR_POCKET`、耳の下は磁石の台。座標は MX 左の座標系（`EC_SHIFT`）。
 - 高さは実測なし：`pcb_gap` 4.76（custom-topre-guide の 3/16 インチ）。試作で確かめる。
-- Fusion は `EC=True`（`left_ec_spec.json`）。画像用の PCB・ハウジング・キーキャップは `fusion/ec_ref.py` の箱（kicad-cli が `~/Documents` のアクセス許可待ちで止まり STEP を作れないため）。
+- Fusion は `EC=True`（`left_ec_spec.json`）。画像用の PCB・ハウジング・キーキャップは `fusion/ec_ref.py` の箱（STEP を作れなかった頃の名残。今は下の回避策で作れる）。
 - ギャラリーは `site/build_models.py ec` で EC だけ作り直し、「EC」ボタンで表示（左だけ）。
 - 耳の切り欠きは空洞と接する所で空洞へ 0.4 食い込ませ、斜めに当たる壁は真っ直ぐ延ばす（`into_cavity`。継ぎ目を空洞の縁に置くと当てはめのずれで R 不足が出る）。CNC は上下とも 0。
-- 残り：右手側（トラックボール）、DRC と PCB の STEP（kicad-cli の許可待ち）。
+- プレート：`make_ec.py` が MX 左プレートの外形＋ネジ穴に東プレの穴（14.6×14、角 1.33 の面取り。フットプリントの Dwgs.User の八角形）を開けて `production/plate/ec_left_plate.dxf`（発注、MX 左の座標）と `sage60_left_ec_plate.3mf`（試し刷り 1.2）を出す。
+- PCB（2026-11-30）：DRC は耳を足す前と同じ 32 件（エラーは XIAO のフットプリント由来の2件、回路図との差は H1〜H6 の取付穴が回路図に無い分）。E3 の付け根の当てはめで折れた円弧2つを R0.5 の1つに直した。発注データ `pcb/ec/main/production/ec.zip`（ガーバー9層＋ドリル）は kicad-cli で作り直し済み。部品実装なし。
+- 読み取りモジュール：フットプリントは B.Cu だが、実物は表に部品面を下にして載せる（ピン順がその向きでだけ合う）。トラックボールのセンサー基板と同じ丸ピンソケット 6604S（高さ 4.2）で付ける（ユーザー 2026-12-04）ので 4.2＋1.6＝5.8 立ち、上面はプレート上面の 0.16 下。プレートに窓 `PLATE_WINDOW`（モジュール＋0.5、R1。E6 のネジ穴とつなげる）。右のタブは辺が短く動かせないので窓の横に残す（帯 1.8＋タブ 3.4）。プレートより上はピン先だけ（ガード下面 +1.0 まで）。ec_ref に `SCAN_MODULE` の箱。
+- フォーム：`foam_dxf.py` が `production/case_foam/sage60_left_ec_foam.dxf`（PCB 下面〜床 3.44。バッテリー・MCU・E5/E6 の磁石台と、PCB の裏に出るソケットのピン列を抜く）。プレート側のフォームは無し（ハウジングで埋まる）。
+- 一体型プレートの試作（2026-12-04、音の打ち比べ用）：`fusion/ec_integrated.py`（stage3 の後）が MOCK_A を複製した `MOCK_INT` にリングの穴を塞ぐ板 `INT_SHEET`（plate_t、東プレの穴とモジュールの窓、MCU の上は塞がない）を足し、リング下のガスケット溝を `INT_SLOT_FILL` で埋めて `production/case_print/sage60_left_ec_top_int.3mf` に出す。下ケースは共通。CNC の検査対象外（印刷用）。
+- ec_ref のハウジングの箱はフットプリントの八角形（`EC_PLATE_CUTS`）。2026-12-04 まで縦横が 90° ずれていた。14.6 はキーの横（行）方向で正しい（tomsmalley/custom-topre-guide「14.6 x 14, wider horizontally」、ハウジングもフットプリント x が 18.6 で横長。親指の回転キーもフットプリントごと回るので同じ）。面取りはフットプリント 1.33、ガイドは 1.0（穴の角が 0.23 狭い）。ハウジングの角が当たったら 1.0 に。
+- 平らな下面（2026-12-05、ユーザー「PCB とケースの内側が水平に」「埋めたい」）：上ケースは PCB の周りをリング下面から PCB 下面（-7.56）まで埋める（`make_ec.ec_fill` → `TOP_FILL`）。耳は 1.6 の座ぐり（`TOP_SEAT`）に入り、下ケースの壁は PCB 下面まで下げて（`BOTTOM_LOWER`、MCU の壁は stage2 で PCB 下面から作り直す）上下がその面で合う。プレートの張り出しの下は隙間を残しプレートは浮いたまま、E5/E6 のボスはそのまま、MCU の所は従来どおり下ケースの壁。一体型も同じ（`INT_FILL`）。
+  - 埋めは 1 本の外形（高さで外形を分けると当てはめの 0.03 の段が CNC のアンダーカットになった）。避けるのはプレート・ハウジング・ガスケット溝（+CLR）とガードの下のリング穴だけ。
+  - 座ぐりの縁は TOP_FILL と同じスケッチに入れる（`seat_split`。別スケッチだと壁と 0.03 ずれて 0.3mm の内部面・段が出た）。Fusion は面を重心で選ぶ（`fx.point_profiles`、`spec['_pts']`）。縁の端は壁を越えて曲線ごと延ばす（線を足すと 0.004 幅の面が残った）。
+  - 座ぐりの角は埋めの壁側は逃がし（relieve）、外壁側は `EC_SEAT_LIP` 0.15 の縁を外壁沿いに残して R（外壁に 16° で当たる角は工具が入らず、逃がしは外壁のアンダーカットになる）。耳と外壁の間はここだけ CLR/2。
+  - MCU の開口の角 R は `EC_MCU_R` 1.8（Fusion `mcu_r`、埋めで 11.5 の深さになり R≥1.65）。`TAB_RELIEF_CUT` は廃止。
+  - 下ケース E2 の耳の切り欠き：空洞との間の小島と、MCU 壁の根元の楔・とげを切り欠きに吸収（make_ec.py）。CNC は上下とも 0、干渉 0。
+  - Fusion の stage3 は 5 分ほどかかる（fusion_call.py の 180 秒で切れるので timeout を延ばしたコピーで呼ぶ）。
+- 残り：試作で `pcb_gap` を実測。
+
+### EC 右（トラックボール、2026-12-05〜06）
+- `case/make_ec_right.py`（`make_ec.py` を先に実行＝`left_ec_geo.pkl` を読む）→ `right_ec_spec.json`、`tb_placed_ec.stl`。make_right の MX 右（トラックボールの穴・ポケット・親指アクセス・前の低い所）を土台に make_ec の構造（M2 ボス、平らな下面、耳の座ぐり）を載せ、MCU 側は EC 左のミラー（KiCad x' = 245.84 − x）。Fusion は stage0〜4・ec_ref・stage6 を `{'SIDE':'right','EC':True}`。
+- PCB `pcb/ec/right/ec_right.kicad_pcb`：ec_main のミラーに MX 右の手前（トラックボール部と J1）を差し替え、自作ルーターで配線（手順とスクリプトは `case/oneshot/ec_right/README.md`）。DRC 未接続 0、残りは XIAO の BAT/GND パッドのエッジ間隔 2 件（左と同じ）。
+- キー 26（外側の親指 2 つ無し。EC に内側キーは無い）。ネジ 5 本（E5 はトラックボールの下なので廃止）。
+- トラックボールは PCB（J1・センサー基板）に付いて下がるので MX より `EC_DZ` −0.96 低い。TB の磁石穴は座面と面一（stage0 `EC_EXTRA` の `tb_mag_h = mag_t`。mag_t + 0.1 だと下の肉が 0.7）。
+- 右の MCU 磁石は 1.0 前へ（`make_ec.py`、ボスの端が外壁の角の円弧に掛かると細い面が出て CNC に引っかかった）。
+- stage2：`EAR_POCKET` は 1 つずつ cut（右は一度に切ると ASM_INCONS_FACE で失敗。0.005 mm² の欠片は捨てる）。
+- stage4：EC は下ケースが既に PCB 下面まで下がっているので `TB_DECK_CUT` を省略。上ケースの埋めがトラックボール奥の床になる（親指アクセスの床は PCB 上 −3.7 の埋め）。アクセスの小片は `TB_ACCESS_RING` でリングだけ切る（床まで切ると 0.5 のヒレと R0.15 の角が残った）。
+- `TB_POCKET` は EC の空洞と壁が沿う所で空洞へ 0.5 食い込ませる（`make_ec_right.extra`。面積 0 の面＝アンダーカット対策）。
+- 検査：干渉（EC_REF・J1_REF・MCU_COVER × right_bottom / MOCK_A、bottom∩top、ボールのメッシュ）すべて 0、CNC は上下とも 0。`fusion/check.py` の「feet supported 7/20」は誤検知（足とされる点は磁石穴の縁の高さ 0.1 のリング片。本体の底面は全部床の上）。
+- 3MF：`production/case_print/sage60_right_ec_{bottom,top,cover}.3mf`。
+- 未決：右の耳の 1 つは外形まで 0.27 しか無く、0.15 の縁（`EC_SEAT_LIP`）で良いか。
 
 ## PCB を編集するとき
-`oneshot/` は適用済みで、再実行すると二重に入る（`case/README.md`）。配線を変えたら `kicad-cli pcb drc --refill-zones --save-board` で DRC の件数が変更前と同じ・未配線0を確認する。プレートの発注は Edge.Cuts だけ（1.2mm 指定）。
+`oneshot/` は適用済みで、再実行すると二重に入る（`case/README.md`）。kicad-cli は `~/Documents` の許可待ちで止まるので `KICAD_DOCUMENTS_HOME=<空のフォルダ>` を付けて動かす（`version` も止まるならこれ）。配線を変えたら `kicad-cli pcb drc --refill-zones --save-board` で DRC の件数が変更前と同じ・未配線0を確認する。プレートの発注は Edge.Cuts だけ（1.2mm 指定）。
 
 ## 未決事項
 - クリアランスの確定値。

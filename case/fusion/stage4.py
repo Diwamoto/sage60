@@ -9,17 +9,26 @@ def run(_c):
     sk = new_sketch(r, 'TB_ACCESS', r.xYConstructionPlane, spec['TB_ACCESS']); sk.isVisible = False
     ex = r.features.extrudeFeatures
     bot = r.bRepBodies.itemByName('right_bottom')
-    inp = ex.createInput(oc(profiles(sk)), FO.CutFeatureOperation)
-    inp.startExtent = adsk.fusion.FromEntityStartDefinition.create(deck, VI.createByString('0 mm'))
-    inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('20 mm')), adsk.fusion.ExtentDirections.PositiveExtentDirection)
-    inp.participantBodies = [bot]
-    f = ex.add(inp); f.name = 'TB_DECK_CUT'
+    if not EC:      # EC: the bottom case is already down at the PCB bottom there
+        inp = ex.createInput(oc(profiles(sk)), FO.CutFeatureOperation)
+        inp.startExtent = adsk.fusion.FromEntityStartDefinition.create(deck, VI.createByString('0 mm'))
+        inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('20 mm')), adsk.fusion.ExtentDirections.PositiveExtentDirection)
+        inp.participantBodies = [bot]
+        f = ex.add(inp); f.name = 'TB_DECK_CUT'
     mocks = [r.bRepBodies.itemByName('MOCK_A')]
     inp = ex.createInput(oc(profiles(sk)), FO.CutFeatureOperation)
-    inp.startExtent = adsk.fusion.OffsetStartDefinition.create(VI.createByString('-30 mm'))
-    inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('60 mm')), adsk.fusion.ExtentDirections.PositiveExtentDirection)
+    # EC (flat underside): the top case's fill below the deck stays and is the deck (it covers the PCB there, seated like the ears)
+    inp.startExtent = adsk.fusion.OffsetStartDefinition.create(VI.createByString('-( shelf_d + tb_deck_d )' if EC else '-30 mm'))
+    inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('40 mm' if EC else '60 mm')), adsk.fusion.ExtentDirections.PositiveExtentDirection)
     inp.participantBodies = mocks
     f = ex.add(inp); f.name = 'TB_ACCESS_TOP_CUT'
+    if spec.get('TB_ACCESS_RING'):     # EC: the small pieces only through the ring (not into the fill below it)
+        sk = new_sketch(r, 'TB_ACCESS_RING', r.xYConstructionPlane, spec['TB_ACCESS_RING']); sk.isVisible = False
+        inp = ex.createInput(oc(profiles(sk)), FO.CutFeatureOperation)
+        inp.startExtent = adsk.fusion.OffsetStartDefinition.create(VI.createByString('-shelf_d'))
+        inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByString('40 mm')), adsk.fusion.ExtentDirections.PositiveExtentDirection)
+        inp.participantBodies = mocks
+        f = ex.add(inp); f.name = 'TB_ACCESS_RING_CUT'
     # in front of the ball centre the frame round the trackball case is lowered by tb_front_drop (the frame stays)
     sk = new_sketch(r, 'TB_FRONT_LOW', r.xYConstructionPlane, spec['TB_FRONT_LOW']); sk.isVisible = False
     inp = ex.createInput(oc(profiles(sk)), FO.CutFeatureOperation)

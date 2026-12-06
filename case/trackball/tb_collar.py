@@ -41,7 +41,7 @@ VISOR_X, VISOR_Z = 10.0, 17.7
 HOOD = ((152.4, -135.4), (164.2, -109.5))   # outer box (x, y); z: Z_BOT in the PCB hole, HOOD_Z_TONGUE over the PCB tongue
 HOOD_TONGUE_X, HOOD_Z_TONGUE, HOOD_R, HOOD_TOP_R = 158.5, -4.7, 4.0, 2.5   # tongue from x; corner radius; top edge round (2026-11-17: softer, was 2 / 1)
 HOOD_VOIDS = [((153.7, -132.3, -20), (157.4, -112.5, 16.0)),      # IC + lens in front of the board
-              ((157.2, -134.3, -20), (159.35, -110.5, 14.8)),     # the sensor board (157.34 .. 158.94, 22 wide, top 14.5)
+              ((157.0, -134.3, -20), (159.35, -110.5, 14.8)),     # the sensor board (157.34 .. 158.94, 22 wide, top 14.5); from 157.0 (2026-12-01): clears the bottom case's sensor slot
               ((159.35, -128.4, -20), (162.65, -116.4, 12.0)),    # its back: parts, the socket
               ((158.9, -131.695, -20), (166.0, -113.095, -2.2)),  # the J1 socket (6604S, 17.8 wide) and header pass under the back wall
               ((150.0, -125.3, 6.2), (153.8, -119.3, 12.7)),      # lens window, toward the ball
@@ -123,6 +123,43 @@ def label(text, depth=0.4, size=5.0):
     zv = VISOR_Z - REST[2]
     return mf.Manifold.extrude(cs, depth + 1).translate((0, 0, zv - depth))
 
+def outer(off, k, c0, zv):
+    """the smooth outer body: the hull of cup sphere, hood box, cone foot and magnet ears, cut by the wall's plane, rounded tr"""
+    tr = (RO - BALL_R - G_UP) / 2
+    up = np.array([-k, 0, 1]) / np.hypot(k, 1)
+    # (2026-11-28 final) above the frame the cup and the hood are one convex body: the hull of the cup's sphere and the hood's
+    # box, cut by the wall's plane and the hood's top, every edge rounded tr (a Minkowski sum with a ball of tr).  So the joint
+    # runs on tangent planes instead of a corner, and the rim's round goes on round the hood.
+    o = np.array([TBX, TBY, 0]) + REST
+    (x0, y0), (x1, y1) = HOOD
+    rr = HOOD_R - tr
+    sq = mf.CrossSection.square((x1 - x0 - 2 * HOOD_R, y1 - y0 - 2 * HOOD_R)).translate((x0 + HOOD_R - o[0], y0 + HOOD_R - o[1]))
+    zf = Z_FRAME - REST[2] - tr
+    box = mf.Manifold.extrude(sq.offset(rr, mf.JoinType.Round, circular_segments=32), zv - tr - zf).translate((0, 0, zf))
+    sph = mf.Manifold.sphere(RO - tr, SEG // 2).translate(tuple(off)).trim_by_plane((0, 0, -1), -(zv - tr)).trim_by_plane((0, 0, 1), zf)
+    # (2026-11-28) and below the frame too: down to the flat bottom Z_BOT the hull takes the cone's foot (r LOW), the hood's
+    # footprint and the magnet ears, so the underside is one smooth surface; the cases and PCB then cut only what they must
+    zbt = Z_BOT - REST[2]
+    mags = [(x - TBX - REST[0], y - TBY - REST[1]) for x, y in TB_SCREWS]
+    feet = [mf.Manifold.cylinder(0.01, LOW[0][0] - tr, LOW[0][0] - tr, 64).translate(tuple(np.array(off) * [1, 1, 0] + [0, 0, zbt + tr])),
+            mf.Manifold.extrude(sq.offset(rr, mf.JoinType.Round, circular_segments=32), 0.01).translate((0, 0, zbt + tr))]
+    feet += [mf.Manifold.cylinder(0.01, MAG_BOSS_R - tr, MAG_BOSS_R - tr, 48).translate((c[0], c[1], zbt + tr)) for c in mags]
+    core = mf.Manifold.batch_hull([box, sph] + feet).trim_by_plane(tuple(-up), float(-up @ (c0 + np.array(off)) ))
+    return core.minkowski_sum(mf.Manifold.sphere(tr, 24)).trim_by_plane((0, 0, 1), zbt)
+
+def outer_cut(off, k, c0, zv):
+    return outer(off, k, c0, zv) - fbox((HOOD_TONGUE_X, -200, -50), (200, 0, HOOD_Z_TONGUE))   # over the PCB tongue it sits higher
+
+OUTER_ONLY = False
+
+def outer_placed():
+    """(2026-12-01) the final case's smooth outside (F0), Fusion coordinates: make_right cuts the cases' trackball openings
+    from this, so the cases follow the trackball case and nothing of theirs bites its underside"""
+    global OUTER_ONLY
+    OUTER_ONLY = True
+    try: return build(*VARIANTS['F0'])
+    finally: OUTER_ONLY = False
+
 def build(narrow, off=(0, 0, 0), open_d=None, lip=0.0):
     cupsph = mf.Manifold.sphere(CUP_R, SEG).translate((0, 0, CUP_DZ)) ^ mf.Manifold.sphere(BALL_R + G_UP, SEG)
     ztop = 0.0 if narrow is None else np.sqrt((BALL_R + G_UP) ** 2 - (BALL_R - narrow / 2) ** 2)
@@ -146,26 +183,8 @@ def build(narrow, off=(0, 0, 0), open_d=None, lip=0.0):
             lo, hi = (k, hi) if width(k) < open_d else (lo, k)
     up = np.array([-k, 0, 1]) / np.hypot(k, 1)
     c0 = dist(k) * up                                                                  # centre of the plane's circles
-    # (2026-11-28 final) above the frame the cup and the hood are one convex body: the hull of the cup's sphere and the hood's
-    # box, cut by the wall's plane and the hood's top, every edge rounded tr (a Minkowski sum with a ball of tr).  So the joint
-    # runs on tangent planes instead of a corner, and the rim's round goes on round the hood.
-    o = np.array([TBX, TBY, 0]) + REST
-    (x0, y0), (x1, y1) = HOOD
-    rr = HOOD_R - tr
-    sq = mf.CrossSection.square((x1 - x0 - 2 * HOOD_R, y1 - y0 - 2 * HOOD_R)).translate((x0 + HOOD_R - o[0], y0 + HOOD_R - o[1]))
-    zf = Z_FRAME - REST[2] - tr
-    box = mf.Manifold.extrude(sq.offset(rr, mf.JoinType.Round, circular_segments=32), zv - tr - zf).translate((0, 0, zf))
-    sph = mf.Manifold.sphere(RO - tr, SEG // 2).translate(tuple(off)).trim_by_plane((0, 0, -1), -(zv - tr)).trim_by_plane((0, 0, 1), zf)
-    # (2026-11-28) and below the frame too: down to the flat bottom Z_BOT the hull takes the cone's foot (r LOW), the hood's
-    # footprint and the magnet ears, so the underside is one smooth surface; the cases and PCB then cut only what they must
-    zbt = Z_BOT - REST[2]
-    mags = [(x - TBX - REST[0], y - TBY - REST[1]) for x, y in TB_SCREWS]
-    feet = [mf.Manifold.cylinder(0.01, LOW[0][0] - tr, LOW[0][0] - tr, 64).translate(tuple(np.array(off) * [1, 1, 0] + [0, 0, zbt + tr])),
-            mf.Manifold.extrude(sq.offset(rr, mf.JoinType.Round, circular_segments=32), 0.01).translate((0, 0, zbt + tr))]
-    feet += [mf.Manifold.cylinder(0.01, MAG_BOSS_R - tr, MAG_BOSS_R - tr, 48).translate((c[0], c[1], zbt + tr)) for c in mags]
-    core = mf.Manifold.batch_hull([box, sph] + feet).trim_by_plane(tuple(-up), float(-up @ (c0 + np.array(off)) ))
-    body = core.minkowski_sum(mf.Manifold.sphere(tr, 24)).trim_by_plane((0, 0, 1), zbt)
-    body = body - fbox((HOOD_TONGUE_X, -200, -50), (200, 0, HOOD_Z_TONGUE))           # over the PCB tongue it sits higher
+    body = outer_cut(off, k, c0, zv)
+    if OUTER_ONLY: return (body - mf.Manifold.batch_boolean([fbox(lo, hi) for lo, hi in HOOD_VOIDS], mf.OpType.Add)).translate(tuple(REST + [TBX, TBY, 0]))
     print('  wall: rises from the rim at x %.1f, opening %.2f wide (ball %.0f)' % (VISOR_X - (zb_ - za) / k, width(k), 2 * BALL_R))
     cup = body
     parts = case_part('sage60_right_top') + case_part('sage60_right_bottom')

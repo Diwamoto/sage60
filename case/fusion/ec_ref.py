@@ -1,5 +1,5 @@
 # EC stand-ins for the mock pictures while models/left_ec_pcb.step can't be made (kicad-cli blocked): plate, PCB, Topre housings
-# (14.6 x 14, PCB top .. plate top + 2) and keycaps (18 x 18, plate + 6 .. + 14).  globals: SIDE (left), EC
+# (14.6 x 14, PCB top .. plate top + 2), the scan module on the PCB and keycaps (18 x 18, plate + 6 .. + 14).  globals: SIDE (left), EC
 exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
 
 def run(_c):
@@ -20,23 +20,17 @@ def run(_c):
         sk.isVisible = False
         return f
     slab('PLATE', spec['PLATE_SURFACE'], -pt, pt)
-    if spec.get('PLATE_HOLE'):
-        sk = c.sketches.add(c.xYConstructionPlane); sk.name = 'PLATE_HOLE'; draw(sk, spec['PLATE_HOLE'])
+    if spec.get('PLATE_HOLE') or spec.get('PLATE_WINDOW'):
+        sk = c.sketches.add(c.xYConstructionPlane); sk.name = 'PLATE_HOLE'; draw(sk, spec.get('PLATE_HOLE', []) + spec.get('PLATE_WINDOW', []))
         i = c.features.extrudeFeatures.createInput(oc(profiles(sk)), FO.CutFeatureOperation)
         i.startExtent = adsk.fusion.OffsetStartDefinition.create(VI.createByReal(-pt / 10))
         i.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(VI.createByReal(pt / 10)), adsk.fusion.ExtentDirections.PositiveExtentDirection)
         i.participantBodies = [b for b in c.bRepBodies if b.name == 'PLATE']
         c.features.extrudeFeatures.add(i); sk.isVisible = False
     slab('PCB', spec['EC_PCB'], -(pt + gap) - 1.6, 1.6)
+    slab('SCAN_MODULE', spec['EC_SCAN_MODULE'], -(pt + gap), 4.2 + 1.6)   # on the top face, upside down in round-pin sockets 4.2 + board 1.6 (through PLATE_WINDOW)
     caps = spec['EC_KEYCAPS']
-    housings = []
-    for k in range(0, len(caps), 4):                     # each keycap square is 4 lines; the housing = the same centre, 14.6 x 14
-        pts = [l[1] for l in caps[k:k + 4]]
-        cx, cy = sum(p[0] for p in pts) / 4, sum(p[1] for p in pts) / 4
-        a = math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
-        hw, hh = 7.3, 7.0
-        q = [(cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)) for x, y in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
-        housings += [('line', q[i], q[(i + 1) % 4]) for i in range(4)]
+    housings = spec['EC_PLATE_CUTS']                     # the plate cutouts of the footprint (14.6 along the key's x; was 90 deg off before 2026-12-04)
     slab('HOUSING', housings, -(pt + gap), pt + gap + 2.0, None)
     slab('KEYCAP', caps, 6.0, 8.0, None)
     for b in c.bRepBodies:

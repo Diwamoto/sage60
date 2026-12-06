@@ -287,6 +287,9 @@ $('connect').onclick = async () => {
       ? 'トラックボールの設定を読めません: キーボードが「get」に応答しません(左半分のファームが古いか、つないでいるのが右半分の可能性があります)'
       : `トラックボールの設定を読めません: 想定外の返答「${raw}」(ファームとこのページの版が合っていない可能性があります)`;
     $('led').hidden = await ask('led 0') !== 'ok'; // only firmware with the rgbled widget
+    // Left half reboots on a fatal error and keeps where it died (rotate/input_rotate.c).
+    const crash = await ask('crash');
+    if (crash?.startsWith('crash ') && crash !== 'crash none') alert(`左半分のクラッシュ記録: ${crash}`);
 
     // Keymap: the Studio RPC client is loaded on demand so tuning works offline.
     let studio = false, why = 'Studio のライブラリを読み込めません(オフライン?)';

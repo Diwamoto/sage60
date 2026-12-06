@@ -4,12 +4,17 @@ cavity), so the MX hot-swap sockets and the B.Cu parts (diodes, JST) are cut out
 Shape = CAVITY - CLR to the walls - sockets/diodes - battery/JST pocket - MCU part (XIAO / switch pins) - (right) the trackball case pocket + sensor slot.
 Plate foam -> sage60_{left,right}_plate_foam.dxf: between the plate and the PCB (gap 3.8), plate body (no tabs) & PCB, minus the
 switch holes + PLATE_HOLE_CLR (MX bottom housing), the MCU part (XIAO, slide switch) and (right) J1 on the tongue.
+EC left -> sage60_left_ec_foam.dxf: PCB underside -> floor (3.44), minus the battery/JST pocket, the scan module's pin rows (socket pins
+below the PCB), the MCU part and
+the inner screws' magnet pedestals (E5, E6); no plate foam (the Topre housings fill plate -> PCB).  Reads left_ec_geo.pkl (make_ec.py).
 Run with the venv from case/: venv/bin/python foam_dxf.py"""
 import math, os, re
 from shapely.geometry import MultiPoint
 from shapely.geometry import box
 from shapely.ops import unary_union
-from casegeo import MCU_RING, C2, LP, B
+from casegeo import MCU_RING, C2, LP, B, MAG_D, MAG_WALL
+import pickle
+from shapely.geometry import Point
 from geo import plate_outline
 from make_right import build_right
 from mcu_cover_dxf import dxf
@@ -67,6 +72,8 @@ if __name__ == '__main__':
         holes = [h.buffer(PLATE_HOLE_CLR, join_style=2) for h in plate_outline(side)[1][1:]]
         f = g['body'].intersection(g['pcb']).buffer(-R).buffer(R).difference(unary_union(holes + [c.buffer(CLR) for c in cuts]))
         foams[side + '_plate'] = max(getattr(f, 'geoms', [f]), key=lambda q: q.area)
+    E = pickle.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'left_ec_geo.pkl'), 'rb'))
+    foams['left_ec'] = foam(E['cavity'], [E['bat'], mcu] + E['scan_rows'] + [Point(m).buffer(MAG_D / 2 + MAG_WALL) for m in E['mags'][4:]])
     os.makedirs(OUT, exist_ok=True)
     for side, f in foams.items():
         path = os.path.join(OUT, 'sage60_%s_foam.dxf' % side)
@@ -75,8 +82,8 @@ if __name__ == '__main__':
         print(os.path.relpath(path), '%.1f x %.1f mm, area %.0f mm2, holes %d' % (x1 - x0, y1 - y0, f.area, len(f.interiors)))
 
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-    fig, axs = plt.subplots(2, 2, figsize=(18, 14))
-    for ax, (side, f), g in zip(axs.flat, foams.items(), (L, G, L, G)):
+    fig, axs = plt.subplots(2, 3, figsize=(27, 14))
+    for ax, (side, f), g in zip(axs.flat, foams.items(), (L, G, L, G, E)):
         for poly, c, lw in ((g['case'], 'k', 0.6), (g['cavity'], 'gray', 0.6), (g['pcb'], 'g', 0.8), (f, 'm', 1.5)):
             for gg in getattr(poly, 'geoms', [poly]):
                 ax.plot(*gg.exterior.xy, c, lw=lw)

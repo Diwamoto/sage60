@@ -69,6 +69,23 @@ def new_sketch(r, name, plane, curves=None):
 
 def profiles(sk):
     return [sk.profiles.item(i) for i in range(sk.profiles.count)]
+def area_profiles(sk, areas):
+    """the profiles whose areas (mm2) are these: a ring drawn with its hole gives both, only the ring is wanted"""
+    out = []
+    for a in areas:
+        p = min(profiles(sk), key=lambda p: abs(p.areaProperties().area * 100 - a))
+        assert abs(p.areaProperties().area * 100 / a - 1) < 0.01, (sk.name, a, p.areaProperties().area * 100)
+        out.append(p)
+    return out
+def point_profiles(sk, pts):
+    """the profiles at these (centroid x, y, area) in mm: faces of one sketch split by extra lines (make_ec.seat_split)"""
+    ps = [(p, p.areaProperties()) for p in profiles(sk)]
+    out = []
+    for x, y, a in pts:
+        p, ap = min(ps, key=lambda t: math.hypot(t[1].centroid.x * 10 - x, t[1].centroid.y * 10 - y) + abs(t[1].area * 100 - a))
+        assert math.hypot(ap.centroid.x * 10 - x, ap.centroid.y * 10 - y) < 0.2 and abs(ap.area * 100 - a) < max(0.05, 0.02 * a), (sk.name, x, y, a, ap.centroid.x * 10, ap.centroid.y * 10, ap.area * 100)
+        out.append(p)
+    return out
 def largest_profile(sk):
     return max(profiles(sk), key=lambda p: p.areaProperties().area)
 def profile_containing(sk, xy, exclude_xy=None):

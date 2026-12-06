@@ -90,5 +90,8 @@ MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/
 ## oneshot/ec_ears.py
 EC 左 PCB（`pcb/ec/main`）に、上ケースへ M2 で留める耳4か所と M2 の穴6か所（H1〜H6）を入れた一回限りのスクリプト（2026-11-24 適用済み。再実行すると二重に入る）。KiCad の Python で動かし、あと `kicad-cli pcb drc --refill-zones --save-board`。耳は縁に垂直な幅8の長方形＋R4の半円（付け根 R1.5）。E1 は段差の上の辺を左へ伸ばした形、角の E3・E4 は縁から円へ直線で伸ばす（へこみ無し）。Edge.Cuts は元の線・円弧を残し、耳のまわりだけ線と円弧で描き直す。kicad-cli は起動時のフォルダ読み込みで止まることがあるので、ゾーンの塗り直しは KiCad の Python（`pcbnew.ZONE_FILLER`）でもできる。
 
+## oneshot/ec_right/
+EC 右 PCB（`pcb/ec/right`）を ec_main のミラー＋MX 右の手前から作った一回限りのスクリプト一式（2026-12-05 適用済み）。順番と使う Python は同じフォルダの `README.md`。
+
 ## oneshot/shorten_tabs.py
 プレートのタブを5→2.5mmにした一回限りのスクリプト（2026-10-02に適用済み。再実行するとさらに短くなる）。2026-10-09 に `cut -0.9 keep 1.2` で 2.5→3.4mm に伸ばした（適用済み）。

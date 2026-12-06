@@ -6,4 +6,5 @@ __pycache__/
 models/*_pcb.step
 venv/
 tb_placed_lp.stl
+tb_placed_ec.stl
 kicad_site/
