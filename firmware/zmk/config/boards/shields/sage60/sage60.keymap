@@ -25,6 +25,13 @@
 #define GESTURE 6   /* held: ball up = Mission Control, down = Esc (sage60_left.overlay) */
 
 / {
+    behaviors {
+        bat_type: bat_type {
+            compatible = "sage60,behavior-battery-type";
+            #binding-cells = <0>;
+        };
+    };
+
     conditional_layers {
         compatible = "zmk,conditional-layers";
         adjust {
@@ -75,7 +82,7 @@
 &kp GRAVE  &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4        &trans    &trans    &trans    &trans    &trans     &trans
 &bt BT_CLR &out OUT_TOG &trans  &trans    &trans    &trans                         &trans    &trans    &trans    &trans    &trans     &studio_unlock
 &trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans     &studio_unlock
-&trans     &trans    &trans    &trans    &trans    &ind_bat  &trans      &trans    &trans    &trans    &trans    &trans    &trans     &studio_unlock
+&trans     &trans    &trans    &trans    &bat_type &ind_bat  &trans      &trans    &trans    &trans    &trans    &trans    &trans     &studio_unlock
                      &trans    &trans    &trans    &trans                          &trans    &trans
             >;
         };

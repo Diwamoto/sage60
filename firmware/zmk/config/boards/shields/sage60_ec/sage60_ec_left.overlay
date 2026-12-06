@@ -12,6 +12,10 @@
  */
 
 #include "sage60_ec.dtsi"
+#include <input/processors.dtsi>
+#include <dt-bindings/zmk/input_transform.h>
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
 
 &mux {
     select-gpios
@@ -42,4 +46,80 @@
     strobe-input-masks = <0 0 0 0 (BIT(0) | BIT(1))>;
     drain-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
     power-gpios = <&gpio1 14 GPIO_ACTIVE_HIGH>;
+};
+
+/* Trackball (right half) handling, same as sage60/sage60_left.overlay.
+ * Layer numbers from sage60_ec.keymap. */
+#define LOWER  1
+#define MOUSE  4
+#define SCROLL 5
+#define GESTURE 6
+
+/* Typing the mouse keys (P, | , L, ;, ' and / RShift) or the modifiers (LCtrl,
+ * both Shifts, LAlt, LGui) keeps the mouse layer on. EC key numbers. */
+&zip_temp_layer {
+    excluded-positions = <22 23 33 34 35 46 /* mouse keys */
+                          24 36 47 48 49>;  /* LCTRL LSHFT RSHFT(gesture here) LALT LGUI */
+};
+
+/ {
+    /* Defaults; case/site/tune.html changes them over USB (kept in flash). */
+    trackball_rot: trackball_rot {
+        compatible = "sage60,input-rotate";
+        device = <&trackball_split>;
+        angle = <15>;   /* sideways rolls */
+        angle-y = <15>; /* up/down rolls */
+        scale-pct = <100>;
+        wake-threshold = <6>; /* ignore typing vibration after the ball rests */
+        wake-ms = <500>;      /* roll this long before MOUSE turns on */
+        scroll-div = <12>;    /* ball counts per scroll step, lower is faster */
+    };
+
+    sage60_scroll: sage60_scroll {
+        compatible = "sage60,scroll-scaler";
+        #input-processor-cells = <0>;
+    };
+
+    /* Hold the gesture key and roll up for Mission Control, down for Esc. */
+    sage60_gesture: sage60_gesture {
+        compatible = "sage60,input-gesture";
+        #input-processor-cells = <0>;
+        bindings = <&kp LC(UP)>, <&kp ESC>;
+    };
+
+    mouse_gate: mouse_gate {
+        compatible = "sage60,layer-gate";
+        #input-processor-cells = <2>;
+        processor = <&zip_temp_layer>;
+    };
+
+    trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&trackball_rot>;
+        input-processors = <&mouse_gate MOUSE 3600000>;
+
+        gesture {
+            layers = <GESTURE>;
+            input-processors = <&sage60_gesture>;
+        };
+
+        scroller {
+            layers = <LOWER SCROLL>;
+            input-processors = <&sage60_scroll>, <&zip_xy_to_scroll_mapper>,
+                               <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>;
+        };
+    };
+};
+
+/* One USB serial port (the board's own CDC ACM) shared by ZMK Studio and
+ * case/site/tune.html through the tap in rotate/input_rotate.c. */
+/ {
+    chosen {
+        zmk,studio-rpc-uart = &sage60_uart_tap;
+    };
+
+    sage60_uart_tap: sage60_uart_tap {
+        compatible = "sage60,uart-tap";
+        uart = <&board_cdc_acm_uart>;
+    };
 };

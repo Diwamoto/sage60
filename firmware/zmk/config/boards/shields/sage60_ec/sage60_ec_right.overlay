@@ -2,19 +2,28 @@
  * Copyright (c) 2026 Diwamoto_
  * SPDX-License-Identifier: MIT
  *
- * Sage60 EC - right half (peripheral). Source: pcb/ec_right/ec_right.kicad_pcb (U2)
+ * Sage60 EC - right half with trackball (peripheral).
+ * Source: pcb/ec/right/ec_right.kicad_pcb (U2). Matrix pins are the left's
+ * (the board is the EC left mirrored, the front right replaced by the MX
+ * right's trackball part).
  *
- *  ADC  P0.02 (D0)   POWER P0.28 (D2)  ROW0 P1.14 (D9)
- *  DISCHARGE P0.03   EN    P0.29 (D3)  ROW1 P1.05 (pad22)
- *                    SEL0  P0.04 (D4)  ROW2 P1.13 (D8)
- *                    SEL1  P0.05 (D5)  ROW3 P1.03 (pad21)
- *                    SEL2  P1.11 (D6)  ROW4 P1.12 (D7)
+ *  ADC  P0.02 (D0)   ROW0 P0.28 (D2)   SEL0 P1.13 (D8)    POWER P1.14 (D9)
+ *  DISCHARGE P0.03   ROW1 P0.29 (D3)   SEL1 P1.03 (pad21) EN    P1.05 (pad22)
+ *                    ROW2 P0.04 (D4)   SEL2 P1.12 (D7)
+ *                    ROW3 P0.05 (D5)
+ *                    ROW4 P1.11 (D6)
  *
+ *  PMW3610 (J1): SCLK P1.15 (D10), SDIO P0.19 (pad16), CS P0.15 (pad15),
+ *                MOTION P1.01 (pad17)
+ *
+ * 26 keys: the thumb row has only COL5 (inner) and COL4; the trackball sits
+ * where the left has its COL3/COL2 thumbs.
  * Inputs are listed COL5..COL0 so that with col-offset = <6> the inner
  * column lands on matrix column 6 (keymap reads left-to-right).
  */
 
 #include "sage60_ec.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
 
 &default_transform {
     col-offset = <6>;
@@ -22,20 +31,20 @@
 
 &mux {
     select-gpios
-        = <&gpio0  4 GPIO_ACTIVE_HIGH>   /* SEL0 */
-        , <&gpio0  5 GPIO_ACTIVE_HIGH>   /* SEL1 */
-        , <&gpio1 11 GPIO_ACTIVE_HIGH>   /* SEL2 */
+        = <&gpio1 13 GPIO_ACTIVE_HIGH>   /* SEL0 */
+        , <&gpio1  3 GPIO_ACTIVE_HIGH>   /* SEL1 */
+        , <&gpio1 12 GPIO_ACTIVE_HIGH>   /* SEL2 */
         ;
-    en-gpios = <&gpio0 29 GPIO_ACTIVE_LOW>;
+    en-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
 };
 
 &matrix {
     strobe-gpios
-        = <&gpio1 14 GPIO_ACTIVE_HIGH>   /* ROW0 */
-        , <&gpio1  5 GPIO_ACTIVE_HIGH>   /* ROW1 */
-        , <&gpio1 13 GPIO_ACTIVE_HIGH>   /* ROW2 */
-        , <&gpio1  3 GPIO_ACTIVE_HIGH>   /* ROW3 */
-        , <&gpio1 12 GPIO_ACTIVE_HIGH>   /* ROW4 */
+        = <&gpio0 28 GPIO_ACTIVE_HIGH>   /* ROW0 */
+        , <&gpio0 29 GPIO_ACTIVE_HIGH>   /* ROW1 */
+        , <&gpio0  4 GPIO_ACTIVE_HIGH>   /* ROW2 */
+        , <&gpio0  5 GPIO_ACTIVE_HIGH>   /* ROW3 */
+        , <&gpio1 11 GPIO_ACTIVE_HIGH>   /* ROW4 */
         ;
     input-gpios
         = <&mux 0 0>   /* COL5 */
@@ -45,8 +54,55 @@
         , <&mux 6 0>   /* COL1 */
         , <&mux 4 0>   /* COL0 */
         ;
-    /* ROW4 has no COL0/COL1 (= inputs 5, 4 here) */
-    strobe-input-masks = <0 0 0 0 (BIT(4) | BIT(5))>;
+    /* ROW4 has only COL5/COL4 (= inputs 0, 1 here) */
+    strobe-input-masks = <0 0 0 0 (BIT(2) | BIT(3) | BIT(4) | BIT(5))>;
     drain-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
-    power-gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;
+    power-gpios = <&gpio1 14 GPIO_ACTIVE_HIGH>;
+};
+
+/* PMW3610 is 3-wire SPI: MOSI and MISO share SDIO. */
+&pinctrl {
+    spi2_default: spi2_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 1, 15)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 19)>,
+                <NRF_PSEL(SPIM_MISO, 0, 19)>;
+        };
+    };
+
+    spi2_sleep: spi2_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 1, 15)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 19)>,
+                <NRF_PSEL(SPIM_MISO, 0, 19)>;
+            low-power-enable;
+        };
+    };
+};
+
+/* Same sensor settings as the MX right (sage60_right.overlay). */
+&spi2 {
+    status = "okay";
+    compatible = "nordic,nrf-spim";
+    cs-gpios = <&gpio0 15 GPIO_ACTIVE_LOW>;
+
+    trackball: trackball@0 {
+        status = "okay";
+        compatible = "pixart,pmw3610-alt";
+        reg = <0>;
+        spi-max-frequency = <1000000>;
+        irq-gpios = <&gpio1 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        cpi = <800>;
+        invert-y;
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
+        force-awake;
+        force-awake-4ms-mode;
+    };
+};
+
+/* Raw motion goes to the left (central). */
+&trackball_split {
+    device = <&trackball>;
 };

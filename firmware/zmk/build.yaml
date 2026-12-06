@@ -17,10 +17,10 @@ include:
     artifact-name: sage60_settings_reset
 
   # ---- EC (Topre-style capacitive) ----
+  # Studio shares the board's USB serial with tune.html (uart-tap), like the MX left.
   - board: xiao_ble//zmk
     shield: sage60_ec_left
-    snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DZMK_BEHAVIORS_KEEP_ALL
     artifact-name: sage60_ec_left
   - board: xiao_ble//zmk
     shield: sage60_ec_right

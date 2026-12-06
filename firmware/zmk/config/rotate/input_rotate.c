@@ -182,6 +182,36 @@ DEVICE_DT_DEFINE(GATE_NODE, NULL, NULL, NULL, NULL, POST_KERNEL,
                  CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &gate_api);
 #endif
 
+/* ---- fatal errors ----
+ * Zephyr's default handler halts with interrupts off: BLE dies and the board
+ * stays dead until a power cycle. Reboot instead, and keep where it died in
+ * RAM that survives the reset, for the "crash" command below. */
+
+#include <zephyr/fatal.h>
+#include <zephyr/sys/reboot.h>
+
+#define CRASH_MAGIC 0x5a6e60c5
+static __noinit struct {
+    uint32_t magic, count, reason, pc, lr, sum;
+} crash;
+
+static uint32_t crash_sum(void) {
+    return crash.magic ^ crash.count ^ crash.reason ^ crash.pc ^ crash.lr ^ 0xa5a5a5a5;
+}
+
+void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf) {
+    if (crash.magic != CRASH_MAGIC || crash.sum != crash_sum()) {
+        crash.count = 0;
+    }
+    crash.magic = CRASH_MAGIC;
+    crash.count++;
+    crash.reason = reason;
+    crash.pc = esf ? esf->basic.pc : 0;
+    crash.lr = esf ? esf->basic.lr : 0;
+    crash.sum = crash_sum();
+    sys_reboot(SYS_REBOOT_COLD);
+}
+
 /* ---- persistence ---- */
 
 #if IS_ENABLED(CONFIG_SETTINGS)
@@ -275,6 +305,21 @@ static void tune_work_fn(struct k_work *work) {
         return;
     }
 #endif
+    if (strcmp(cmd, "crash") == 0) {
+        if (crash.magic == CRASH_MAGIC && crash.sum == crash_sum()) {
+            snprintf(out, sizeof(out), "crash %u %u %08x %08x\n", crash.count, crash.reason,
+                     crash.pc, crash.lr);
+        } else {
+            snprintf(out, sizeof(out), "crash none\n");
+        }
+        tune_puts(out);
+        return;
+    }
+    if (strcmp(cmd, "crash clear") == 0) {
+        crash.magic = 0;
+        tune_puts("ok\n");
+        return;
+    }
     if (sscanf(cmd, "set %d %d %d %d %d %d", &a, &b, &c, &d, &e, &f) == 6) {
         p = (struct rotate_params){a, b, c, d, e, f};
         if (a != p.angle || b != p.angle_y || c != p.wake_threshold || d != p.scale_pct ||

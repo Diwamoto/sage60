@@ -7,3 +7,9 @@ config SAGE60_INPUT_GESTURE
     bool "Turn ball rolls on a held layer into key taps"
     default y
     depends on DT_HAS_SAGE60_INPUT_GESTURE_ENABLED && SAGE60_INPUT_ROTATE
+
+config SAGE60_BATTERY_TYPE
+    bool "&bat_type: type both halves' battery levels"
+    default y
+    depends on DT_HAS_SAGE60_BEHAVIOR_BATTERY_TYPE_ENABLED && ZMK_SPLIT_ROLE_CENTRAL
+    select ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
