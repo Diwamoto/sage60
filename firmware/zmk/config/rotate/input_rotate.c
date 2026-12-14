@@ -15,6 +15,9 @@
  * wake-ms of rolling without an idle-ms gap, so brushing the ball while
  * typing doesn't switch layers.
  *
+ * Motion is re-reported at most once per rate-ms (tunable): the right half
+ * sends every 8 ms, and the host BLE link may not keep up with that.
+ *
  * A sage60,scroll-scaler input processor divides scroll-layer motion by the
  * scroll divisor kept here, so scroll speed is tunable too.
  *
@@ -44,6 +47,7 @@ struct rotate_params {
     int16_t scale_pct;      /* 100 = 1x */
     int16_t scroll_div;     /* ball counts per scroll step; added later, may be absent */
     int16_t wake_ms;        /* added later, may be absent */
+    int16_t rate_ms;        /* min ms between reports; added later, may be absent */
 } __packed;
 
 struct rotate_config {
@@ -54,8 +58,13 @@ struct rotate_config {
 struct rotate_data {
     struct rotate_params p;
     float xx, xy, yx, yy; /* output = M * input, scale folded in */
-    int32_t x, y;
-    float rem_x, rem_y;
+    int32_t x, y;   /* current frame, input thread only */
+    int32_t px, py; /* awake motion waiting for flush, under lock */
+    int64_t last_emit; /* under lock */
+    struct k_spinlock lock;
+    struct k_work_delayable flush;
+    const struct device *dev;
+    float rem_x, rem_y; /* flush only */
     int64_t last_ms;
     int32_t wake_acc;
     bool awake;
@@ -80,7 +89,7 @@ static bool valid(const struct rotate_params *p) {
     return p->angle >= -180 && p->angle <= 180 && p->angle_y >= -180 && p->angle_y <= 180 &&
            p->wake_threshold >= 0 && p->wake_threshold <= 200 && p->scale_pct >= 10 &&
            p->scale_pct <= 1000 && p->scroll_div >= 1 && p->scroll_div <= 100 &&
-           p->wake_ms >= 0 && p->wake_ms <= 2000;
+           p->wake_ms >= 0 && p->wake_ms <= 2000 && p->rate_ms >= 1 && p->rate_ms <= 100;
 }
 
 static void rotate_cb(struct input_event *evt, void *user_data) {
@@ -104,7 +113,6 @@ static void rotate_cb(struct input_event *evt, void *user_data) {
     if (now - d->last_ms > cfg->idle_ms) {
         d->awake = false;
         d->wake_acc = 0;
-        d->rem_x = d->rem_y = 0;
     }
     d->last_ms = now;
     if (!d->awake) {
@@ -114,18 +122,41 @@ static void rotate_cb(struct input_event *evt, void *user_data) {
         return;
     }
 
-    float fx = d->x * d->xx + d->y * d->xy + d->rem_x;
-    float fy = d->x * d->yx + d->y * d->yy + d->rem_y;
+    k_spinlock_key_t key = k_spin_lock(&d->lock);
+    d->px += d->x;
+    d->py += d->y;
+    int64_t wait = d->last_emit + d->p.rate_ms - now;
+    k_spin_unlock(&d->lock, key);
+    d->x = d->y = 0;
+    /* Already scheduled: this motion joins that report. */
+    k_work_schedule(&d->flush, K_MSEC(MAX(wait, 0)));
+}
+
+static void flush_fn(struct k_work *work) {
+    struct rotate_data *d = CONTAINER_OF(k_work_delayable_from_work(work), struct rotate_data, flush);
+    const struct rotate_config *cfg = d->dev->config;
+    int64_t now = k_uptime_get();
+
+    k_spinlock_key_t key = k_spin_lock(&d->lock);
+    int32_t x = d->px, y = d->py;
+    d->px = d->py = 0;
+    if (now - d->last_emit > cfg->idle_ms) {
+        d->rem_x = d->rem_y = 0; /* new roll */
+    }
+    d->last_emit = now;
+    k_spin_unlock(&d->lock, key);
+
+    float fx = x * d->xx + y * d->xy + d->rem_x;
+    float fy = x * d->yx + y * d->yy + d->rem_y;
     int16_t ox = (int16_t)fx, oy = (int16_t)fy;
     d->rem_x = fx - ox;
     d->rem_y = fy - oy;
-    d->x = d->y = 0;
 
     if (ox) {
-        input_report_rel(dev, INPUT_REL_X, ox, !oy, K_NO_WAIT);
+        input_report_rel(d->dev, INPUT_REL_X, ox, !oy, K_NO_WAIT);
     }
     if (oy) {
-        input_report_rel(dev, INPUT_REL_Y, oy, true, K_NO_WAIT);
+        input_report_rel(d->dev, INPUT_REL_Y, oy, true, K_NO_WAIT);
     }
 }
 
@@ -223,7 +254,8 @@ static int rot_settings_set(const char *name, size_t len, settings_read_cb read_
     struct rotate_params p = inst->p;
 
     if ((len != sizeof(p) && len != offsetof(struct rotate_params, scroll_div) &&
-         len != offsetof(struct rotate_params, wake_ms)) || read_cb(cb_arg, &p, len) != len || !valid(&p)) {
+         len != offsetof(struct rotate_params, wake_ms) &&
+         len != offsetof(struct rotate_params, rate_ms)) || read_cb(cb_arg, &p, len) != len || !valid(&p)) {
         return 0; /* keep devicetree defaults */
     }
     inst->p = p;
@@ -239,10 +271,11 @@ SETTINGS_STATIC_HANDLER_DEFINE(sage60_rot, "sage60/rot", NULL, rot_settings_set,
  * sage60,uart-tap device sits in front of the real port (zmk,studio-rpc-uart
  * points at the tap): bytes inside Studio frames (SOF 0xAB .. EOF 0xAD, ESC
  * 0xAC) pass through to Studio, plain text lines outside frames are ours:
- *   "get"            -> "rot <angle> <angle_y> <wake_threshold> <scale_pct> <scroll_div> <wake_ms>"
- *   "set a b c d e f" -> same reply after applying and saving, or "err"
+ *   "get"            -> "rot <angle> <angle_y> <wake_threshold> <scale_pct> <scroll_div> <wake_ms> <rate_ms>"
+ *   "set a b c d e f [g]" -> same reply after applying and saving, or "err" (no g: rate kept)
  *   "led <0-7>"      -> onboard LED on (bit 0 red, 1 green, 2 blue), "ok"
  *   "bat" / "conn"   -> run the rgbled widget's battery / connection blink, "ok"
+ *   "ble ..."        -> BLE link parameters, see ble_tune.c
  * A stray 0xAD outside a frame is dropped, so a client can send one first to
  * resync if Studio left a frame half-sent. case/site/tune.html uses this. */
 
@@ -274,7 +307,7 @@ RING_BUF_DECLARE(studio_rx, 256);
 static uart_irq_callback_user_data_t studio_cb;
 static void *studio_ud;
 static bool studio_rx_en, in_frame, escaped;
-static char line[48], cmd[48];
+static char line[64], cmd[64];
 static size_t line_len;
 
 static void tune_puts(const char *s) {
@@ -285,12 +318,19 @@ static void tune_puts(const char *s) {
 
 static void tune_work_fn(struct k_work *work) {
     struct rotate_params p;
-    int a, b, c, d, e, f;
-    char out[48];
+    int a, b, c, d, e, f, g;
+    char out[96];
 
     if (!inst) {
         return;
     }
+#if IS_ENABLED(CONFIG_SAGE60_BLE_TUNE)
+    bool sage60_ble_tune_cmd(const char *cmd, char *out, size_t size); /* ble_tune.c */
+    if (sage60_ble_tune_cmd(cmd, out, sizeof(out))) {
+        tune_puts(out);
+        return;
+    }
+#endif
 #if HAVE_LED
     if (sscanf(cmd, "led %d", &a) == 1 && a >= 0 && a <= 7) {
         for (int i = 0; i < 3; i++) {
@@ -320,10 +360,11 @@ static void tune_work_fn(struct k_work *work) {
         tune_puts("ok\n");
         return;
     }
-    if (sscanf(cmd, "set %d %d %d %d %d %d", &a, &b, &c, &d, &e, &f) == 6) {
-        p = (struct rotate_params){a, b, c, d, e, f};
+    g = inst->p.rate_ms;
+    if (sscanf(cmd, "set %d %d %d %d %d %d %d", &a, &b, &c, &d, &e, &f, &g) >= 6) {
+        p = (struct rotate_params){a, b, c, d, e, f, g};
         if (a != p.angle || b != p.angle_y || c != p.wake_threshold || d != p.scale_pct ||
-            e != p.scroll_div || f != p.wake_ms || !valid(&p)) {
+            e != p.scroll_div || f != p.wake_ms || g != p.rate_ms || !valid(&p)) {
             tune_puts("err\n");
             return;
         }
@@ -336,8 +377,9 @@ static void tune_work_fn(struct k_work *work) {
         tune_puts("err\n");
         return;
     }
-    snprintf(out, sizeof(out), "rot %d %d %d %d %d %d\n", inst->p.angle, inst->p.angle_y,
-             inst->p.wake_threshold, inst->p.scale_pct, inst->p.scroll_div, inst->p.wake_ms);
+    snprintf(out, sizeof(out), "rot %d %d %d %d %d %d %d\n", inst->p.angle, inst->p.angle_y,
+             inst->p.wake_threshold, inst->p.scale_pct, inst->p.scroll_div, inst->p.wake_ms,
+             inst->p.rate_ms);
     tune_puts(out);
 }
 
@@ -455,6 +497,8 @@ static int rotate_init(const struct device *dev) {
     struct rotate_data *d = dev->data;
 
     d->p = cfg->defaults;
+    d->dev = dev;
+    k_work_init_delayable(&d->flush, flush_fn);
     apply(d);
     inst = d;
     return 0;
@@ -471,6 +515,7 @@ static int rotate_init(const struct device *dev) {
                 .scale_pct = DT_INST_PROP(n, scale_pct),                                           \
                 .scroll_div = DT_INST_PROP(n, scroll_div),                                         \
                 .wake_ms = DT_INST_PROP(n, wake_ms),                                               \
+                .rate_ms = DT_INST_PROP(n, rate_ms),                                               \
             },                                                                                     \
         .idle_ms = DT_INST_PROP(n, idle_ms),                                                       \
     };                                                                                             \

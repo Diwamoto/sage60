@@ -8,6 +8,12 @@ config SAGE60_INPUT_GESTURE
     default y
     depends on DT_HAS_SAGE60_INPUT_GESTURE_ENABLED && SAGE60_INPUT_ROTATE
 
+config SAGE60_BLE_TUNE
+    bool "Change BLE link parameters and TX power from the tuning serial port"
+    default y
+    depends on SAGE60_INPUT_ROTATE && ZMK_BLE && ZMK_SPLIT_ROLE_CENTRAL && SETTINGS
+    imply BT_CTLR_TX_PWR_DYNAMIC_CONTROL
+
 config SAGE60_BATTERY_TYPE
     bool "&bat_type: type both halves' battery levels"
     default y

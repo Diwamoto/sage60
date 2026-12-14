@@ -35,3 +35,7 @@ properties:
     type: int
     default: 12
     description: Ball counts per scroll step, used by sage60,scroll-scaler.
+  rate-ms:
+    type: int
+    default: 12
+    description: Minimum ms between re-reports; motion in between is summed (tunable).
