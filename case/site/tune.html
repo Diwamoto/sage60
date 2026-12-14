@@ -10,6 +10,7 @@
 :root{color-scheme:dark;
  --deep:#0f0f10;--bg:#141415;--card:#19191b;--raised:#232325;--line:rgba(237,237,237,.08);
  --ink:#ededed;--ink2:#a1a1a6;--mute:#85858b;--accent:#d8a26a;--accent-ink:#1d1409;--ok:#4cc38a;
+ --sage:#8fb59a;--band:rgba(143,181,154,.42);--track:#2a2b2e;--risk:#e0775c;--warn:#d6b25e;
  --ease:cubic-bezier(.22,1,.36,1);
  --sans:"Geist","Zen Kaku Gothic New",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -36,13 +37,13 @@ header{display:flex;align-items:center;gap:16px;height:56px;padding:0 24px;backg
 header h1 span{color:var(--mute);font-weight:400}
 #status{margin-left:auto;display:flex;align-items:center;gap:8px;font:400 12px/16px var(--mono);color:var(--ink2);min-width:0;max-width:60ch}
 #status::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--mute)}
-body:has(:is(#km,#form,#lock):not([hidden])) #status::before{background:var(--ok)}
+body:has(:is(#km,#form,#lock,#radio):not([hidden])) #status::before{background:var(--ok)}
 
 .shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;max-width:1440px;margin:0 auto;padding:24px}
 main,aside{display:grid;gap:24px;min-width:0}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .shell:has(#km[hidden]) #insp,
-.shell:has(:is(#km,#form,#lock):not([hidden])) #empty{display:none}
+.shell:has(:is(#km,#form,#lock,#radio):not([hidden])) #empty{display:none}
 #empty{grid-column:1/-1;min-height:calc(100vh - 104px);display:grid;place-content:center;padding:24px 24px 96px;text-align:center}
 #empty h2{font:400 28px/1.15 var(--sans);margin-bottom:12px}
 #empty p{max-width:36rem;margin:0 auto}
@@ -91,19 +92,83 @@ select{font:400 14px/20px var(--sans);height:36px;width:100%;padding:0 8px;borde
 #editor label.mods:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 #stock{width:100%;margin-top:20px;justify-content:center}
 
-/* trackball */
-#form label{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
-#form label:first-of-type{margin-top:4px}
-#form label:last-of-type{border-bottom:0;padding-bottom:0}
-#form output{font:400 13px/20px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
-#form small{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--mute)}
+/* sliders: the sage band on the track is the recommended range */
+.knob{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.knob:last-of-type{border-bottom:0;padding-bottom:0}
+#form .knob:first-of-type{margin-top:4px}
+.knob output{font:500 13px/20px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;transition:color 140ms var(--ease)}
+.knob small{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--mute)}
+.knob .rec{color:var(--sage);margin-top:-2px}
+.knob[data-state=risk] output{color:var(--risk)}
+.knob[data-state=risk] .rec{color:var(--mute)}
+.risk{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease)}
+.risk>span{overflow:hidden;font-size:12px;line-height:18px;color:#f2c3b6}
+.knob[data-state=risk] .risk{grid-template-rows:1fr}
+.knob[data-state=risk] .risk>span{padding:8px 10px;margin-top:2px;border-radius:8px;background:rgba(224,119,92,.12);box-shadow:inset 0 0 0 1px rgba(224,119,92,.28)}
+input[type=range]{--lo:0%;--hi:0%;grid-column:1/-1;width:100%;height:22px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+ background:linear-gradient(90deg,var(--track) var(--lo),var(--band) var(--lo) var(--hi),var(--track) var(--hi))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+ background:linear-gradient(90deg,var(--track) var(--lo),var(--band) var(--lo) var(--hi),var(--track) var(--hi))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:20px;margin-top:-7px;border-radius:5px;border:0;
+ background:linear-gradient(#e0ad78,#cf9659);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px #09090a,0 2px 0 #6f4b25;transition:transform 140ms var(--ease)}
+input[type=range]::-moz-range-thumb{width:16px;height:20px;border-radius:5px;border:0;
+ background:linear-gradient(#e0ad78,#cf9659);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px #09090a,0 2px 0 #6f4b25}
+input[type=range]:active::-webkit-slider-thumb{transform:translateY(1px)}
+.knob[data-state=risk] input::-webkit-slider-thumb{background:linear-gradient(#ea8a70,#cf654b);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px #09090a,0 2px 0 #6e2c1c}
+.knob[data-state=risk] input::-moz-range-thumb{background:linear-gradient(#ea8a70,#cf654b)}
+input[type=range]:focus-visible{outline:0}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
 #tb-why{margin-top:12px;color:var(--accent)}
+
+/* radio: the signal path is the one loud thing on the page */
+#radio>p{margin-top:4px;max-width:64ch}
+.chain{list-style:none;margin:20px 0 0;padding:20px;display:flex;align-items:stretch;gap:0;border-radius:12px;background:var(--deep);
+ box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 8px rgba(0,0,0,.5);overflow-x:auto}
+.chain li{position:relative;flex:1 1 0;min-width:112px;display:grid;align-content:start;gap:2px;padding:12px 14px;border-radius:10px;
+ background:linear-gradient(#202023,#1a1a1c);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px #0a0a0b;transition:box-shadow 220ms var(--ease)}
+.chain li+li{margin-left:28px}
+.chain li+li::before{content:"";position:absolute;left:-28px;top:50%;width:28px;height:2px;
+ background:repeating-linear-gradient(90deg,var(--sage) 0 4px,transparent 4px 8px);opacity:.6}
+.chain b{font:500 26px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.02em}
+.chain b i{font:400 12px var(--mono);color:var(--mute);margin-left:3px;font-style:normal}
+.chain span{font-size:12px;line-height:16px;color:var(--ink2)}
+.chain em{font:400 11px/14px var(--sans);font-style:normal;color:var(--mute)}
+.chain li.slow{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--accent),0 0 24px -6px rgba(216,162,106,.45)}
+.chain li.slow b{color:var(--accent)}
+.chain mark{position:absolute;top:-9px;right:10px;padding:0 6px;border-radius:4px;font:500 11px/18px var(--sans);color:var(--accent-ink);background:var(--accent)}
+.chain{padding-top:26px}
+.chain li.out{flex:0 0 auto;min-width:0;background:none;box-shadow:none;padding:12px 4px 12px 0;justify-content:end;text-align:right}
+.chain li.out b{font-size:34px;color:var(--sage)}
+#checks{display:grid;gap:6px;margin-top:12px}
+#checks:empty{display:none}
+#checks p{font-size:12px;line-height:18px;padding:8px 10px;border-radius:8px;color:#efd9a4;background:rgba(214,178,94,.1);box-shadow:inset 0 0 0 1px rgba(214,178,94,.25)}
+#checks p.err{color:#f2c3b6;background:rgba(224,119,92,.12);box-shadow:inset 0 0 0 1px rgba(224,119,92,.3)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px;margin-top:8px}
+fieldset{border:0;margin:0;padding:16px 0 0;min-width:0}
+legend{float:left;width:100%;font:500 13px/20px var(--sans);color:var(--ink);padding:0 0 4px;border-bottom:1px solid var(--line)}
+legend+*{clear:both}
+#radio .fixed{display:block;margin-top:20px;font-size:12px;line-height:16px;color:var(--mute)}
+
+/* preview: what the knob being moved does, drawn live above everything */
+#preview{position:fixed;z-index:10;top:68px;left:50%;width:min(780px,calc(100vw - 32px));padding:16px 18px 12px;border-radius:16px;
+ background:rgba(15,15,16,.94);backdrop-filter:blur(10px);box-shadow:0 0 0 1px rgba(237,237,237,.1),0 24px 60px -12px rgba(0,0,0,.8);
+ opacity:0;visibility:hidden;transform:translate(-50%,-10px);pointer-events:none;
+ transition:opacity 200ms var(--ease),transform 260ms var(--ease),visibility 0s 260ms}
+#preview.low{top:auto;bottom:16px}
+#preview.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity 160ms var(--ease),transform 260ms var(--ease)}
+#preview .row{align-items:baseline}
+#pv-name{font:500 14px/20px var(--sans)}
+#pv-val{font:500 14px/20px var(--mono);color:var(--accent);margin-left:auto}
+#pv-val.risk{color:var(--risk)}
+#pv-canvas{display:block;width:100%;height:210px;margin-top:10px}
+#pv-cap{margin-top:6px;font-size:12px;line-height:18px;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #led{display:grid;gap:12px}
 #led svg{width:140px;margin:0 auto}
 #led small{font-size:12px;line-height:16px;color:var(--mute)}
 #led-colors button{width:36px;padding:0;color:#141415}
 #led-colors button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
-input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:var(--accent)}
 
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}main,aside{gap:16px}header{padding:0 16px}}
 </style>
@@ -113,6 +178,12 @@ input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:
  <div id="status" role="status">未接続</div>
  <button id="connect">接続</button>
 </header>
+
+<div id="preview" aria-hidden="true">
+ <div class="row"><span id="pv-name"></span><span id="pv-val"></span></div>
+ <canvas id="pv-canvas"></canvas>
+ <p id="pv-cap"></p>
+</div>
 
 <div class="shell">
  <section id="empty">
@@ -136,6 +207,23 @@ input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:
    <div id="layers" class="row" role="tablist" aria-label="レイヤー"></div>
    <div class="plate"><div id="board"></div></div>
   </section>
+
+  <section id="radio" hidden>
+   <div class="row"><h2 class="grow">無線</h2><button id="ble-reset" class="quiet">初期値に戻す</button></div>
+   <p>ボールの動きが PC に届くまでの経路です。カーソルの滑らかさは、いちばん遅い区間で決まります。数字は 3 秒ごとにキーボードから読み直します。</p>
+   <ol id="chain" class="chain" aria-label="ボールから PC までの経路"></ol>
+   <div id="checks" role="status"></div>
+   <div class="groups">
+    <fieldset id="g-host"><legend>PC との接続</legend></fieldset>
+    <fieldset id="g-split"><legend>左右のリンク</legend></fieldset>
+    <fieldset id="g-out"><legend>カーソルと電波</legend>
+     <label class="knob"><span>送信間隔</span><output id="o-rate_ms"></output>
+      <input id="rate_ms" type="range" min="8" max="30" step="1">
+      <small>左半分がカーソルの動きを PC に送る間隔です。右半分は 8 ms ごとに送ってくるので、それより速くはなりません</small></label>
+    </fieldset>
+   </div>
+   <small class="fixed">ここでは変えられないもの(ファームに固定): 右半分の送信電力 +8 dBm、右半分がボールの動きを送る間隔 8 ms、2M PHY(安定性のため無効)。</small>
+  </section>
  </main>
 
  <aside>
@@ -148,21 +236,21 @@ input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:
   <section id="form" hidden>
    <div class="row"><h2 class="grow">トラックボール</h2><button id="reset" class="quiet">初期値に戻す</button></div>
    <p id="tb-why" hidden></p>
-  <label><span>横の傾き補正</span><output id="o-angle"></output>
+  <label class="knob"><span>横の傾き補正</span><output id="o-angle"></output>
    <input id="angle" type="range" min="-60" max="60" step="1">
    <small>真横に転がしたとき右下へ流れるなら小さく、右上なら大きく</small></label>
-  <label><span>縦の傾き補正</span><output id="o-angle_y"></output>
+  <label class="knob"><span>縦の傾き補正</span><output id="o-angle_y"></output>
    <input id="angle_y" type="range" min="-60" max="60" step="1">
    <small>真上に転がしたとき右へ流れるなら小さく、左なら大きく</small></label>
-  <label><span>速度</span><output id="o-scale_pct"></output>
+  <label class="knob"><span>速度</span><output id="o-scale_pct"></output>
    <input id="scale_pct" type="range" min="25" max="300" step="5"></label>
-  <label><span>動き出しのしきい値</span><output id="o-wake_threshold"></output>
+  <label class="knob"><span>動き出しのしきい値</span><output id="o-wake_threshold"></output>
    <input id="wake_threshold" type="range" min="0" max="40" step="1">
    <small>打鍵の振動でカーソルが動くなら上げる</small></label>
-  <label><span>マウスレイヤーまでの時間</span><output id="o-wake_ms"></output>
+  <label class="knob"><span>マウスレイヤーまでの時間</span><output id="o-wake_ms"></output>
    <input id="wake_ms" type="range" min="0" max="1000" step="50">
    <small>この時間転がし続けるとマウスレイヤーに入る。打鍵中に触れて入ってしまうなら上げる。マウスレイヤー中は待たない</small></label>
-  <label><span>スクロールの重さ</span><output id="o-scroll_div"></output>
+  <label class="knob"><span>スクロールの重さ</span><output id="o-scroll_div"></output>
    <input id="scroll_div" type="range" min="2" max="40" step="1">
    <small>1段スクロールするのに必要なボールの量。小さいほど速く、大きいほどゆっくり</small></label>
   </section>
@@ -188,14 +276,16 @@ input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:
 <script>
 // One USB serial port carries two protocols (firmware/zmk/config/rotate/input_rotate.c):
 //  - ZMK Studio RPC frames (SOF 0xAB .. EOF 0xAD, ESC 0xAC) -> keymap editing
-//  - text lines outside frames: "get" / "set a b c d e f" -> "rot <angle> <angle_y> <wake_threshold> <scale_pct> <scroll_div> <wake_ms>" | "err"
+//  - text lines outside frames: "get" / "set a b c d e f g" -> "rot <angle> <angle_y> <wake_threshold> <scale_pct> <scroll_div> <wake_ms> <rate_ms>" | "err"
 //    "led <0-7>" (bit 0 red, 1 green, 2 blue) / "bat" / "conn" -> "ok"
+//    "ble" / "ble set ..." / "ble reset" -> BLE link parameters (rotate/ble_tune.c)
 // A leading 0xAD ends any half-sent Studio frame.
 const STUDIO_CLIENT = 'https://esm.sh/@zmkfirmware/zmk-studio-ts-client@0.0.18';
-const FIELDS = ['angle', 'angle_y', 'wake_threshold', 'scale_pct', 'scroll_div', 'wake_ms'];
-let nFields = 6; // older firmware knows only the first 5
-const DEFAULTS = {angle: 15, angle_y: 15, wake_threshold: 6, scale_pct: 100, scroll_div: 12, wake_ms: 500}; // sage60_left.overlay
-const UNIT = {angle: '°', angle_y: '°', wake_threshold: '', scale_pct: '%', scroll_div: '', wake_ms: ' ms'};
+const FIELDS = ['angle', 'angle_y', 'wake_threshold', 'scale_pct', 'scroll_div', 'wake_ms', 'rate_ms'];
+let nFields = 7; // older firmware knows only the first 5 or 6
+const DEFAULTS = {angle: 15, angle_y: 15, wake_threshold: 6, scale_pct: 100, scroll_div: 12, wake_ms: 500, rate_ms: 12}; // sage60_left.overlay, rate-ms binding default
+const UNIT = {angle: '°', angle_y: '°', wake_threshold: '', scale_pct: '%', scroll_div: '', wake_ms: ' ms', rate_ms: ' ms'};
+const label = (f, v) => v + UNIT[f] + (f === 'rate_ms' ? ` (${Math.round(1000 / v)} Hz)` : '');
 const ZMK_VID = 0x1d50;
 
 const $ = id => document.getElementById(id);
@@ -252,7 +342,8 @@ async function close() {
   try { await reader?.cancel(); reader?.releaseLock(); writer?.releaseLock(); await port?.close(); } catch {}
   port = reader = writer = rpcCtl = conn = null;
   km = null; sel = -1; behaviors.clear();
-  $('form').hidden = $('km').hidden = $('lock').hidden = $('led').hidden = true;
+  $('form').hidden = $('km').hidden = $('lock').hidden = $('led').hidden = $('radio').hidden = true;
+  bleNow = null;
 }
 
 if (!navigator.serial) {
@@ -286,6 +377,8 @@ $('connect').onclick = async () => {
     $('tb-why').textContent = raw === null
       ? 'トラックボールの設定を読めません: キーボードが「get」に応答しません(左半分のファームが古いか、つないでいるのが右半分の可能性があります)'
       : `トラックボールの設定を読めません: 想定外の返答「${raw}」(ファームとこのページの版が合っていない可能性があります)`;
+    const b = parseBle(await ask('ble')); // only firmware with rotate/ble_tune.c
+    if (b) { showBle(b); $('radio').hidden = false; }
     $('led').hidden = await ask('led 0') !== 'ok'; // only firmware with the rgbled widget
     // Left half reboots on a fatal error and keeps where it died (rotate/input_rotate.c).
     const crash = await ask('crash');
@@ -305,7 +398,7 @@ $('connect').onclick = async () => {
       studio = true;
     } catch (e) { console.warn('studio', e); }
 
-    if (!v && !studio) { await close(); status('応答がありません(ファームが古い可能性があります)'); return; }
+    if (!v && !b && !studio) { await close(); status('応答がありません(ファームが古い可能性があります)'); return; }
     status(studio ? '接続しました' : v ? 'キーマップ編集は使えません: ' + why : '接続しました');
   } catch (e) {
     await close();
@@ -318,23 +411,436 @@ navigator.serial?.addEventListener('disconnect', e => { if (e.target === port) {
 function show(v) {
   for (const x of $('form').querySelectorAll('label')) x.hidden = false;
   $('wake_ms').closest('label').hidden = nFields < 6;
-  for (const f of FIELDS.slice(0, nFields)) { $(f).value = v[f]; $('o-' + f).textContent = v[f] + UNIT[f]; }
+  $('rate_ms').closest('label').hidden = nFields < 7;
+  for (const f of FIELDS.slice(0, nFields)) { $(f).value = v[f]; knobs.get(f)(); }
 }
 function parse(l) {
-  const m = /^rot (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+)(?: (-?\d+))?$/.exec(l || '');
+  const m = /^rot (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+)(?: (-?\d+))?(?: (-?\d+))?$/.exec(l || '');
   if (!m) return null;
-  nFields = m[6] === undefined ? 5 : 6;
+  nFields = m[6] === undefined ? 5 : m[7] === undefined ? 6 : 7;
   return Object.fromEntries(FIELDS.slice(0, nFields).map((f, i) => [f, +m[i + 1]]));
 }
 async function write(v) {
   const r = parse(await ask('set ' + FIELDS.slice(0, nFields).map(f => v[f]).join(' ')));
   if (r) { show(r); status('保存しました'); } else status('書き込み失敗');
 }
+
+// ---- knobs: recommended range on the track, the risk spelled out when outside it ----
+const knobs = new Map(); // id -> refresh()
+function knob(input, {fmt, rec, low, high}) {
+  const lab = input.closest('label'), out = lab.querySelector('output');
+  const pct = v => (v - input.min) / (input.max - input.min) * 100 + '%';
+  const risk = el('div', {className: 'risk'}, el('span'));
+  if (rec) {
+    input.style.setProperty('--lo', pct(rec[0]));
+    input.style.setProperty('--hi', pct(rec[1]));
+    input.after(el('small', {className: 'rec', textContent: `おすすめ ${fmt(rec[0])} 〜 ${fmt(rec[1])}`}));
+  }
+  lab.append(risk);
+  const refresh = () => {
+    const v = +input.value, why = rec && (v < rec[0] ? low : v > rec[1] ? high : null)?.(v);
+    out.textContent = fmt(v);
+    lab.dataset.state = why ? 'risk' : 'ok';
+    risk.firstChild.textContent = why || '';
+  };
+  input.addEventListener('input', refresh);
+  knobs.set(input.id, refresh);
+}
+
+const TB_RISK = {
+  wake_threshold: {rec: [2, 15],
+    low: () => '打鍵の振動でカーソルが動いたり、マウスレイヤーに入ったりしやすくなります',
+    high: () => 'ゆっくり転がしたとき、なかなか動き出しません'},
+  wake_ms: {rec: [200, 700],
+    low: () => '打鍵中にボールに触れただけでマウスレイヤーに入りやすくなります',
+    high: () => 'マウスレイヤーに入るまで転がし続ける必要があり、待たされます'},
+  scroll_div: {rec: [6, 20],
+    low: () => 'スクロールが速すぎて、狙った位置で止めにくくなります',
+    high: () => 'スクロールが重く、長いページでは何度も転がすことになります'},
+  rate_ms: {rec: [8, 15],
+    high: v => `カーソルの更新が ${Math.round(1000 / v)} Hz まで落ちて、動きがカクつきます`},
+};
+
 for (const f of FIELDS) {
-  $(f).oninput = () => $('o-' + f).textContent = $(f).value + UNIT[f];
+  knob($(f), {fmt: v => label(f, v), ...TB_RISK[f]});
   $(f).onchange = () => write(Object.fromEntries(FIELDS.map(f => [f, +$(f).value]))); // on release only: each write is a flash save
 }
+$('rate_ms').addEventListener('input', renderChecks);
 $('reset').onclick = () => write(DEFAULTS);
+
+// ---- radio (firmware/zmk/config/rotate/ble_tune.c) ----
+// "ble" -> "ble <8 cfg> now <host int lat to> <split int lat to>". BLE units: interval 1.25 ms, timeout 10 ms.
+const BLE = ['host_min', 'host_max', 'host_lat', 'host_to', 'split_int', 'split_lat', 'split_to', 'tx'];
+let bleNow = null;
+const fmtInt = u => +(u * 1.25).toFixed(2) + ' ms';
+const fmtTo = u => +(u / 100).toFixed(1) + ' 秒';
+const val = id => +$(id).value;
+const RADIO = [
+  ['g-host', 'host_min', '接続間隔(最小)', 6, 40, 1, fmtInt, [6, 12],
+   'PC にはこの最小〜最大の範囲で間隔を選んでもらいます。実際の値は PC が決め、上の経路に出ます。Mac は 11.25 ms より短くしないことが多いです', {
+   high: v => `PC がこれより短い間隔を選べなくなります。キー入力とカーソルが最大 ${fmtInt(v)} 遅れ、カーソルがカクつきます。電池は少し長持ちします`}],
+  ['g-host', 'host_max', '接続間隔(最大)', 6, 80, 1, fmtInt, [9, 24], '', {
+   low: () => '範囲が狭すぎて PC が合わせられず、要求ごと断られることがあります。断られると今の間隔のままです',
+   high: v => `PC が長い間隔を選ぶと、キー入力とカーソルが最大 ${fmtInt(v)} 遅れます。電池は長持ちします`}],
+  ['g-host', 'host_lat', 'レイテンシ', 0, 60, 1, v => v + ' 回', [10, 30],
+   '送るものがないとき、この回数まで通信を休めます。打鍵とカーソルは休んでいてもすぐ送るので遅れません', {
+   low: () => '毎回起きて通信するので、左半分の電池の減りが早くなります。入力の速さは変わりません',
+   high: v => `Apple の指針の上限(30)を超えるので、Mac が要求を断ることがあります。PC からキーボードへの通知(Caps Lock の状態など)が最大 ${fmtInt((v + 1) * val('host_max'))} 遅れます`}],
+  ['g-host', 'host_to', 'タイムアウト', 50, 800, 10, fmtTo, [200, 600], 'この時間通信できないと、切断されたとみなします', {
+   low: () => '電波が一瞬途切れただけで切断と再接続が起きやすくなります。Apple の指針は 2 秒以上です',
+   high: () => 'Apple の指針の上限(6 秒)を超えます。電波が切れたとき、切断と判定して再接続するまで、キーが効かないまま待たされます'}],
+  ['g-split', 'split_int', '接続間隔', 6, 24, 1, fmtInt, [6, 8], '左が決める値なので、そのまま反映されます', {
+   high: v => `右半分のキーとボールが最大 ${fmtInt(v)} 遅れます。ボールは 8 ms ごとに送ってくるので送りきれない分が溜まり、取りこぼしやすくなります。右の電池は少し長持ちします`}],
+  ['g-split', 'split_lat', 'レイテンシ', 0, 100, 1, v => v + ' 回', [10, 30],
+   '送るものがないとき、右半分はこの回数まで通信を休めます。右からのキー入力は遅れません', {
+   low: () => '右半分が毎回起きて通信するので、右の電池の減りが早くなります',
+   high: v => `左から右への指示(電池残量の問い合わせなど)が最大 ${fmtInt((v + 1) * val('split_int'))} 遅れます`}],
+  ['g-split', 'split_to', 'タイムアウト', 50, 800, 10, fmtTo, [200, 600], '', {
+   low: () => '電波が一瞬途切れただけで左右が切断され、つなぎ直すまで右のキーとボールが効かなくなります',
+   high: () => '右半分が電池切れなどで切れたとき、切断と判定して再接続を始めるまで長く待たされます'}],
+  ['g-out', 'tx', '送信電力(左)', -20, 8, 1, v => (v > 0 ? '+' : '') + v + ' dBm', [0, 8],
+   '左半分の電波の強さです。チップアンテナはケースの中にあります。中間の値は、無線チップが出せる一つ下の段階に丸められます', {
+   low: () => '電波が届きにくくなり、PC から離れたり体や机で遮られたりすると途切れやすくなります。節電できるのは送信中の数 mA 程度で、効果は小さいです'}],
+];
+for (const [g, id, name, min, max, step, fmt, rec, hint, risk] of RADIO) {
+  const input = el('input', {id, type: 'range', min, max, step});
+  $(g).append(el('label', {className: 'knob'}, el('span', {textContent: name}), el('output'), input,
+                 ...(hint ? [el('small', {textContent: hint})] : [])));
+  knob(input, {fmt, rec, ...risk});
+  input.addEventListener('input', renderChecks);
+  input.onchange = writeBle; // on release only: each write is a flash save
+}
+
+function parseBle(l) {
+  const p = (l || '').split(' ');
+  if (p[0] !== 'ble' || p[9] !== 'now' || p.length !== 16 || p.slice(1).some((x, i) => i !== 8 && !/^-?\d+$/.test(x))) return null;
+  return {cfg: Object.fromEntries(BLE.map((f, i) => [f, +p[i + 1]])),
+          now: {host: p.slice(10, 13).map(Number), split: p.slice(13, 16).map(Number)}};
+}
+function showBle(b) {
+  for (const f of BLE) { $(f).value = b.cfg[f]; knobs.get(f)(); }
+  bleNow = b.now;
+  renderChain(); renderChecks();
+}
+const bleCfg = () => Object.fromEntries(BLE.map(f => [f, val(f)]));
+
+function renderChain() {
+  const n = bleNow ?? {host: [0], split: [0]};
+  const st = [
+    ['ボール(右)', 8, 'ファーム固定'],
+    ['左右のリンク', n.split[0] && n.split[0] * 1.25, n.split[0] ? 'いまの値' : '未接続'],
+    ['送信間隔', val('rate_ms'), '設定値'],
+    ['PC との接続', n.host[0] && n.host[0] * 1.25, n.host[0] ? 'いま PC が選んだ値' : 'Bluetooth 未接続(USB 出力中か、つながっていません)'],
+  ];
+  const slow = Math.max(...st.map(x => x[1] || 0));
+  $('chain').replaceChildren(...st.map(([name, ms, src]) => el('li', {className: ms && ms === slow ? 'slow' : ''},
+      el('b', {}, ms ? String(+ms.toFixed(2)) : '—', el('i', {textContent: ms ? 'ms' : ''})),
+      el('span', {textContent: name}), el('em', {textContent: src}),
+      ...(ms && ms === slow ? [el('mark', {textContent: 'ここで決まる'})] : []))),
+    el('li', {className: 'out'}, el('b', {}, String(Math.round(1000 / slow)), el('i', {textContent: 'Hz'})),
+       el('span', {textContent: 'カーソルの更新'}), el('em', {textContent: 'およその値'})));
+}
+function renderChecks() {
+  if (!bleNow) return;
+  renderChain();
+  $('checks').replaceChildren(...checks(bleCfg(), bleNow, val('rate_ms')).map(([lv, t]) => el('p', {className: lv, textContent: t})));
+}
+
+async function writeBle() {
+  const err = checks(bleCfg(), bleNow, val('rate_ms')).find(c => c[0] === 'err');
+  if (err) return status('保存していません: ' + err[1]);
+  const b = parseBle(await ask('ble set ' + BLE.map(val).join(' ')));
+  if (!b) return status('書き込み失敗');
+  showBle(b);
+  status('保存しました。PC が受け入れたかどうかは、数秒後に経路の数字に出ます');
+  setTimeout(pollBle, 2500);
+}
+async function pollBle() {
+  if (!port || $('radio').hidden) return;
+  const b = parseBle(await ask('ble'));
+  if (b) { bleNow = b.now; renderChecks(); }
+}
+setInterval(pollBle, 3000);
+$('ble-reset').onclick = async () => {
+  const b = parseBle(await ask('ble reset'));
+  if (b) { showBle(b); status('無線の設定を初期値に戻しました'); setTimeout(pollBle, 2500); } else status('失敗しました');
+};
+
+// ---- preview: a live sketch of what the knob being moved does ----
+// The scenes re-run the firmware's logic (rotate/input_rotate.c) on made-up input, so
+// numbers in them follow the sliders; distances and vibration counts are illustrative.
+const SCENE = {scale_pct: 'cursor', angle: 'cursor', angle_y: 'cursor', rate_ms: 'cursor',
+  wake_threshold: 'wake', wake_ms: 'wake', scroll_div: 'scroll',
+  host_min: 'link', host_max: 'link', host_lat: 'link', split_int: 'link', split_lat: 'link',
+  host_to: 'timeout', split_to: 'timeout', tx: 'radio'};
+const pv = {id: null, t0: 0, hide: 0, raf: 0};
+const cv = $('pv-canvas'), g = cv.getContext('2d');
+const COL = {ink: '#ededed', ink2: '#a1a1a6', mute: '#85858b', line: 'rgba(237,237,237,.1)', deep: '#0b0b0c',
+             accent: '#d8a26a', sage: '#8fb59a', risk: '#e0775c', card: '#1c1c1f'};
+const effMs = () => Math.max(8, val('rate_ms') || 8, (bleNow?.host[0] || 0) * 1.25);
+
+function openPreview(id) {
+  if (!SCENE[id]) return;
+  if (pv.id !== id) pv.t0 = performance.now();
+  pv.id = id;
+  clearTimeout(pv.hide);
+  // Never cover the slider being moved: drop to the bottom when it sits under the panel.
+  $('preview').classList.toggle('low', $(id).getBoundingClientRect().top < 68 + $('preview').offsetHeight + 16);
+  $('preview').classList.add('on');
+  pv.raf ||= requestAnimationFrame(drawPreview);
+}
+const closeSoon = () => { clearTimeout(pv.hide); pv.hide = setTimeout(() => $('preview').classList.remove('on'), 2600); };
+for (const ev of ['pointerdown', 'focusin', 'input'])
+  document.addEventListener(ev, e => { if (e.target.type === 'range') { openPreview(e.target.id); closeSoon(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('preview').classList.remove('on'); });
+
+function drawPreview(now) {
+  if (!$('preview').classList.contains('on')) { pv.raf = 0; return; }
+  const w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio;
+  if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  g.setTransform(d, 0, 0, d, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const lab = $(pv.id).closest('label');
+  $('pv-name').textContent = lab.querySelector('span').textContent;
+  $('pv-val').textContent = lab.querySelector('output').textContent;
+  $('pv-val').className = lab.dataset.state === 'risk' ? 'risk' : '';
+  const cap = SCENES[SCENE[pv.id]](now - pv.t0, w, h, pv.id);
+  if ($('pv-cap').textContent !== cap) $('pv-cap').textContent = cap;
+  pv.raf = requestAnimationFrame(drawPreview);
+}
+
+// drawing helpers
+const txt = (s, x, y, {c = COL.ink2, size = 11, align = 'left', weight = 400, mono = false} = {}) => {
+  g.fillStyle = c; g.textAlign = align; g.textBaseline = 'middle';
+  g.font = `${weight} ${size}px ${mono ? '"Geist Mono",ui-monospace,monospace' : '"Geist","Zen Kaku Gothic New",sans-serif'}`;
+  g.fillText(s, x, y);
+};
+const box = (x, y, w, h, r, fill, stroke) => {
+  g.beginPath(); g.roundRect(x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
+};
+const dot = (x, y, r, c, a = 1) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = c; g.fill(); g.globalAlpha = 1; };
+const seg = (x1, y1, x2, y2, c, wd = 1, dash = []) => {
+  g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = wd;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]);
+};
+function ball(x, y, R, t, up) { // a trackball rolling right (or up), seen from above
+  const gr = g.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R);
+  gr.addColorStop(0, '#5a6a8a'); gr.addColorStop(1, '#1d2433');
+  dot(x, y, R + 5, '#0a0a0b'); dot(x, y, R, gr);
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip();
+  for (let k = 0; k < 6; k++) { // speckles sliding across the visible face
+    const ph = ((t / 900 + k / 6) % 1) * 2 - 1, q = (k * 37 % 11) / 11 * 1.6 - .8;
+    const [px, py] = up ? [q * R, -ph * R] : [ph * R, q * R];
+    dot(x + px, y + py, 2.2 * (1 - Math.abs(ph) * .6), '#c9d3ea', .55 * (1 - Math.abs(ph)));
+  }
+  g.restore();
+}
+function arrowCursor(x, y) {
+  g.save(); g.translate(x, y); g.beginPath();
+  g.moveTo(0, 0); g.lineTo(0, 15); g.lineTo(4, 11.5); g.lineTo(7, 18); g.lineTo(9.5, 17); g.lineTo(6.5, 10.5); g.lineTo(11.5, 10.5); g.closePath();
+  g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1; g.stroke(); g.restore();
+}
+
+const SCENES = {
+  cursor(t, w, h, id) {
+    const up = id === 'angle_y', deg = up ? val('angle_y') : val('angle'), a = deg * Math.PI / 180;
+    const dir = up ? [Math.sin(a), -Math.cos(a)] : [Math.cos(a), Math.sin(a)];
+    const step = effMs(), speed = 260 * val('scale_pct') / 100; // px per s on screen
+    ball(62, h / 2 - 8, 34, t, up);
+    txt(up ? 'ボールを真上に転がす' : 'ボールを真横に転がす', 62, h - 22, {align: 'center'});
+    const sx = 132, sy = 4, sw = w - sx - 4, sh = h - 8;
+    box(sx, sy, sw, sh, 10, COL.deep, COL.line);
+    txt('画面', sx + 12, sy + 14, {c: COL.mute});
+    const L = .8 * Math.min(Math.abs(dir[0]) > .01 ? sw / Math.abs(dir[0]) : 1e9, Math.abs(dir[1]) > .01 ? sh / Math.abs(dir[1]) : 1e9);
+    const x0 = sx + sw / 2 - dir[0] * L / 2, y0 = sy + sh / 2 - dir[1] * L / 2;
+    const T = L / speed * 1000, tt = t % (T + 500), tq = Math.min(Math.floor(tt / step) * step, T);
+    seg(x0, y0, up ? x0 : x0 + L, up ? y0 - L : y0, COL.mute, 1, [3, 5]); // where the roll points
+    const n = Math.floor(tq / step);
+    for (let k = 0; k <= n; k++) { // one dot per report the PC gets
+      const f = speed * k * step / 1000;
+      dot(x0 + dir[0] * f, y0 + dir[1] * f, 2.2, COL.sage, .25 + .75 * (k / Math.max(n, 1)));
+    }
+    const f = speed * tq / 1000;
+    arrowCursor(x0 + dir[0] * f, y0 + dir[1] * f);
+    return `カーソルは ${Math.round(1000 / step)} Hz(${+step.toFixed(2)} ms ごと)に動き、1 回に ${Math.max(1, Math.round(speed * step / 1000))} px 進みます。` +
+           `点の間隔が詰まっているほど滑らかです。点線は転がした向き、カーソルは ${deg}° 回して出します`;
+  },
+
+  wake(t, w, h) {
+    const thr = val('wake_threshold'), wms = val('wake_ms'), IDLE = 200, SPAN = 3200;
+    const ev = [];
+    for (let ms = 0; ms < SPAN; ms += 8) { // made-up: typing taps shake the ball, then a real roll
+      const k = Math.floor((ms - 160) / 280);
+      if (ms >= 160 && ms < 1300 && (ms - 160) % 280 < 16) ev.push([ms, [1, 3, 2, 4, 1][k % 5], 'tap']);
+      if (ms >= 1500 && ms < 3000) ev.push([ms, 5, 'roll']);
+    }
+    let last = -1e9, acc = 0, awake = false, gs = 0, gl = -1e9, layer = null, twitch = 0;
+    const out = ev.map(([ms, n, kind]) => { // input_rotate.c rotate_cb + gate_handle
+      if (ms - last > IDLE) { awake = false; acc = 0; }
+      last = ms;
+      if (!awake) { acc += n; awake = acc >= thr; return [ms, n, false]; }
+      if (ms - gl > IDLE) gs = ms;
+      gl = ms;
+      if (layer === null && ms - gs >= wms) layer = ms;
+      if (kind === 'tap') twitch++;
+      return [ms, n, true];
+    });
+    const L = 112, R = w - 10, X = ms => L + ms / SPAN * (R - L), play = X(Math.min(t % (SPAN + 800), SPAN));
+    const lanes = [['ボールの動き', 42], ['カーソル', 104], ['マウスレイヤー', 160]];
+    for (const [name, y] of lanes) { txt(name, 0, y, {c: COL.ink2}); seg(L, y + 18, R, y + 18, COL.line); }
+    txt('打鍵の振動(例)', X(160), 10, {c: COL.mute}); txt('転がす', X(1500), 10, {c: COL.mute});
+    for (const pass of [0, 1]) { // dim future, bright past
+      g.save(); g.beginPath(); pass ? g.rect(0, 0, play, h) : g.rect(play, 0, w, h); g.clip();
+      g.globalAlpha = pass ? 1 : .28;
+      for (const [ms, n, moved] of out) {
+        const x = X(ms);
+        g.fillStyle = moved ? COL.sage : COL.mute; g.fillRect(x, 60 - n * 5, 3, n * 5);
+        if (moved) { g.fillStyle = ms < 1400 ? COL.risk : COL.ink; g.fillRect(x, 106, 3, 16); }
+      }
+      if (layer !== null) { g.fillStyle = layer < 1400 ? COL.risk : COL.accent; g.fillRect(X(layer), 166, R - X(layer), 14); }
+      g.restore();
+    }
+    seg(play, 20, play, h - 6, COL.ink, 1);
+    if (layer !== null && layer >= 1500) {
+      seg(X(1500), 192, X(layer), 192, COL.accent, 1);
+      txt(`${layer - 1500} ms`, (X(1500) + X(layer)) / 2, 202, {c: COL.accent, align: 'center', mono: true});
+    }
+    return (twitch ? `打鍵の振動でカーソルが ${twitch} 回動いています(赤)。` : 'しきい値以下の振動は無視され、カーソルは止まったままです。') +
+           (layer === null ? 'マウスレイヤーには入りません' : layer < 1400 ? '振動だけでマウスレイヤーに入っています' : `転がし始めて ${layer - 1500} ms でマウスレイヤーに入ります`);
+  },
+
+  scroll(t, w, h) {
+    const div = val('scroll_div'), RATE = 150; // counts per s for a steady roll (made-up)
+    ball(62, h / 2 - 8, 34, t, true);
+    txt('同じ速さで転がす', 62, h - 22, {align: 'center'});
+    const sx = 132, sy = 4, sw = w - sx - 4, sh = h - 8, LH = 18;
+    box(sx, sy, sw, sh, 10, COL.deep, COL.line);
+    const steps = Math.floor(t / 1000 * RATE / div);
+    g.save(); g.beginPath(); g.rect(sx, sy, sw, sh); g.clip();
+    for (let i = 0; i < sh / LH + 2; i++) {
+      const line = steps + i, y = sy + 14 + i * LH;
+      g.fillStyle = line % 7 === 0 ? 'rgba(237,237,237,.5)' : 'rgba(237,237,237,.16)';
+      g.fillRect(sx + 20, y, (sw - 60) * (.45 + (line * 47 % 13) / 26), line % 7 === 0 ? 7 : 5);
+      txt(String(line), sx + 10, y + 3, {c: COL.mute, size: 8, align: 'right', mono: true});
+    }
+    g.restore();
+    return `ボールが ${div} カウント進むごとに 1 段スクロールします。同じ速さで転がすと、毎秒 ${(RATE / div).toFixed(1)} 段です`;
+  },
+
+  link(t, w, h, id) {
+    const host = id.startsWith('host');
+    const I = (host ? val(id === 'host_min' ? 'host_min' : 'host_max') : val('split_int')) * 1.25;
+    const lat = val(host ? 'host_lat' : 'split_lat');
+    const [A, B] = host ? ['キーボード', 'PC'] : ['右半分', '左半分'];
+    const win = Math.min(Math.max(300, (lat + 1) * I * 1.25), 4000);
+    const slow = Math.max(1, Math.round(6000 / win)), sim = (t / slow) % win;
+    // devices and the radio between them
+    box(0, 4, 104, 40, 8, COL.card, COL.line); txt(A, 52, 24, {c: COL.ink, align: 'center'});
+    box(w - 104, 4, 104, 40, 8, COL.card, COL.line); txt(B, w - 52, 24, {c: COL.ink, align: 'center'});
+    seg(112, 24, w - 112, 24, COL.line, 1, [2, 4]);
+    // timeline
+    const L = 112, R = w - 10, X = ms => L + ms / win * (R - L), up = Math.ceil, ty = 92;
+    txt('接続イベント', 0, ty, {}); txt(`${A}→${B}`, 0, ty + 44, {}); txt(`${B}→${A}`, 0, ty + 88, {});
+    for (let k = 0; k * I <= win; k++) {
+      const x = X(k * I), listen = k % (lat + 1) === 0;
+      listen ? dot(x, ty, 3, COL.sage) : (g.strokeStyle = COL.mute, g.lineWidth = 1, g.beginPath(), g.arc(x, ty, 2, 0, 7), g.stroke());
+    }
+    const travel = 30 / slow * 4; // sim ms a packet takes to cross, so it shows for ~120 ms real
+    const sendUp = [.12, .47, .78].map(f => f * win), down = .15 * win; // down + one wake period < win
+    const flight = (at, from) => {
+      if (sim >= at && sim < at + travel) {
+        const p = (sim - at) / travel, x = from === 'A' ? 112 + p * (w - 224) : w - 112 - p * (w - 224);
+        dot(x, 24, 5, from === 'A' ? COL.accent : COL.sage);
+      }
+    };
+    for (const p of sendUp) { // a key or ball report goes out at the very next event
+      const d = up(p / I) * I;
+      dot(X(p), ty + 44, 4, COL.accent, sim >= p ? 1 : .3);
+      seg(X(p), ty + 44, X(d), ty + 8, COL.accent, 1);
+      txt(`${+(d - p).toFixed(1)} ms`, X(p) + 6, ty + 56, {c: COL.accent, mono: true, size: 10});
+      flight(d, 'A');
+    }
+    { // the host's message waits until the peripheral listens again
+      const P = (lat + 1) * I, d = Math.max(up(down / P) * P, I);
+      dot(X(down), ty + 88, 4, COL.sage, sim >= down ? 1 : .3);
+      seg(X(down), ty + 88, X(d), ty + 8, COL.sage, 1);
+      txt(`${+(d - down).toFixed(1)} ms`, X(down) + 6, ty + 100, {c: COL.sage, mono: true, size: 10});
+      flight(d, 'B');
+    }
+    seg(X(sim), ty - 14, X(sim), h - 4, COL.ink, 1);
+    txt(`1/${slow} スロー`, R, h - 8, {c: COL.mute, align: 'right'});
+    return `${+I.toFixed(2)} ms ごとに通信します(緑の点)。${A}は送るものがないと ${lat} 回休みます(白抜き)。` +
+           `入力は次の通信ですぐ送るので最大 ${+I.toFixed(2)} ms、${B}からの通知は休み明けまで待つので最大 ${+((lat + 1) * I).toFixed(1)} ms 遅れます`;
+  },
+
+  timeout(t, w, h, id) {
+    const to = val(id) / 100, MAX = 8, L = 150, R = w - 150, X = s => L + Math.min(s, MAX) / MAX * (R - L);
+    const cases = [['手で一瞬さえぎる', .2], ['体や机で遮る', 1], ['電波の混雑・離れすぎ', 3], ['電源オフ・電池切れ', Infinity]];
+    const play = (t / 1000) % (MAX + 1);
+    cases.forEach(([name, len], i) => {
+      const y = 30 + i * 44, cut = len > to;
+      txt(name, 0, y, {c: COL.ink2});
+      g.fillStyle = 'rgba(237,237,237,.08)'; g.fillRect(L, y - 6, R - L, 12);
+      g.fillStyle = cut ? COL.risk : COL.sage; g.globalAlpha = .85;
+      g.fillRect(L, y - 6, X(Math.min(len, play)) - L, 12); g.globalAlpha = 1;
+      txt(!cut ? 'つながったまま' : len === Infinity ? `${to} 秒後に切断と判定` : `${to} 秒で切断 → 再接続`,
+          R + 6, y, {c: cut ? COL.risk : COL.sage, size: 10});
+    });
+    seg(X(to), 10, X(to), h - 20, COL.accent, 2);
+    txt(`タイムアウト ${to} 秒`, X(to), h - 10, {c: COL.accent, align: 'center'});
+    for (let s = 0; s <= MAX; s += 2) txt(s + ' 秒', X(s), 8, {c: COL.mute, size: 9, align: 'center', mono: true});
+    return 'バーは電波が途切れている時間です。タイムアウトより短い途切れなら接続は保たれ、その間の入力は戻ってから届きます。長いと切断され、つなぎ直すまでキーが効きません';
+  },
+
+  radio(t, w, h) {
+    const dbm = val('tx'), reach = 10 * 10 ** ((dbm - 8) / 20); // m; 6 dB halves the range
+    // square-root distance axis so the desk and the next room both fit
+    const L = 40, MAXM = 12, X = m => L + Math.sqrt(m / MAXM) * (w - L - 30), cy = h / 2 - 6;
+    box(L - 26, cy - 16, 52, 32, 6, COL.card, COL.line); txt('左半分', L, cy, {c: COL.ink, align: 'center', size: 10});
+    const rp = X(reach) - L;
+    g.save(); g.beginPath(); g.rect(L + 28, 0, w, h); g.clip();
+    for (let k = 0; k < 4; k++) { // waves fading out by the reach
+      const f = ((t / 1600 + k / 4) % 1);
+      g.strokeStyle = COL.sage; g.globalAlpha = .7 * (1 - f); g.lineWidth = 2;
+      g.beginPath(); g.arc(L, cy, Math.max(f * rp, 1), -.9, .9); g.stroke();
+    }
+    g.globalAlpha = 1; g.restore();
+    seg(X(reach), 16, X(reach), h - 30, COL.sage, 1, [3, 4]);
+    txt(`届く目安 ${reach.toFixed(1)} m`, X(reach), h - 18, {c: COL.sage, align: 'center'});
+    for (const [m, name] of [[.7, '机の上の PC'], [3, '部屋の反対側'], [7, '隣の部屋']]) {
+      const st = m < reach * .6 ? COL.sage : m < reach ? COL.accent : COL.risk;
+      box(X(m) - 18, cy - 12, 36, 24, 5, COL.card, st);
+      txt(name, X(m), cy + 26, {c: st, align: 'center', size: 10});
+      txt(m + ' m', X(m), cy, {c: COL.ink2, align: 'center', size: 9, mono: true});
+    }
+    return `+8 dBm で 10 m 届くとした相対的な目安です(6 dB 下げるごとに半分、距離の目盛りは平方根)。黄は途切れることがある、赤は届きにくい距離。右半分は +8 dBm 固定です`;
+  },
+};
+
+// checks:start
+// Rules across sliders: 'err' = the spec forbids it (the firmware refuses), 'warn' = Apple's guidelines for accessories.
+function checks(b, now, rate) {
+  const r = [], ms = u => u * 1.25, s = x => +(x / 1000).toFixed(2) + ' 秒';
+  const link = (name, min, max, lat, to) => {
+    if (max < min) r.push(['err', `${name}: 最大が最小より短くなっています。このままでは保存できません`]);
+    else if (to * 4 <= (1 + lat) * max)
+      r.push(['err', `${name}: タイムアウトは 間隔 × (レイテンシ + 1) × 2 = ${s(ms(max) * (lat + 1) * 2)} より長くする必要があります(Bluetooth の規格)。このままでは保存できません`]);
+  };
+  link('PC との接続', b.host_min, b.host_max, b.host_lat, b.host_to);
+  link('左右のリンク', b.split_int, b.split_int, b.split_lat, b.split_to);
+  const idle = ms(b.host_max) * (b.host_lat + 1);
+  if (idle > 2000) r.push(['warn', `PC との接続: 最大間隔 × (レイテンシ + 1) が ${s(idle)} です。Apple の指針(2 秒以下)を超えるので、Mac が要求を断ることがあります`]);
+  else if (idle * 3 >= b.host_to * 10 && b.host_to * 4 > (1 + b.host_lat) * b.host_max)
+    r.push(['warn', `PC との接続: タイムアウトが 最大間隔 × (レイテンシ + 1) × 3 = ${s(idle * 3)} 以下です。Apple の指針に合わないので、Mac が要求を断ることがあります`]);
+  // One connection event can carry a couple of reports, so only a big gap piles them up.
+  // ponytail: 1.5x is a guess from 12 ms on a 15 ms Mac link working fine and 4 ms lagging; tune if it lags at less.
+  if (now?.host[0] && rate * 1.5 < ms(now.host[0]))
+    r.push(['warn', `送信間隔 ${rate} ms が PC との接続(いま ${ms(now.host[0])} ms)よりかなり短くなっています。カーソルの更新は ${ms(now.host[0])} ms ごとより速くならず、送りきれない分が溜まってカーソルが遅れることがあります`]);
+  return r;
+}
+// checks:end
 
 // ---- LED ----
 const LED = [[1, '赤', '#ff4d4d'], [2, '緑', '#4cc38a'], [4, '青', '#4d8bff'], [3, '黄', '#ffd24d'],
