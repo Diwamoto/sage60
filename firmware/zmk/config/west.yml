@@ -4,8 +4,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: badjeff
       url-base: https://github.com/badjeff
-    - name: petejohanson
-      url-base: https://github.com/petejohanson
+    - name: diwamoto
+      url-base: https://github.com/Diwamoto
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -16,8 +16,11 @@ manifest:
       revision: 44b4a76b74d293a93cec4ccb7e04cb8d29c10f93
     # EC (capacitive) kscan driver + gpio mux + calibrator snippet
     - name: ec-support-zmk-module
-      remote: petejohanson
-      revision: main
+      # Fork of petejohanson's main 2025-06-16 (bcb61bd) + one fix, branch sage60:
+      # negative ADC reads clamped (read as ~65535), zero noise (calibrate() divides
+      # by it), and a calibration press threshold relative to the key's baseline.
+      remote: diwamoto
+      revision: ae3650c1e6b8575a246e9a3a42908c3570f1c2f5
     # XIAO's onboard RGB LED: battery colour on boot / &ind_bat, red blink when low.
     # Tracks ZMK main (zmk is pinned to a post-v0.3 main commit above).
     - name: zmk-rgbled-widget

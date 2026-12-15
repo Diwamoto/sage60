@@ -25,12 +25,15 @@ include:
   - board: xiao_ble//zmk
     shield: sage60_ec_right
     artifact-name: sage60_ec_right
-  # One-time calibration images (USB serial shell: `ec calibration start` / `save`).
+  # One-time calibration images (USB serial shell: `ec matrix calibration start` / `ec matrix calibration save`).
+  # Verbose: per-key low/high/noise/SNR; `ec matrix read_timing` / `ec matrix scan_rate` for bring-up.
   - board: xiao_ble//zmk
     shield: sage60_ec_left
     snippet: enable_ec_calibrator
+    cmake-args: -DCONFIG_ZMK_KSCAN_EC_MATRIX_VERBOSE_CALIBRATOR=y -DCONFIG_ZMK_KSCAN_EC_MATRIX_READ_TIMING=y -DCONFIG_ZMK_KSCAN_EC_MATRIX_SCAN_RATE_CALC=y
     artifact-name: sage60_ec_left_calibrator
   - board: xiao_ble//zmk
     shield: sage60_ec_right
     snippet: enable_ec_calibrator
+    cmake-args: -DCONFIG_ZMK_KSCAN_EC_MATRIX_VERBOSE_CALIBRATOR=y -DCONFIG_ZMK_KSCAN_EC_MATRIX_READ_TIMING=y -DCONFIG_ZMK_KSCAN_EC_MATRIX_SCAN_RATE_CALC=y
     artifact-name: sage60_ec_right_calibrator

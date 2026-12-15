@@ -14,11 +14,12 @@
  *
  * Pins differ per half and live in sage60_ec_left/right.overlay.
  * Keys stay dead until calibrated: build the *_calibrator target, then over
- * USB serial run `ec calibration start`, press every key, `ec calibration save`.
+ * USB serial run `ec matrix calibration start`, press every key, `ec matrix calibration save`.
  */
 
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <physical_layouts.dtsi>
+#include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>   /* NRF_GPIO_DRIVE_H0H1 on the strobes / POWER (as Zaphod ECBrox) */
 
 / {
     chosen {
@@ -49,7 +50,9 @@
         compatible = "zmk,kscan-ec-matrix";
         io-channels = <&adc 0>;
         matrix-warm-up-us = <500>;
-        matrix-relax-us = <1000>;
+        /* Drain held low on the newly selected column before the strobe. The old TinyGo
+         * scan on this board held it < 1 us and ECBrox uses 3; 1000 made a scan ~26 ms. */
+        matrix-relax-us = <10>;
         adc-read-settle-us = <1>;
         dynamic-polling-interval;
         /* Calibration knob: raise to make keys trigger deeper (10..90). */
@@ -147,7 +150,20 @@ RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5)   RC(3,6) RC(3,7) RC(3,8) RC(3,9
         zephyr,gain = "ADC_GAIN_1_6";
         zephyr,reference = "ADC_REF_INTERNAL";
         zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 3)>;
-        zephyr,resolution = <10>;
+        zephyr,resolution = <12>;   /* 12 as Zaphod ECBrox (same analog front end): its calibration values (~60 idle / ~3000+ pressed) compare directly */
+    };
+};
+
+/* 74HC4051 ~E (EN, P1.05 = XIAO Plus pad22, active low) held low for good, as Zaphod ECBrox
+ * (its mux enable is tied low). The driver used to drive it high between scans while POWER
+ * (the mux + amp supply) was off, which back-powers both chips through the EN input's clamp
+ * diode. Low = enabled whenever POWER is on, and 0 V while it is off. */
+&gpio1 {
+    mux_en_hog {
+        gpio-hog;
+        gpios = <5 GPIO_ACTIVE_HIGH>;
+        output-low;
+        line-name = "EC mux EN";
     };
 };
 
