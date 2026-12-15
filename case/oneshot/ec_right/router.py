@@ -10,6 +10,10 @@ g = json.load(open(sys.argv[1])); board = Polygon(json.load(open(sys.argv[2]))['
 RES, CLR, EDGE, VIA_R, VIA_COST = 0.2, 0.2, 0.3, 0.4, 12.0
 WIDTH = {'BAT': 0.3, 'Net-(Bluetooth1--)': 0.3, '3.3V': 0.3}
 LAY = ('F.Cu', 'B.Cu')
+SENSE_EXTRA = float(os.environ.get('SENSE_EXTRA', 0))      # 2026-12-14 sense fix (oneshot/ec_right_sense); 0 = as before
+SENSE_COST = float(os.environ.get('SENSE_COST', 20))
+SENS = lambda n: n.startswith('COL') or n == 'DISCHARGE'
+AGGR = lambda n: n.startswith('ROW') or n in ('SCLK', 'CS', 'SDIO', 'MOTION')
 SKIP = lambda n: n in ('', 'COL6') or n.startswith('unconnected')
 # ---- copper items
 items = []           # (net, {layer: geom})
@@ -90,14 +94,18 @@ def add_geom(n, L, geom, w):
         new = r & ~old; R[n, L] = old | r; cnt[L] += new.astype(np.int16)
 def route(n, src, dst, w, soft):
     """multi-source dijkstra/A* from src cells (layer, i, j) to dst cells"""
-    blk = {}
+    blk = {}; pen = [0.0, 0.0]
     for k, L in enumerate(LAY):
         if w > 0.26:
             b = rast(unary_union([d[L] for m, d in netgeo.items() if m != n and L in d]).buffer(w / 2 + CLR + 0.07, quad_segs=4))
         else: b = (cntT[L] - TR[n, L].astype(np.int16)) > 0
         od = ownr.get(n, {}).get(L)
         blk[k] = b | ~inside_t | (disc[L] & ~od if od is not None else disc[L])
+        if SENSE_EXTRA and (SENS(n) or AGGR(n)):     # extra gap: sense nets (COL, amp input) vs nets that switch during a read
+            q = [d[L] for m, d in netgeo.items() if (AGGR(m) if SENS(n) else SENS(m)) and L in d]   # a cost, not a ban: pads 2.54 apart
+            if q: pen[k] = pen[k] + SENSE_COST * rast(unary_union(q).buffer(w / 2 + CLR + 0.07 + SENSE_EXTRA, quad_segs=4))   # must still be escaped
     vb = ((cntV['F.Cu'] - VR[n, 'F.Cu'].astype(np.int16)) > 0) | ((cntV['B.Cu'] - VR[n, 'B.Cu'].astype(np.int16)) > 0) | ~inside_v | disc['F.Cu'] | disc['B.Cu']
+    if not isinstance(pen[0], float): soft = [pen[k] + (soft[k] if soft is not None else 0) for k in range(2)]
     goal = set(dst)
     for (k, i, j) in dst: blk[k][i, j] = False
     for (k, i, j) in src: blk[k][i, j] = False
@@ -179,7 +187,7 @@ print('nets to route', [(n, len(islands[n])) for n in todo])
 COLS = unary_union([netgeo[n][L] for n in netgeo if n.startswith('COL') for L in netgeo[n]])
 softcol = rast(COLS.buffer(2.0))
 fails = []
-for n in (['GND'] if os.environ.get('GNDMODE') else todo + ['GND']):
+for n in (['GND'] if os.environ.get('GNDMODE') else todo + ([] if os.environ.get('NOGND') else ['GND'])):
     w = WIDTH.get(n, 0.25)
     soft = [softcol * 3.0] * 2 if n in ('SCLK', 'CS', 'SDIO', 'MOTION', '3.3V') else None    # keep the sensor's SPI off the analog column lines
     if n == 'GND' and not os.environ.get('GNDMODE'):
