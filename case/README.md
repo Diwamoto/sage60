@@ -12,6 +12,7 @@ python3.14 -m venv venv && ./venv/bin/python -m pip install --require-hashes --o
 ./venv/bin/python make_right.py     # right_spec.json, tb_placed.stl (+ right_geo.png)
 ./venv/bin/python make_ec.py       # EC 左（東プレ）の平面だけ: left_ec_spec.json (+ left_ec_geo.png)。MX 左の外形を EC_GROW 広げ、PCB を上ケースのボスに M2 で留める
 ./venv/bin/python ec_dummy_pcb.py  # EC 左のダミーPCB（外形＋M2穴＋XIAO・読み取りモジュールの箱）-> production/case_print/sage60_left_ec_dummy_pcb.3mf（make_ec.py の後）
+/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 ec_plate_step.py  # EC プレートの板金発注用 STEP（1.2mm）: production/plate/ec_{left,right}_plate.dxf -> .step（make_ec.py の後）
 ./venv/bin/python make_checkpts.py  # 干渉チェック用の点
 ./venv/bin/python pcb_step.py       # models/{left,right}{,_lp}_pcb.step（PCB＋部品＋スイッチ＋キーキャップ。KiCadが変わったら）
 ```
