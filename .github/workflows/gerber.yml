@@ -19,6 +19,7 @@ jobs:
           - { name: mx_left, pcb: pcb/mx/left/mx.kicad_pcb }
           - { name: mx_right, pcb: pcb/mx/right/mx_right.kicad_pcb }
           - { name: ec_main, pcb: pcb/ec/main/ec.kicad_pcb }
+          - { name: ec_right, pcb: pcb/ec/right/ec_right.kicad_pcb }
           - { name: ec_scan_module, pcb: pcb/ec/scan_module/ec_scan_module.kicad_pcb }
           # GPL-3.0, kept out of this repository (LICENSE).
           - { name: pmw3610_breakout, pcb: pcb/pmw3610_breakout_for_roBa/pmw3610_breakout_for_roBa.kicad_pcb, repo: Diwamoto/roBa, ref: 8c4270c27fa89b2665fa79c7284dcb1bcf0a1e8f }
