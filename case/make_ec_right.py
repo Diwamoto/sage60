@@ -32,19 +32,19 @@ def base():
     return dict(case=pre['case'], tabs=T['tabs'], body=T['body'], info=T['info'], opening=T['body'].buffer(OPEN_CLR, quad_segs=16),
                 pcb=T['pcb'], inner=T['inner'], tongue=T['tongue'], ring=T['opening'], guard_hole=T['keyhole'],
                 guard_box=mirror_poly(box(*GUARD_BOX)).difference(unary_union([T['tbhole'], T['access']]).buffer(3.0)),
-                feet_keep=[T['cb'].buffer(FOOT_D / 2)], tb_void=[T['pocket'], T['tbhole'], T['j1_relief']], T=T)
+                feet_keep=[T['cb'].buffer(FOOT_D / 2)], tb_void=[T['pocket_ec'], T['tbhole'], T['j1_relief']], T=T)
 
 def extra(spec, G):
     T = G['M']['T']
     # where the pocket's wall runs along the EC cavity's (x 150.5), Fusion left zero-area faces (an undercut): the pocket takes
     # 0.5 of the cavity there (make_right does the same with the MX cavity; the cavity is deeper, nothing more is cut)
-    pk, cv = T['pocket'], G['cavity']
+    pk, cv = T['pocket_ec'], G['cavity']
     touch = pk.exterior.buffer(0.06).intersection(cv.exterior.buffer(0.06)).buffer(0.6)
     touch = unary_union([g for g in getattr(touch, 'geoms', [touch]) if pk.exterior.intersection(cv.exterior.buffer(0.06)).intersection(g).length > 0.2] + [Polygon()])
     pk = Polygon(unary_union([pk, cv.intersection(pk.buffer(0.5, quad_segs=16)).intersection(touch)]).buffer(0).exterior)
     pk = pk.difference(cv.exterior.buffer(0.3, cap_style=2).intersection(cv).intersection(touch))   # (and where it ran along it from the cavity's side: off it, inside the deeper cavity)
     pk = Polygon(max(getattr(pk, 'geoms', [pk]), key=lambda g: g.area).exterior)
-    assert pk.buffer(1e-3).contains(T['pocket'].difference(cv)), 'pocket lost ground outside the cavity'
+    assert pk.buffer(1e-3).contains(T['pocket_ec'].difference(cv)), 'pocket lost ground outside the cavity'
     spec['TB_POCKET'] = fit('TB_POCKET', pk, 0.15)
     # the access cut goes down to the deck through the fill; its small pieces (the ring's tip at the key opening, make_right) only
     # through the ring: down to the deck they left 0.5 fins and R0.15 corners in the fill
@@ -52,7 +52,7 @@ def extra(spec, G):
     spec['TB_ACCESS'] = sum([fit('TB_ACCESS', g) for g in acc if g.area > 5.0], [])
     spec['TB_ACCESS_RING'] = sum([fit('TB_ACCESS_RING', g) for g in acc if g.area <= 5.0], [])
     spec['TB_FRONT_LOW'] = fit('TB_FRONT_LOW', T['front_low'])
-    assert T['sensor_slot'].within(unary_union([T['pocket'], G['cavity']]).buffer(-0.05)), 'sensor slot leaves the pocket'
+    assert T['sensor_slot'].within(unary_union([T['pocket_ec'], G['cavity']]).buffer(-0.05)), 'sensor slot leaves the pocket'
     spec['TB_SENSOR_SLOT'] = fit('TB_SENSOR_SLOT', T['sensor_slot'])
     spec['TB_MAGS'] = [('circle', p, MAG_D / 2) for p in R.TB_SCREWS]
     spec['_rings']['pocket'] = list(pk.exterior.coords)

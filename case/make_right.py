@@ -153,6 +153,15 @@ def build_right():
     touch = pocket.exterior.buffer(0.06).intersection(cavity.exterior.buffer(0.06)).buffer(0.6)   # only where the two edges run together
     touch = unary_union([g for g in getattr(touch, 'geoms', [touch]) if pocket.exterior.intersection(cavity.exterior.buffer(0.06)).intersection(g).length > 1.0])   # not where they merely cross (J1 corner)
     pocket = unary_union([pocket, cavity.intersection(pocket.buffer(0.5, quad_segs=16)).intersection(touch)]).buffer(0)
+    pocket_ec = pocket      # make_ec_right fits its own cavity to this one
+    # (2026-12-22) since 12-07 the pocket also runs along the cavity's straight wall at x 150.5 from the cavity's side (-104 .. -103.3):
+    # an undercut there.  As in make_ec_right: the pocket steps 0.3 off that wall into the (deeper) cavity
+    touch = pocket.exterior.buffer(0.06).intersection(cavity.exterior.buffer(0.06)).buffer(0.6)
+    touch = unary_union([g for g in getattr(touch, 'geoms', [touch]) if pocket.exterior.intersection(cavity.exterior.buffer(0.06)).intersection(g).length > 0.2] + [Polygon()])
+    p0 = pocket
+    pocket = pocket.difference(cavity.exterior.buffer(0.3, cap_style=2).intersection(cavity).intersection(touch))
+    pocket = Polygon(max(getattr(pocket, 'geoms', [pocket]), key=lambda g: g.area).exterior)
+    assert pocket.buffer(1e-3).contains(p0.difference(cavity)), 'pocket lost ground outside the cavity'
     # small detached access pieces (the rim's tip at the key opening) overlap the opening a little: no hairline material between
     access_cut = unary_union([g if g.area > 5.0 else g.buffer(0.15) for g in getattr(access_cut, 'geoms', [access_cut])]).buffer(0)
     ua = unary_union([access_cut, opening]).buffer(0)
