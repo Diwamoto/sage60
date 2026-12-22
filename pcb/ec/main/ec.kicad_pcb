@@ -27145,7 +27145,7 @@
 		(mid 52.923773 52.980693)
 		(end 53.63088 52.6878)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27290,7 +27290,7 @@
 		(start 90.73088 128.8878)
 		(end 99.09388 140.3178)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27330,7 +27330,7 @@
 		(start 99.09388 140.3178)
 		(end 118.143933 140.3178)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27341,7 +27341,7 @@
 		(mid 109.471003 44.791494)
 		(end 108.78088 45.067801)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27352,7 +27352,7 @@
 		(mid 110.09075 43.439111)
 		(end 110.78088 43.162798)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27362,7 +27362,7 @@
 		(start 110.78088 43.162798)
 		(end 127.83088 43.1628)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27373,7 +27373,7 @@
 		(mid 128.537987 43.455693)
 		(end 128.83088 44.1628)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27383,7 +27383,7 @@
 		(start 128.83088 44.1628)
 		(end 128.83088 45.0203)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27394,7 +27394,7 @@
 		(mid 129.123773 45.727407)
 		(end 128.83088 45.0203)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27404,7 +27404,7 @@
 		(start 129.83088 46.0203)
 		(end 146.88088 46.0203)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27414,7 +27414,7 @@
 		(start 137.03063 142.808215)
 		(end 118.14388 140.317793)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27425,7 +27425,7 @@
 		(mid 147.587987 46.313193)
 		(end 147.88088 47.0203)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27435,7 +27435,7 @@
 		(start 147.88088 47.0203)
 		(end 147.88088 48.8303)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27446,7 +27446,7 @@
 		(mid 148.173773 49.537407)
 		(end 147.88088 48.8303)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27518,7 +27518,7 @@
 		(start 155.430306 147.733884)
 		(end 137.03063 142.808215)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27580,7 +27580,7 @@
 		(mid 166.637987 50.123193)
 		(end 166.93088 50.8303)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27590,7 +27590,7 @@
 		(start 166.93088 51.6653)
 		(end 166.93088 50.8303)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27632,7 +27632,7 @@
 		(mid 167.223773 52.372407)
 		(end 166.93088 51.6653)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27642,7 +27642,7 @@
 		(start 167.93088 52.6653)
 		(end 186.48357 52.6653)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27705,7 +27705,7 @@
 		(mid 187.190677 52.958193)
 		(end 187.48357 53.6653)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
@@ -27715,7 +27715,7 @@
 		(start 187.462887 120.237088)
 		(end 187.48357 53.6653)
 		(stroke
-			(width 0.1)
+			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
