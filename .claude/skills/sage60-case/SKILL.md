@@ -124,7 +124,7 @@ MX と別の構造。メモリ `sage60-ec-case` に経緯。数値の正は `cas
 - `TB_POCKET` は EC の空洞と壁が沿う所で空洞へ 0.5 食い込ませる（`make_ec_right.extra`。面積 0 の面＝アンダーカット対策）。
 - 検査：干渉（EC_REF・J1_REF・MCU_COVER × right_bottom / MOCK_A、bottom∩top、ボールのメッシュ）すべて 0、CNC は上下とも 0。`fusion/check.py` の「feet supported 7/20」は誤検知（足とされる点は磁石穴の縁の高さ 0.1 のリング片。本体の底面は全部床の上）。
 - 3MF：`production/case_print/sage60_right_ec_{bottom,top,cover}.3mf`。
-- 未決：右の耳の 1 つは外形まで 0.27 しか無く、0.15 の縁（`EC_SEAT_LIP`）で良いか。
+- 右の耳の 1 つ（190.8, -105.9）は外形まで 0.27 しか無かったので、外形を出した（2026-12-23 ユーザー決定。`make_ec.grow` の `EAR_OUT` 0.55 未満の耳だけ、局所の外形との凸包で直線に出す。0.58 に、追加 2.2 mm²）。干渉・CNC とも 0。
 
 ## PCB を編集するとき
 `oneshot/` は適用済みで、再実行すると二重に入る（`case/README.md`）。kicad-cli は `~/Documents` の許可待ちで止まるので `KICAD_DOCUMENTS_HOME=<空のフォルダ>` を付けて動かす（`version` も止まるならこれ）。配線を変えたら `kicad-cli pcb drc --refill-zones --save-board` で DRC の件数が変更前と同じ・未配線0を確認する。プレートの発注は Edge.Cuts だけ（1.2mm 指定）。

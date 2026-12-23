@@ -20,6 +20,7 @@ EC_SHIFT = (3.61412, 24.1128)          # EC (Fusion coords) -> MX left frame
 EC_PCB_GAP, EC_HEAD_CLR = 4.76, 2.0          # = Fusion pcb_gap / head_clr (stage0 EC_PARAMS / EC_EXTRA)
 EC_MCU_R = 1.8                         # TOP_MCU_FILLET (Fusion mcu_r): the flat-underside fill makes that corner 11.5 deep -> R >= 1.65 (2026-12-05)
 EC_SEAT_LIP = CLR / 2   # fill left along the skirt face at the seat level (the ears there: CLR / 2 off it)
+EAR_OUT = 0.55                         # ear tip to the case outline at least: below it the outline grows there (2026-12-23, user: the right's 0.27 ear)
 EC_GROW = 2.6                          # 2.0 left the corner ears (E3, E4) outside the skirt (its inside keeps the OUTER_R + CLR corners, 2026-11-26)
 SCREWS_KI = [(84.6, 49.0678), (157.0, 45.85), (174.05, 157.4), (50.9, 130.6), (95.6, 130.6), (180.6, 117.1)]   # KiCad EC (case/oneshot/ec_ears.py)
 EARS = 4                               # the first four stick out of the original PCB
@@ -57,19 +58,31 @@ def ec_plate_cuts():
         out.append(affinity.translate(affinity.rotate(Polygon(EC_PLATE_CUT), float(a.group(3) or 0), origin=(0, 0)), x, y))
     return out
 
-def grow(case0):
-    """outline: the MX case grown, its corners back to the MX radii (growing made each convex one OUTER_R + EC_GROW; user 2026-11-28)"""
+def grow(case0, lobes=()):
+    """outline: the MX case grown, its corners back to the MX radii (growing made each convex one OUTER_R + EC_GROW; user 2026-11-28).
+    Where an ear (lobes) comes closer than EAR_OUT to it, it grows there by the hull of the local outline and the ear + EAR_OUT
+    (straight sides, as magnet_bump); rounded once, so the rest of the outline stays as it was"""
     grown = case0.buffer(EC_GROW, quad_segs=32); r0 = OUTER_R + EC_GROW
     corners = grown.buffer(-r0, quad_segs=32).buffer(r0, join_style=2, mitre_limit=20).difference(grown)
     corners = [g for g in getattr(corners, 'geoms', [corners]) if g.area > 0.05]   # the corners only (not the specks along the polygonised back arc)
-    return round_poly(unary_union([grown] + corners), OUTER_R, CONCAVE_R)
+    base = unary_union([grown] + corners)
+    case = round_poly(base, OUTER_R, CONCAVE_R)
+    for l in lobes:
+        for it in range(5):
+            short = EAR_OUT - case.exterior.distance(l)
+            if short < 1e-3: break
+            need = l.buffer(EAR_OUT + it * 0.05, quad_segs=32)
+            base = unary_union([base, unary_union([base.intersection(need.buffer(6.0)), need]).convex_hull]).buffer(0)
+            case = round_poly(base, OUTER_R, CONCAVE_R)
+        else:
+            raise AssertionError('ear bump did not reach EAR_OUT: %.3f' % short)
+    return case
 
 def build_ec(M=None, L=None):
     """M: the MX base (make_left.build_left; the right: make_ec_right.base), L: the EC left's geometry when building the right
     (its MCU end mirrored)"""
     M = M or make_left.build_left()
     pcb = affinity.translate(outline(EC_PCB)[0], *EC_SHIFT)
-    case = grow(M['case'])
     # plate: the MX plate, thumb tab moved along its edge away from E3
     tabs, body, info = M['tabs'], M['body'], [dict(t) for t in M['info']]
     k = min(range(len(info)), key=lambda i: Point(SCREWS[2]).distance(info[i]['poly']))
@@ -90,6 +103,7 @@ def build_ec(M=None, L=None):
     # ears: bottom wall cut through outward (like the MX bottom gasket pockets), the top skirt covers it
     lobes = [g for g in getattr(pcb.difference(M['pcb'].buffer(0.05)), 'geoms', []) if min(g.distance(Point(s)) for s in SCREWS[:EARS]) < 0.1]
     assert len(lobes) == EARS, len(lobes)
+    case = grow(M['case'], lobes)
     # cavity: the PCB without the ears + 0.3 (the ears get EAR_POCKET only: the cavity's CNC reliefs ran out through the wall
     # at E3 / E4 and split it, 2026-11-26); the top ring keeps the MX inner wall (the ears hide under it)
     body_pcb = pcb.difference(unary_union(lobes).buffer(0.01))
