@@ -1390,7 +1390,7 @@
 			(uuid "b6161efe-ecad-4d32-885f-ccf2869febb6")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -2660,7 +2660,7 @@
 			(uuid "cd9d3b65-569a-426d-b077-8d64fcb8bde0")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -3930,7 +3930,7 @@
 			(uuid "6b011977-1203-4e48-8247-49d61a503bee")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -5200,7 +5200,7 @@
 			(uuid "6a78723c-da0f-4325-83ec-8e4ee689f6aa")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -6470,7 +6470,7 @@
 			(uuid "f23b3772-60a7-44dd-8ea8-bfefcf985901")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -7740,7 +7740,7 @@
 			(uuid "a100f81a-0ae8-492b-ad49-87982b277336")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -9010,7 +9010,7 @@
 			(uuid "71d390e0-731a-48c1-a43d-6a83513bf4cd")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -10280,7 +10280,7 @@
 			(uuid "5e5f176c-c335-463a-88aa-101f9af30cf0")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -11550,7 +11550,7 @@
 			(uuid "574135d3-8616-455b-bc39-00e5b3fb7f54")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -12820,7 +12820,7 @@
 			(uuid "848a09a8-fc83-442d-879e-91b5a65b8639")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -14361,7 +14361,7 @@
 			(uuid "597b81f8-3199-4206-96d0-da33e02b2055")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -15631,7 +15631,7 @@
 			(uuid "e66a4641-6e77-4d26-b632-b5b5646439ce")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -16901,7 +16901,7 @@
 			(uuid "9b8fd2d3-4313-4966-b5df-6d2f647c8487")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -18171,7 +18171,7 @@
 			(uuid "ab9a3267-99d1-4de3-a3d8-9ca8f2e2d042")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -19441,7 +19441,7 @@
 			(uuid "36998449-0e90-493b-92f5-7b5ae38b0490")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -20711,7 +20711,7 @@
 			(uuid "9e8cffaf-3529-4569-a674-af48a60cc1f3")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -21981,7 +21981,7 @@
 			(uuid "42d06e52-1e22-4b0a-a12e-846784515295")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -23251,7 +23251,7 @@
 			(uuid "de7c6420-f390-4fb0-b8c3-f892497f1cdc")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -24521,7 +24521,7 @@
 			(uuid "ed44f385-8f1c-4f58-b467-9124034d2318")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -25791,7 +25791,7 @@
 			(uuid "aa4d340d-42be-460d-af65-cdfc77a35bdb")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -27061,7 +27061,7 @@
 			(uuid "ad420d3c-7935-4b4d-a95c-f6bd301288eb")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -28596,7 +28596,7 @@
 			(uuid "aba913b3-8fd3-43c4-99f9-7debf24ceb26")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -29866,7 +29866,7 @@
 			(uuid "e319ffcc-ef29-4419-9d72-866b5f52bb14")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -31136,7 +31136,7 @@
 			(uuid "6dca5315-660f-4f72-8706-da8638b52b3f")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -32406,7 +32406,7 @@
 			(uuid "c29d238b-2f98-43f5-a6df-1f616d48eb88")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -33676,7 +33676,7 @@
 			(uuid "822b7ec1-bc23-48b5-b2d0-9c48851981fb")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -34946,7 +34946,7 @@
 			(uuid "dd7df56c-dbb5-4e8e-962d-33bb69435b32")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -36216,7 +36216,7 @@
 			(uuid "b314ddac-b3a3-430e-90e8-92f754669f3f")
 		)
 		(embedded_fonts no)
-		(model "/Users/foostan/src/github.com/foostan/kbd/kicad-packages3D/kbd.3dshapes/Kailh-CherryMX-Socket.step"
+		(model "${KIPRJMOD}/../../../case/models/Kailh-CherryMX-Socket.step"
 			(offset
 				(xyz -1.3 7.6 -3.6)
 			)
@@ -36902,57 +36902,9 @@
 			(uuid "ba865737-0846-4c51-b497-08ed1f4d0590")
 		)
 		(embedded_fonts no)
-		(model "${AMZPATH}/3dmodels/AMz3D.3dshapes/XIAO-nRF52840 v15.step"
-			(hide yes)
+		(model "${KIPRJMOD}/../../../case/models/XIAO-nRF52840 v15.step"
 			(offset
 				(xyz -1.778 -6.096 0.381)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -90 0 0)
-			)
-		)
-		(model "${AMZPATH}/3dmodels/AMz3D.3dshapes/Seeeduino XIAO SAMD21 v4.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-		(model "${AMZPATH}/3dmodels/AMz3D.3dshapes/Seeed Studio XIAO RP2040 v26.step"
-			(hide yes)
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 90)
-			)
-		)
-		(model "${AMZPATH}/3dmodels/AMz3D.3dshapes/Seeed Studio XIAO-ESP32-C3.step"
-			(hide yes)
-			(offset
-				(xyz -1.7018 -6.096 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -90 0 0)
-			)
-		)
-		(model "${AMZPATH}/3dmodels/AMz3D.3dshapes/XIAO-ESP32S3 v2.step"
-			(hide yes)
-			(offset
-				(xyz -1.778 -6.1722 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -37159,7 +37111,7 @@
 			(uuid "692f5e3f-9835-48d2-9d9b-c36075d27793")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37368,7 +37320,7 @@
 			(uuid "72652e1f-e8b2-4e04-88a6-c62c4d200009")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37577,7 +37529,7 @@
 			(uuid "2bd20ac0-d9c2-484a-b3da-9bcee20c0eca")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37786,7 +37738,7 @@
 			(uuid "41c7f849-3ab2-443b-a4e9-f93cf1200d4a")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37995,7 +37947,7 @@
 			(uuid "ad45d480-aa5f-49a4-9ceb-f90b0914b897")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38204,7 +38156,7 @@
 			(uuid "c0286938-4ecb-4fbb-87a5-71e6b317a793")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38413,7 +38365,7 @@
 			(uuid "ebd583ee-d6e1-49c7-b531-fd140dba7a0c")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38622,7 +38574,7 @@
 			(uuid "eb38097b-ef5f-458c-a680-a5a89413ab1c")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38831,7 +38783,7 @@
 			(uuid "b8caa29d-7d06-41df-8876-9a8c021055d2")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39040,7 +38992,7 @@
 			(uuid "e7d3ef9a-b1d7-4d4a-beb5-a708b93d5ff2")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39249,7 +39201,7 @@
 			(uuid "803085f5-96e3-4439-9e83-93721b329d40")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39458,7 +39410,7 @@
 			(uuid "c61734d7-58c1-48a2-8cb2-4c0558923e77")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39667,7 +39619,7 @@
 			(uuid "88b91bf9-cad7-48b6-b404-827ff67deb12")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39876,7 +39828,7 @@
 			(uuid "7c437f78-a246-41f9-a1af-802dab3f4302")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40085,7 +40037,7 @@
 			(uuid "3b2e8a8a-f884-4bc4-bc44-37a20f36954b")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40294,7 +40246,7 @@
 			(uuid "7a01b067-b2f8-4cc4-9f67-ae4c75aa0eef")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40503,7 +40455,7 @@
 			(uuid "97300008-a123-431c-8081-7c5f65a736d3")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40712,7 +40664,7 @@
 			(uuid "6e4342bc-4ef8-40a5-8dc3-3b5a86a32807")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40921,7 +40873,7 @@
 			(uuid "126b33cc-7a7b-410a-ae90-acaa2b1ddaf4")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41130,7 +41082,7 @@
 			(uuid "d02765e9-3cf7-48ce-bbd8-68b05f91eb11")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41339,7 +41291,7 @@
 			(uuid "dad6c731-1ad5-4e79-8568-ec55ed91c473")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41548,7 +41500,7 @@
 			(uuid "8f140277-809b-4bae-a168-124824715251")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41757,7 +41709,7 @@
 			(uuid "7c166f3b-e5d6-4d27-8bc8-95924c537942")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41966,7 +41918,7 @@
 			(uuid "376db487-8300-4b21-8fed-863317b51e3d")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42175,7 +42127,7 @@
 			(uuid "62e4a8cc-d5ce-4e35-b9f8-754a40db4ec5")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42384,7 +42336,7 @@
 			(uuid "d0021bca-31c4-4da2-9ab6-44bb5512cc63")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42593,7 +42545,7 @@
 			(uuid "0661a3a8-0248-420a-803b-f2d49d0c6844")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42802,7 +42754,7 @@
 			(uuid "06ffc217-eb07-46d2-a759-4c4346387b01")
 		)
 		(embedded_fonts no)
-		(model "${KIGITHUB3D}/Diode_SMD.3dshapes/D_SOD-123.step"
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 			(offset
 				(xyz 0 0 0)
 			)

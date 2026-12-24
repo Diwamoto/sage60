@@ -8,7 +8,7 @@ jobs:
   gerber:
     runs-on: ubuntu-latest
     container:
-      image: kicad/kicad:10.0.7
+      image: kicad/kicad:10.0.9
       # The image's default user can't write to the runner-owned workspace.
       options: --user root
     name: ${{ matrix.name }}

@@ -1,5 +1,6 @@
 # reference PCB + parts + switches + keycaps (models/<side>[_lp]_pcb.step from pcb_step.py) as occurrence PCB_REF, PCB top at -(plate_t + pcb_gap)
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 def run(_c):
     d = design(DOC); r = d.rootComponent
@@ -9,7 +10,7 @@ def run(_c):
     m.translation = adsk.core.Vector3D.create(0, 0, -(v('plate_t') + v('pcb_gap')) - 0.151)   # STEP board: bottom 0, top 1.51 mm
     # import into an occurrence that is already in place (moving the imported occurrence afterwards leaves some parts behind)
     occ = r.occurrences.addNewComponent(m); occ.component.name = 'PCB_REF'
-    app.importManager.importToTarget(app.importManager.createSTEPImportOptions(SCR + 'models/%s%s_pcb.step' % (SIDE, SFX)), occ.component)
+    app.importManager.importToTarget(app.importManager.createSTEPImportOptions(os.path.join(SCR, 'models', '%s%s_pcb.step' % (SIDE, SFX))), occ.component)
     bb = occ.boundingBox
     print(SIDE, 'PCB_REF bbox mm', [round(c * 10, 1) for c in (bb.minPoint.x, bb.minPoint.y, bb.minPoint.z, bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z)])
 

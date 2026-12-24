@@ -3,7 +3,8 @@
 # housing 2.0 x 2.0 against the socket; leads bent down 1.5 behind it, 3.0 from the pin centre), the 1-row round-pin socket on the
 # sensor board (Akizuki 6604S, 4.2 out of the board, 2.54 sq round the pin row: 0.27 below the PCB top, over the tongue's cut-out)
 # and the vertical sensor board (its +x face 158.94; hole row 5.0 above its bottom edge, so it hangs at the header's pin height)
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 YC, JX, PIN, ZP = -122.395, 166.64, 0.5, 1.0
 SOCK = 158.94 + 4.2                     # socket face
 HX = JX - 1.5 - 2.0                     # header housing's -x face = SOCK

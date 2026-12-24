@@ -1,6 +1,6 @@
 import re,sys,math
 def parse(path):
-    s=open(path).read(); i=0; n=len(s)
+    s=open(path,encoding='utf-8').read(); i=0; n=len(s)
     def tok():
         nonlocal i
         while i<n and s[i] in ' \t\r\n': i+=1

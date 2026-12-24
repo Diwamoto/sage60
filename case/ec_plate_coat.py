@@ -1,14 +1,14 @@
 """EC plates for a black powder coat (2026-12-19): ec_{left,right}_plate.dxf (make_ec.py) -> ec_{left,right}_coat_plate.dxf with every
 Topre cutout grown by COAT a side (the coat, ~60-120 um, also lines the cutout walls; the housings snap into these).  Outline, screw
 holes and the scan window are left as they are (0.3 case clearance takes the coat).  STEP: ec_plate_step.py left_coat right_coat.
-Run: venv/bin/python ec_plate_coat.py"""
+Run: venv/Scripts/python.exe ec_plate_coat.py"""
 import math, os, sys
 from shapely.geometry import LineString, Polygon
 from shapely.ops import polygonize, unary_union
 import mcu_cover_dxf
 
 def entities(path):           # same as ec_plate_step.entities (that file needs KiCad's pcbnew)
-    v = open(path).read().split('\n'); ents, cur = [], None
+    v = open(path, encoding='utf-8').read().split('\n'); ents, cur = [], None
     for c, x in zip(v[0::2], v[1::2]):
         if c.strip() == '0': cur = {'kind': x.strip()}; ents.append(cur)
         elif cur is not None: cur[int(c)] = x.strip()
@@ -38,6 +38,6 @@ for side in sys.argv[1:] or ('left', 'right'):
         pt = lambda a: (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
         curves.append(('arc', pt(a0), pt((a0 + a1) / 2), pt(a1)))
     curves += [('line', g.exterior.coords[i], g.exterior.coords[i + 1]) for g in grown for i in range(8)]
-    open(os.path.join(PLATE, 'ec_%s_coat_plate.dxf' % side), 'w').write(mcu_cover_dxf.dxf(curves))
+    open(os.path.join(PLATE, 'ec_%s_coat_plate.dxf' % side), 'w', encoding='utf-8', newline='\n').write(mcu_cover_dxf.dxf(curves))
     b = grown[0].bounds
     print('%s: %d cutouts -> %.2f x %.2f' % (side, len(cuts), b[2] - b[0], b[3] - b[1]))

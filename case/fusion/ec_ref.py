@@ -1,6 +1,7 @@
 # EC stand-ins for the mock pictures while models/left_ec_pcb.step can't be made (kicad-cli blocked): plate, PCB, Topre housings
 # (14.6 x 14, PCB top .. plate top + 2), the scan module on the PCB and keycaps (18 x 18, plate + 6 .. + 14).  globals: SIDE (left), EC
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 def run(_c):
     spec = json.load(open(SCR + '%s%s_spec.json' % (SIDE, SFX)))

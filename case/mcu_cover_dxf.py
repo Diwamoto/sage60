@@ -42,7 +42,7 @@ if __name__ == '__main__':
             spec = json.load(open(os.path.join(HERE, '%s%s_spec.json' % (side, sfx))))
             cv = spec['MCU_COVER']
             path = os.path.join(OUT, 'sage60_%s%s_mcu_cover.dxf' % (side, sfx))
-            open(path, 'w').write(dxf(cv, spec['MCU_DISC']))
+            open(path, 'w', encoding='utf-8', newline='\n').write(dxf(cv, spec['MCU_DISC']))
             pts = [p for c in cv if c[0] in ('line', 'arc') for p in c[1:] if isinstance(p, list)]
             xs, ys = [p[0] for p in pts], [p[1] for p in pts]
             print(os.path.relpath(path, os.path.join(HERE, '..', '..')), '%.1f x %.1f mm' % (max(xs) - min(xs), max(ys) - min(ys)),

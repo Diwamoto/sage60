@@ -1,5 +1,6 @@
 # right only: thumb access to the trackball (no top case, lowered deck), the frame in front of the trackball lowered
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 def run(_c):
     spec = json.load(open(SCR + 'right%s_spec.json' % SFX))
     d = design(DOC); r = d.rootComponent; up = d.userParameters

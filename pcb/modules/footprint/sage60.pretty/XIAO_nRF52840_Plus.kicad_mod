@@ -491,7 +491,7 @@
 			(remove_unused_layers no)
 			(pintype "passive")
 		)
-		(model "${AMZPATH}/3dmodels/AMz3D.3dshapes/XIAO-nRF52840 v15.step"
+		(model "${KIPRJMOD}/../../../case/models/XIAO-nRF52840 v15.step"
 			(offset
 				(xyz -1.778 -6.096 0.381)
 			)

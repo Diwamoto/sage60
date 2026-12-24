@@ -5,7 +5,8 @@
 #   3 radius     : concave walls parallel to an axis: R >= H / 10 + 0.5 (H = wall height along the axis, JLCCNC guideline)
 #   4 holes      : full cylinders (drilled): depth <= 4 x diameter
 #   5 thin       : wall thickness >= THIN_MIN (JLCCNC metal: 0.8 recommended, 0.5 minimum)
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 THIN_MIN = 0.8
 LEFT_MAX = 0.05      # material a tool of the required radius leaves in a concave corner (JLCCNC default tolerance +-0.1)
 P3c = adsk.core.Point3D.create
@@ -144,4 +145,4 @@ def run(_c):
         for k, v in res.items():
             for it in v[:40]: print('  ', k, it)
     globals()['REPORT'] = report
-    json.dump(report, open(SCR + 'cnc_%s%s.json' % (SIDE, SFX), 'w'), indent=0)
+    json.dump(report, open(SCR + 'cnc_%s%s.json' % (SIDE, SFX), 'w', encoding='utf-8', newline='\n'), indent=0)

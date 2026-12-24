@@ -7,7 +7,7 @@ switch holes + PLATE_HOLE_CLR (MX bottom housing), the MCU part (XIAO, slide swi
 EC left -> sage60_left_ec_foam.dxf: PCB underside -> floor (3.44), minus the battery/JST pocket, the scan module's pin rows (socket pins
 below the PCB), the MCU part and
 the inner screws' magnet pedestals (E5, E6); no plate foam (the Topre housings fill plate -> PCB).  Reads left_ec_geo.pkl (make_ec.py).
-Run with the venv from case/: venv/bin/python foam_dxf.py"""
+Run with the venv from case/: venv/Scripts/python.exe foam_dxf.py"""
 import math, os, re
 from shapely.geometry import MultiPoint
 from shapely.geometry import box
@@ -35,7 +35,7 @@ def underside(path):
     """plan of what hangs under the PCB (Fusion coords): per switch the MX socket (body lobes + pads; the Choc pads are bare copper
     on MX builds), per B.Cu footprint the hull of its SMD pads"""
     out = []
-    for m in re.finditer(r'\n\t\(footprint "([^"]*)"\n\t\t\(layer "([^"]+)"\)(.*?)\n\t\)', open(path).read(), re.S):
+    for m in re.finditer(r'\n\t\(footprint "([^"]*)"\n\t\t\(layer "([^"]+)"\)(.*?)\n\t\)', open(path, encoding='utf-8').read(), re.S):
         name, layer, body = m.groups()
         a = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', body)
         x, y, rot = float(a.group(1)), float(a.group(2)), math.radians(float(a.group(3) or 0))
@@ -77,7 +77,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for side, f in foams.items():
         path = os.path.join(OUT, 'sage60_%s_foam.dxf' % side)
-        open(path, 'w').write(dxf(lines(f.simplify(0.02))))
+        open(path, 'w', encoding='utf-8', newline='\n').write(dxf(lines(f.simplify(0.02))))
         x0, y0, x1, y1 = f.bounds
         print(os.path.relpath(path), '%.1f x %.1f mm, area %.0f mm2, holes %d' % (x1 - x0, y1 - y0, f.area, len(f.interiors)))
 

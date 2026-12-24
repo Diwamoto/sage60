@@ -10,7 +10,7 @@ tray held by magnets under the screw heads (steel washer).  Everything is the MX
 Works in the MX left frame (Fusion coords): EC PCB + EC_SHIFT = MX PCB (same switch layout; the MX's two keys at x 180 are
 the EC's scan module).
 """
-import json, math, pickle, subprocess, tempfile
+import json, math, os, pickle, subprocess, tempfile
 from casegeo import *
 from emit import _circ
 import make_left
@@ -39,7 +39,7 @@ SCREWS = [to_mx(p) for p in SCREWS_KI]
 
 def ec_keycaps():
     import re
-    s = open(EC_PCB).read(); out = []
+    s = open(EC_PCB, encoding='utf-8').read(); out = []
     for m in re.finditer(r'\n\t\(footprint "[^"]*ecs_pad[^"]*"\n\t\t\(layer "[^"]+"\)(.*?)\n\t\)', s, re.S):
         a = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', m.group(1))
         x, y = to_mx((float(a.group(1)), float(a.group(2)))); rot = float(a.group(3) or 0)
@@ -51,7 +51,7 @@ EC_PLATE_CUT = [(-7.3, -5.67), (-5.97, -7), (5.97, -7), (7.3, -5.67), (7.3, 5.67
 
 def ec_plate_cuts():
     import re
-    s = open(EC_PCB).read(); out = []
+    s = open(EC_PCB, encoding='utf-8').read(); out = []
     for m in re.finditer(r'\n\t\(footprint "[^"]*ecs_pad[^"]*"\n\t\t\(layer "[^"]+"\)(.*?)\n\t\)', s, re.S):
         a = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', m.group(1))
         x, y = to_mx((float(a.group(1)), float(a.group(2))))
@@ -192,7 +192,7 @@ def build_ec(M=None, L=None):
     print('ear pocket fins left', [(tuple(round(v, 1) for v in q.centroid.coords[0]), round(q.area, 3)) for q in left])
     miss = pcb.buffer(0.3 - 1e-3).difference(unary_union([cavity] + ear_pockets).buffer(1e-6))
     if miss.area >= 0.01:
-        import pickle; pickle.dump(dict(miss=miss, cavity0=cavity0, cavity=cavity, solid=solid, ears=ear_pockets, pcb=pcb), open('/private/tmp/claude-501/-Users-daiki-Projects-sage60/a95f52b9-cff4-5ec1-89c2-bc054cad117d/scratchpad/miss.pkl', 'wb'))
+        pickle.dump(dict(miss=miss, cavity0=cavity0, cavity=cavity, solid=solid, ears=ear_pockets, pcb=pcb), open(os.path.join(tempfile.gettempdir(), 'sage60_miss.pkl'), 'wb'))
     assert miss.area < 0.01, ('PCB (ears) not cleared above the pedestals', round(miss.area, 3), [tuple(round(v, 1) for v in g.centroid.coords[0]) + (round(g.area, 3),) for g in getattr(miss, 'geoms', [miss])])
     pockets = gasket_pockets(info)                        # top slots only (no gasket under the plate)
     import casegeo
@@ -233,7 +233,7 @@ def build_ec(M=None, L=None):
 def ec_housings():
     """Topre housing footprints (Eco1.User of ecs_pad, 18.6 x 18.2, notches ignored) in the MX left frame"""
     import re
-    s = open(EC_PCB).read(); out = []
+    s = open(EC_PCB, encoding='utf-8').read(); out = []
     for m in re.finditer(r'\n\t\(footprint "[^"]*ecs_pad[^"]*"\n\t\t\(layer "[^"]+"\)(.*?)\n\t\)', s, re.S):
         a = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', m.group(1))
         x, y = to_mx((float(a.group(1)), float(a.group(2))))
@@ -477,7 +477,7 @@ def write(G, side='left', ncuts=28, extra=None):
     seat_split(spec, F)
     if extra: extra(spec, G)
     json.dump(spec, open('%s_ec_spec.json' % side, 'w'))
-    open('../production/plate/ec_%s_plate.dxf' % side, 'w').write(mcu_cover_dxf.dxf(spec['PLATE_SURFACE'] + spec['PLATE_HOLE'] + spec['PLATE_WINDOW'] + cut_lines))
+    open('../production/plate/ec_%s_plate.dxf' % side, 'w', encoding='utf-8', newline='\n').write(mcu_cover_dxf.dxf(spec['PLATE_SURFACE'] + spec['PLATE_HOLE'] + spec['PLATE_WINDOW'] + cut_lines))
     vol, lo, hi = plate_3mf.write_3mf(plate_3mf.extrude(plate, PLATE_T), '../production/plate/sage60_%s_ec_plate.3mf' % side)
     assert abs(vol / (plate.area * PLATE_T) - 1) < 0.001
     print('EC plate %.1f x %.1f mm, %d cutouts, %d screw holes, scan window to plate edge %.2f / to cutouts %.2f' % (hi[0] - lo[0], hi[1] - lo[1], len(cuts), len(spec['PLATE_HOLE']),

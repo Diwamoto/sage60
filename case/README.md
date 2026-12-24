@@ -4,24 +4,28 @@ Fusion の `sage60_case`（左右・MX/ロープロ共用、切り替えは stag
 設計の前提とルールは `.claude/skills/sage60-case/SKILL.md`。
 
 ## 手順
-```sh
+Windows で動かす（2026-12-23〜）。コマンドは `case/` の PowerShell から。KiCad の場所は既定で `C:/Program Files/KiCad/10.0`、違うときは環境変数 `KICAD_ROOT`。
+```powershell
 # Docker でも可: docker build -t sage60-case . && docker run --rm -v "$PWD/..":/w -w /w/case sage60-case python make_right.py
-python3.14 -m venv venv && ./venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt   # 初回のみ
-./venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements-debug.txt   # 任意: *_geo.png が要るときだけ（matplotlib）
-./venv/bin/python make_left.py      # left_spec.json  (+ left_geo.png で確認)
-./venv/bin/python make_right.py     # right_spec.json, tb_placed.stl (+ right_geo.png)
-./venv/bin/python make_ec.py       # EC 左（東プレ）の平面だけ: left_ec_spec.json (+ left_ec_geo.png)。MX 左の外形を EC_GROW 広げ、PCB を上ケースのボスに M2 で留める
-./venv/bin/python ec_dummy_pcb.py  # EC 左のダミーPCB（外形＋M2穴＋XIAO・読み取りモジュールの箱）-> production/case_print/sage60_left_ec_dummy_pcb.3mf（make_ec.py の後）
-/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 ec_plate_step.py  # EC プレートの板金発注用 STEP（1.2mm）: production/plate/ec_{left,right}_plate.dxf -> .step（make_ec.py の後）
-./venv/bin/python make_checkpts.py  # 干渉チェック用の点
-./venv/bin/python pcb_step.py       # models/{left,right}{,_lp}_pcb.step（PCB＋部品＋スイッチ＋キーキャップ。KiCadが変わったら）
+& "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" -m venv venv   # 初回のみ
+./venv/Scripts/python.exe -m pip install --require-hashes --only-binary :all: -r requirements.txt   # 初回のみ
+./venv/Scripts/python.exe -m pip install --require-hashes --only-binary :all: -r requirements-debug.txt   # 任意: *_geo.png が要るときだけ（matplotlib）
+./venv/Scripts/python.exe make_left.py      # left_spec.json  (+ left_geo.png で確認)
+./venv/Scripts/python.exe make_right.py     # right_spec.json, tb_placed.stl (+ right_geo.png)
+./venv/Scripts/python.exe make_ec.py       # EC 左（東プレ）の平面だけ: left_ec_spec.json (+ left_ec_geo.png)。MX 左の外形を EC_GROW 広げ、PCB を上ケースのボスに M2 で留める
+./venv/Scripts/python.exe ec_dummy_pcb.py  # EC 左のダミーPCB（外形＋M2穴＋XIAO・読み取りモジュールの箱）-> production/case_print/sage60_left_ec_dummy_pcb.3mf（make_ec.py の後）
+& "C:/Program Files/KiCad/10.0/bin/python.exe" ec_plate_step.py  # EC プレートの板金発注用 STEP（1.2mm）: production/plate/ec_{left,right}_plate.dxf -> .step（make_ec.py の後）
+./venv/Scripts/python.exe make_checkpts.py  # 干渉チェック用の点
+./venv/Scripts/python.exe pcb_step.py       # models/{left,right}{,_lp}_pcb.step（PCB＋部品＋スイッチ＋キーキャップ。KiCadが変わったら）
 ```
 Fusion（fusion-mcp の script 実行）で、左右それぞれ順に:
 ```python
+import os
+root = os.path.expanduser('~/Projects/sage60')                     # リポジトリの場所（ROOT を渡さないときの既定も同じ）
 def run(c):
     for st in ['stage0', 'stage1', 'stage2', 'stage3', 'stage5']:   # 右は 'stage4' も（stage5 の前）と 'stage6'（最後）
-        g = {'SIDE': 'left'}                                        # 'right'
-        exec(open('/Users/daiki/Projects/sage60/case/fusion/%s.py' % st, encoding='utf-8').read(), g)
+        g = {'SIDE': 'left', 'ROOT': root}                          # 'right'
+        exec(open(root + '/case/fusion/%s.py' % st, encoding='utf-8').read(), g)
         g['run'](c)
 ```
 - stage0: ドキュメントのタイムラインとユーザーパラメータを全部消して作り直す（保存済みの版は履歴に残る）
@@ -32,17 +36,19 @@ def run(c):
 ## ロープロファイル版（Choc、2026-10-03〜）
 同じPCB（フットプリントが MX/Choc 両対応）に Choc を載せる薄型ケース。Fusion のドキュメントは MX と同じ `sage60_case`（`LP=True` で stage0 から作り直す）。
 ```sh
-SAGE60_LP=1 ./venv/bin/python make_left.py    # left_lp_spec.json, left_lp_geo.png
-SAGE60_LP=1 ./venv/bin/python make_right.py   # right_lp_spec.json, tb_placed_lp.stl
+$env:SAGE60_LP = '1'
+./venv/Scripts/python.exe make_left.py    # left_lp_spec.json, left_lp_geo.png
+./venv/Scripts/python.exe make_right.py   # right_lp_spec.json, tb_placed_lp.stl
+Remove-Item Env:SAGE60_LP         # 通常版に戻す
 ```
 Fusion では exec の globals に `'LP': True` を足す（`{'SIDE': 'left', 'LP': True}`）。check.py も `{'LP': True}`（片側だけなら `'SIDES': ('left',)`）。
-サイト（`site/`）の 3D モデルは `./venv/bin/python site/build_models.py` で `production/` と KiCad から作る。形を変えたら 3MF を書き出し直してから流す。トラックボールケース（GPL-3.0）は `site/models/` に置かず、ページが fork から取得する。`main` に push すると GitHub Pages に公開される（`.github/workflows/pages.yml`）。
+サイト（`site/`）の 3D モデルは `./venv/Scripts/python.exe site/build_models.py` で `production/` と KiCad から作る。形を変えたら 3MF を書き出し直してから流す。トラックボールケース（GPL-3.0）は `site/models/` に置かず、ページが fork から取得する。`main` に push すると GitHub Pages に公開される（`.github/workflows/pages.yml`）。
 平面の差分は `casegeo.py` の `LP` 分岐（CASE_OFF 3.5 / clr 0.2 / wall 1.5 / open_clr 0.5 / Zスタック）、高さ方向は `fusion/stage0.py` の `LP_PARAMS`。
 
 ## プレートの3MF（試作プリント用）
 ```sh
-./venv/bin/python plate_3mf.py      # production/plate/sage60_{left,right}_plate.3mf（左右別プレート 1.2mm、MX / Choc v2 共通。`production/plate/mx_{left,right}_plate.dxf` を Python で押し出す）
-./venv/bin/python mcu_cover_3mf.py  # production/case_print/sage60{,_lp}_cover.3mf（左右まとめて1ファイル。MCU カバーの3Dプリント代替。DXF と同じ spec から押し出し＋裏の φ8.2×0.6 凹み）
+./venv/Scripts/python.exe plate_3mf.py      # production/plate/sage60_{left,right}_plate.3mf（左右別プレート 1.2mm、MX / Choc v2 共通。`production/plate/mx_{left,right}_plate.dxf` を Python で押し出す）
+./venv/Scripts/python.exe mcu_cover_3mf.py  # production/case_print/sage60{,_lp}_cover.3mf（左右まとめて1ファイル。MCU カバーの3Dプリント代替。DXF と同じ spec から押し出し＋裏の φ8.2×0.6 凹み）
 # ケース: Fusion で fusion/export_3mf.py を exec（globals SIDE / LP）→ production/case_print/sage60_<side>{,_lp}_{bottom,top,cover}.3mf（モデルの向きのまま。上ケースはスライサーで裏返す）
 ```
 
@@ -64,9 +70,9 @@ Fusion のユーザーパラメータで動くのは高さ方向と穴径など�
 `trackball/README.md`（元データ・改造版・出典とライセンス）。
 
 ## pcb_step.py
-KiCad のフットプリントは他人の環境のモデルパス（`D:/…`、`/Users/foostan/…`、`${AMZPATH}`）を指しているので、一時コピーでパスを `models/` と KiCad 標準ライブラリに書き換えて `kicad-cli pcb export step` する。KiCad のファイルは変えない。
+基板の 3D モデルは `${KIPRJMOD}/../../../case/models/` と KiCad 標準ライブラリを指す（2026-12-23 に他人の環境のパスから直した）。一時コピーでは `${KIPRJMOD}` が変わるので、`models/` のパスを絶対パスにして `kicad-cli pcb export step` する。KiCad のファイルは変えない。
 - `models/XIAO-nRF52840 v15.step`（Seeed 公式）と `models/Kailh-CherryMX-Socket.step`（foostan/kbd）はコピーして置いてある。
-- 左の XIAO はフットプリントの offset z が 6 で5.6mm 浮くので 0.381（右と同じ）にする。右は XIAO 5種のモデルが重なっていて nRF52840 が非表示なので、それだけ表示する。
+- XIAO の offset z は左右とも 0.381（左は 6 で5.6mm 浮いていた）。右と EC は XIAO 5種のモデルが重なっていたので nRF52840 だけ残した（2026-12-23）。
 - 実物の XIAO は基板1.2mm＋はんだで0.17mm 浮くので `xiao_t` は 1.4（1.0 だと MX でレセプタクルが穴の上端に0.05mm 当たっていた。2026-10-03）。
 - スイッチ（`models/cherry_mx.step`、`models/kailh_choc.step`。どちらも foostan/kbd、原点はPCB上面）とキーキャップ（`models/keycap_{mx,lp}.step`、`fusion/keycap.py` で作る簡易形状）を各スイッチのフットプリントに足す。キーキャップの下端はプレート上面＋6.0（MX）／＋3.3（ロープロ）。
 - 干渉チェックは `fusion/check_parts.py`（globals に `SIDE` / `LP`。キーキャップは押し込んだ状態も見る）。
@@ -75,7 +81,7 @@ KiCad のフットプリントは他人の環境のモデルパス（`D:/…`、
 MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/sage60_{left,right}{,_lp}_mcu_cover.dxf` に書き出す（make_left.py / make_right.py の spec の `MCU_COVER` から。mm、上から見た Fusion の XY、レイヤー 0 が外形（貫通）、`RECESS_UNDERSIDE_0.6` が裏の φ8.2×深さ0.6 の凹み（φ8×0.5 の鉄の円板。カバーは上ケースの φ6×3 磁石で留める、2026-10-24）。厚さは MX 3.0 / ロープロ 2.5。
 
 ## oneshot/centre_hole.py / centre_reroute.py
-一回限り（2026-10-14 適用済み）。KiCad の Python（`/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3`）で動かす。numpy と shapely はその Python 用に `kicad_site/` へ入れる（`<KiCad python> -m pip install --target kicad_site numpy shapely`）。
+一回限り（2026-10-14 適用済み）。KiCad の Python（`C:/Program Files/KiCad/10.0/bin/python.exe`）で動かす。numpy と shapely はその Python 用に `kicad_site/` へ入れる（`<KiCad python> -m pip install --target kicad_site numpy shapely`）。
 - `centre_hole.py`：スイッチの中心穴 φ4.1→φ5（Choc v2）。`centre_reroute.py <pcb> [--dry]`：穴のクリアランスに入った配線を引き直す（右は `REVERSE=1`。左右とも HEAD のPCBから `centre_hole.py` → これ、で同じ結果になる）。
 
 ## oneshot/（mag_notch.py / tongue_*.py / j1_thin_pin.py / notch_fillet.py）

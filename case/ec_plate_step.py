@@ -1,16 +1,17 @@
 """EC plates for the sheet-metal order (JLCCNC wants a 3D model, not DXF, 2026-12-16):
 production/plate/ec_{left,right}_plate.dxf (make_ec.py) -> ec_{left,right}_plate.step, 1.2 mm.
 Same route as the MX plate STEPs: DXF -> Edge.Cuts of a throwaway board -> kicad-cli pcb export step --board-only.
-Run with KiCad's python:  /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 ec_plate_step.py"""
+Run with KiCad's python:  "C:/Program Files/KiCad/10.0/bin/python.exe" ec_plate_step.py"""
 import math, os, re, subprocess, sys, tempfile
 import pcbnew
 
 PLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'production', 'plate')
-CLI = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
+KICAD = os.environ.get('KICAD_ROOT', 'C:/Program Files/KiCad/10.0')   # KiCad's install folder
+CLI = KICAD + '/bin/kicad-cli.exe'
 T = 1.2
 
 def entities(path):
-    v = open(path).read().split('\n')
+    v = open(path, encoding='utf-8').read().split('\n')
     pairs = list(zip(v[0::2], v[1::2]))
     ents, cur = [], None
     for c, x in pairs:
@@ -41,7 +42,7 @@ def board(dxf, t):
     return b
 
 def z_and_xy(step):
-    pts = [tuple(map(float, m)) for m in re.findall(r"CARTESIAN_POINT\('',\(([-\d.E+]+),([-\d.E+]+),([-\d.E+]+)\)\)", open(step).read())]
+    pts = [tuple(map(float, m)) for m in re.findall(r"CARTESIAN_POINT\('',\(([-\d.E+]+),([-\d.E+]+),([-\d.E+]+)\)\)", open(step, encoding='utf-8').read())]
     xs, ys, zs = zip(*[q for q in pts if q[:2] != (0.0, 0.0)])      # leave out the axis placements at the origin
     return (min(zs), max(zs)), (min(xs), max(xs)), (min(ys), max(ys))
 

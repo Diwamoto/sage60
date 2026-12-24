@@ -257,7 +257,7 @@ GUARD_MIN = 3.0     # drop guard parts narrower than this (the strip along the w
 def keycaps(path):
     """keycap squares (KEYCAP) at every switch footprint, Fusion coords"""
     import re
-    s = open(path).read(); out = []
+    s = open(path, encoding='utf-8').read(); out = []
     for m in re.finditer(r'\n\t\(footprint "[^"]*Hotswap[^"]*"\n\t\t\(layer "[^"]+"\)(.*?)\n\t\)', s, re.S):
         a = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', m.group(1))
         x, y, rot = float(a.group(1)), -float(a.group(2)), float(a.group(3) or 0)

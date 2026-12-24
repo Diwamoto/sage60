@@ -1,9 +1,9 @@
 # case bodies -> case/sage60_<side>{,_lp,_ec}_{bottom,top,cover}.3mf for test prints (as modelled: plate top z=0; turn the top
 # case over in the slicer).  globals: SIDE, LP / EC.  Hidden bodies export as empty files, so each body is shown first and the
 # file size checked.
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
-import os
-OUT = '/Users/daiki/Projects/sage60/production/case_print/'
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
+OUT = os.path.join(ROOT, 'production', 'case_print', '')
 
 def run(_c):
     d = design(DOC); r = d.rootComponent; em = d.exportManager

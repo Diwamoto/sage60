@@ -1,5 +1,6 @@
 # interference checks for both sides (run after stage3/4; needs checkpts.json from make_checkpts.py)
 import adsk.core, adsk.fusion, json, struct
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
 LP = globals().get('LP', False)                 # set LP=True in the exec globals for the low-profile documents
 DOCN = 'sage60_case'
 def zs(r):
@@ -11,7 +12,7 @@ def zs(r):
 
 def run(_c):
     app = adsk.core.Application.get()
-    P = json.load(open('/Users/daiki/Projects/sage60/case/checkpts.json'))
+    P = json.load(open(os.path.join(ROOT, 'case', 'checkpts.json')))
     IN = adsk.fusion.PointContainment.PointInsidePointContainment
     for side in globals().get('SIDES', (globals().get('SIDE', 'left'),)):
         doc = [d for d in app.documents if d.name.startswith(DOCN)][0]
@@ -56,7 +57,7 @@ def run(_c):
                   if b.pointContainment(adsk.core.Point3D.create((x0 + i * 0.5) / 10, (-27.0 + j * 0.5) / 10, (zc - 3.5 + k * 0.5) / 10)) == IN)
         print(side, 'USB corridor hits', hit)
         if side == 'right':
-            data = open('/Users/daiki/Projects/sage60/case/tb_placed%s.stl' % ('_lp' if LP else ''), 'rb').read(); n = struct.unpack('<I', data[80:84])[0]
+            data = open(os.path.join(ROOT, 'case', 'tb_placed%s.stl' % ('_lp' if LP else '')), 'rb').read(); n = struct.unpack('<I', data[80:84])[0]
             pts = set()
             for i in range(n):
                 v = struct.unpack('<9f', data[84 + 50 * i + 12:84 + 50 * i + 48])

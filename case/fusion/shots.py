@@ -1,6 +1,7 @@
 # gallery screenshots of one case document.  globals: SIDE, LP, OUT (directory)
 # side views use a fixed orthographic scale so MX and LP compare at the same size
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 def run(_c):
     d = design(DOC); r = d.rootComponent

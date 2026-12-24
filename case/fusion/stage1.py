@@ -1,5 +1,6 @@
 # construction planes + sketches.  globals: SIDE
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 def dims(sk, expr):
     for c in sk.sketchCurves.sketchCircles:

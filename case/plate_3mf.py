@@ -5,10 +5,10 @@ import zipfile
 import numpy as np
 import shapely
 from shapely.geometry import Polygon
-from geo import plate_outline
+from geo import plate_outline, ROOT
 from shapely.ops import unary_union
 
-OUT = '/Users/daiki/Projects/sage60/production/plate/'
+OUT = ROOT + 'production/plate/'
 T = {'left': 1.2, 'right': 1.2}
 
 def extrude(poly, t):

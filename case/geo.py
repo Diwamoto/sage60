@@ -1,10 +1,11 @@
 from kedge import *
-import math, numpy as np
+import math, os, numpy as np
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import polygonize, unary_union
 from shapely import affinity
-B='/Users/daiki/Projects/sage60/pcb/'
-PLATE='/Users/daiki/Projects/sage60/production/plate/mx_%s_plate.dxf'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\','/')+'/'
+B=ROOT+'pcb/'
+PLATE=ROOT+'production/plate/mx_%s_plate.dxf'
 def arcpts(s,m,e,n=16):
     (x1,y1),(x2,y2),(x3,y3)=s,m,e
     d=2*(x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2))
@@ -37,7 +38,7 @@ def outline(path):
     return Polygon(polys[0].exterior), polys
 def plate_outline(side):
     """plate from production/plate/mx_<side>_plate.dxf (LINEs on the Edge.Cuts vertices) -> (outer, [outer, holes...]) like outline()"""
-    L=[l.strip() for l in open(PLATE%side)]; ls=[]; p={}
+    L=[l.strip() for l in open(PLATE%side,encoding='utf-8')]; ls=[]; p={}
     for k,v in zip(L[::2],L[1::2]):
         if k=='0': p={}
         elif k in ('10','20','11','21'):

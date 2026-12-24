@@ -1,7 +1,7 @@
 """one-shot LP right mock (2026-11-12): plate + trackball case in one print, for trying Choc switches/keycaps and the ball position.
 No PCB, no top case.  A solid block from the desk (LP: -(cav_z + floor_t)) to the plate top, every switch hole through to the bed
 (1.2 ledge for the clips, +RELIEF below for the clips/pins; push switches out from below), the trackball case (unmodified) on TB_SEAT
-moved by (dx, dy).  Run: SAGE60_LP=1 venv/bin/python mock_lp.py [dx dy]  -> production/case_print/sage60_right_lp_mock.stl
+moved by (dx, dy).  Run: $env:SAGE60_LP=1; venv/Scripts/python.exe mock_lp.py [dx dy]  -> production/case_print/sage60_right_lp_mock.stl
 (holds the GPL trackball mesh: gitignored, don't commit).  ponytail: no magnets/sensor/J1; a real shift means moving the PCB's J1 tongue."""
 import sys
 import numpy as np
@@ -10,7 +10,7 @@ from shapely.geometry import Point, box
 from shapely.ops import unary_union
 from shapely.geometry.polygon import orient
 from casegeo import PLATE_T, KEY_CLR, keycaps, B
-from geo import plate_outline
+from geo import plate_outline, ROOT
 from tb import footprint, TBX, TBY
 from stl import load
 import trimesh
@@ -27,7 +27,7 @@ DX, DY = (float(a) for a in sys.argv[1:3]) if len(sys.argv) > 2 else (-3.0, 3.0)
 DESK = -(11.6 + 1.5)          # LP cav_z + floor_t (stage0 LP_PARAMS)
 TB_SEAT = -6.2                # LP -(plate_t + pcb_gap + tb_gap + tb_leg_h)
 RELIEF = 0.6                  # under-plate pocket = cutout + this (Choc v2 clips, pins)
-OUT = '/Users/daiki/Projects/sage60/production/case_print/sage60_right_lp_mock.stl'
+OUT = ROOT + 'production/case_print/sage60_right_lp_mock.stl'
 
 def prism(poly, z0, z1):
     poly = orient(poly, 1.0)                              # CCW exterior: CrossSection fills positive winding

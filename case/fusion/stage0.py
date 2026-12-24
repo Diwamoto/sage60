@@ -1,5 +1,6 @@
 # clear the document and (re)create the user parameters.  globals: SIDE = 'left' | 'right'
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 PARAMS = [
     ('tilt', '7 deg', 'deg', '傾斜角（底面だけをこの角度で切る）'),

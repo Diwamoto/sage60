@@ -1,5 +1,6 @@
 # bottom case features.  globals: SIDE
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 def run(_c):
     spec = json.load(open(SCR + '%s%s_spec.json' % (SIDE, SFX))); R = spec['_rings']

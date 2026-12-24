@@ -1,6 +1,7 @@
 # PCB_REF parts (XIAO, JST, header, switches, keycaps; keycaps also pressed by the travel) vs the case bodies.
 # globals: SIDE, LP. Sockets / diodes / the board itself are covered by check.py's points. All volumes should be 0.
-exec(open('/Users/daiki/Projects/sage60/case/fusion/fx.py').read())
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 import collections
 TRAVEL = 0.3 if LP else 0.4      # cm (Choc 3.0, MX 4.0)
 

@@ -1,5 +1,6 @@
-import adsk.core, adsk.fusion, json, math
-SCR = '/Users/daiki/Projects/sage60/case/'
+import adsk.core, adsk.fusion, json, math, os
+ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))   # set ROOT in the exec globals if the repo is elsewhere
+SCR = os.path.join(ROOT, 'case', '')
 LP = globals().get('LP', False)          # low-profile variant: its own documents and *_lp_spec.json
 EC = globals().get('EC', False)          # EC (Topre) left: left_ec_spec.json from make_ec.py (2026-11-26)
 SFX = '_ec' if EC else '_lp' if LP else ''

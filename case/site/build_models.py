@@ -1,5 +1,5 @@
 """production meshes (+ keycaps from the KiCad footprints, PCB from Edge.Cuts) -> site/models/*.txt + manifest.json
-for the product site.  Run: ./venv/bin/python site/build_models.py [mx|lp|ec ...]  A .txt is base64 of raw float32 triangles (x y z * 3 per face; artifacts don't serve .bin),
+for the product site.  Run: ./venv/Scripts/python.exe site/build_models.py [mx|lp|ec ...]  A .txt is base64 of raw float32 triangles (x y z * 3 per face; artifacts don't serve .bin),
 plate top z = 0, as in production/.  ponytail: keycaps are the same tapered mock as fusion/keycap.py, swap in a real model if the look matters"""
 import base64, json, os, re, sys, zipfile, xml.etree.ElementTree as ET
 import numpy as np
@@ -19,7 +19,7 @@ V = {'mx': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.0, stl='t
 EC_PCB = 'ec/main/ec.kicad_pcb'
 BALL_R = 17.0
 # GPL-3.0 mesh: not copied into site/models, the page fetches it from the fork (pinned in trackball/README.md) and moves it
-TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md').read(), re.M)[1] + '/trackballcase_low.stl'
+TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md', encoding='utf-8').read(), re.M)[1] + '/trackballcase_low.stl'
 
 def extrude(poly, t):
     """closed mesh of a plan polygon, z 0..t"""
@@ -53,7 +53,7 @@ def cover(spec, z, t):
     return extrude(poly, t) + [0, 0, z]
 
 def keys(path, fp='Hotswap', shift=(0, 0)):
-    txt = open(B + path).read(); out = []
+    txt = open(B + path, encoding='utf-8').read(); out = []
     for m in re.finditer(r'\(footprint "[^"]*' + fp + r'[^"]*"(.*?)\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', txt, re.S):
         out.append((float(m[2]) + shift[0], -float(m[3]) + shift[1], float(m[4] or 0)))
     return out

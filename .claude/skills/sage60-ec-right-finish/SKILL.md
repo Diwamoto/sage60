@@ -13,7 +13,7 @@ description: sage60 EC（Topre）右＋トラックボールの残り作業を1�
 - 画像は PCB・部品・キーキャップ込み。**Fusion ドキュメントは保存しない。commit もユーザーが言うまでしない。**ユーザー情報（メール等）は外に出さない。
 - 判断が要るときは AskUserQuestion。
 - 他セッションが編集中のファイルは触る前に聞く: `case/make_right.py`, `case/right_spec.json`, `case/trackball/tb_collar.py`, `case/site/tune.html`, `firmware/**`（sage60_ec.keymap / *.conf など）。読むのは自由。
-- Python: `case/venv/bin/python`（shapely 等）。KiCad は `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3`（Delete を使う、反復中に消さない。kicad-cli は `KICAD_DOCUMENTS_HOME` が要る）。
+- Python: `case/venv/Scripts/python.exe`（shapely 等）。KiCad は `C:/Program Files/KiCad/10.0/bin/python.exe`（Delete を使う、反復中に消さない。kicad-cli は `KICAD_DOCUMENTS_HOME` が要る）。
 - Fusion: MCP `http://127.0.0.1:27182/mcp`（skill fusion-mcp）。スクラッチは scratchpad ディレクトリ。リポジトリの geo.py を隠さないよう、リポジトリを import する scratch は `py/` に置き `PYTHONPATH=.` で `case/` から実行。
 
 ## 現状（2026-12-05 時点）
