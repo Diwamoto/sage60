@@ -47,10 +47,16 @@ def run(_c):
             X = (lambda x: x) if side == 'left' else (lambda x: 245.84 - x)
             v = lambda n: r.parentDesign.userParameters.itemByName(n).value * 10
             zb = -v('bat_z'); rng = lambda a, b, n: [a + (b - a) * i / (n - 1) for i in range(n)]
-            batp = [(x, y, z) for x in rng(140.3, 176.3, 19) for y in rng(-64.55, -44.55, 11) for z in rng(zb + 0.05, zb + v('bat_t'), 4)]
+            deep = r.sketches.itemByName('JST_POCKET') is not None; b0 = 135.8 if deep else 140.3      # casegeo BAT_GAP (EC: BAT_GAP_EC, no JST_POCKET)
+            batp = [(x, y, z) for x in rng(b0, b0 + 36, 19) for y in rng(-64.55, -44.55, 11) for z in rng(zb + 0.05, zb + v('bat_t'), 4)]
             jst = [(x, y, z) for x in rng(177.3, 185.99, 8) for y in rng(-58.05, -51.06, 6) for z in rng(top - v('pcb_t') - 4.85, top - v('pcb_t') - 0.1, 4)]
             hit = lambda pts: sum(1 for (x, y, z) in pts if bodies[0].pointContainment(adsk.core.Point3D.create(X(x) / 10, y / 10, z / 10)) == IN)
             print(side, 'battery box hits %d / %d, JST hits %d / %d' % (hit(batp), len(batp), hit(jst), len(jst)))
+            if deep:    # the connector with its plug in and the PCB sunk by 1.5 (2026-12-26: only the bare header was checked, the real one touched the floor)
+                pb = top - v('pcb_t'); ys = rng(-57.5, -51.6, 7)
+                side_e = [(x, y, z) for x in rng(175.85, 185.45, 12) for y in ys for z in rng(pb - 4.8 - 1.5, pb - 0.1, 10)]
+                top_e = [(x, y, z) for x in rng(181.3, 186.9, 8) for y in ys for z in rng(pb - 8.0 - 1.5, pb - 0.1, 14)]
+                print(side, 'mated plug, PCB sunk 1.5: side entry hits %d / %d, top entry %d / %d; plug to battery %.2f' % (hit(side_e), len(side_e), hit(top_e), len(top_e), 175.85 - (b0 + 36)))
         # USB plug overmold corridor (12.5 x 7, from the port face outwards). The 15 x 9 recess has R1.5 in its back corners.
         x0 = 174.75 if side == 'left' else 245.84 - 187.25
         hit = sum(1 for b in bodies for i in range(26) for k in range(15) for j in range(30)

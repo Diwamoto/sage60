@@ -296,14 +296,24 @@ def cav_depth(p, side=1):
 # and only the battery (EEMB 552036, 5.5 x 20 x 36) beside the JST PH it plugs into gets a pocket down to BAT_Z.  Low profile:
 # cav_z already holds the battery anywhere under the sockets, no pocket.
 JST_BOX = (177.3, -58.05, 185.99, -51.06)       # left PCB Bluetooth1 (JST PH S2B, B.Cu) courtyard, Fusion coords; cable enters from -x
-BAT_L, BAT_W, BAT_GAP = 36.0, 20.0, 1.0         # battery length (along x) / width, gap to the JST for the leads
+BAT_L, BAT_W = 36.0, 20.0                       # battery length (along x) / width
+BAT_GAP, BAT_GAP_EC = 5.5, 1.0                  # battery to the JST courtyard.  MX 1.0 -> 5.5 (2026-12-26): the mated plug stands 2.0 out of the header (JST ePH: 7.6 -> 9.6) and
+                                                # overlapped the battery by 0.45; now 4.05 for the leads' bend.  EC (not revised yet) keeps 1.0
+JST_DEEP = (174.0, -59.6, 187.6, -49.6)         # MX: under the connector only, a deeper pocket down to jst_z (2026-12-26, user: it touched the floor, the gaskets could not sink there).
+                                                # Holds a side entry header + plug and a top entry one (4.5 wide on the pins x 184.1, either way round: x 181.3 .. 186.9)
+JST_Z = PLATE_T + PCB_GAP + 1.6 + 8.0 + 4.5     # = Fusion jst_z: PCB, top entry header + plug 8.0 (side entry 4.8), sink 1.5 + leads 3.0
 BAT_Z = PLATE_T + PCB_GAP + 1.6 + 1.8 + 5.5 + 0.5   # = Fusion bat_z: PCB, socket, battery, swell
-def battery_pocket():
-    """left: plan of the battery + JST pocket (convex, R2 corners: R >= its 3.4 mm wall / 10 + 0.5)"""
+def battery_pocket(gap=BAT_GAP, conn=box(*JST_DEEP).buffer(1.0, join_style=2)):
+    """left: plan of the battery + JST pocket (convex, R2 corners: R >= its 3.4 mm wall / 10 + 0.5); conn: the connector's room
+    (MX: jst_pocket() + a 1.0 ledge, so the two cuts share no wall)"""
     jx0, jy0, jx1, jy1 = JST_BOX; cy = (jy0 + jy1) / 2
-    bat = box(jx0 - BAT_GAP - BAT_L, cy - BAT_W / 2, jx0 - BAT_GAP, cy + BAT_W / 2)
-    p = unary_union([bat.buffer(0.8, join_style=2), box(*JST_BOX).buffer(0.8, join_style=2)]).convex_hull     # 0.8: R2 clears the corners
+    bat = box(jx0 - gap - BAT_L, cy - BAT_W / 2, jx0 - gap, cy + BAT_W / 2)
+    p = unary_union([bat.buffer(0.8, join_style=2), conn]).convex_hull     # 0.8: R2 clears the corners
     return p.buffer(-2.0, join_style=2).buffer(2.0, quad_segs=16)
+def jst_pocket():
+    """left, MX: the deeper part under the connector (R2 >= its 8.1 mm wall / 10 + 0.5), inside battery_pocket()"""
+    assert -JST_Z - desk_z(JST_DEEP[1]) >= FLOOR_T, 'connector pocket too close to the desk'
+    return box(*JST_DEEP).buffer(-2.0, join_style=2).buffer(2.0, quad_segs=16)
 COVER_CLR = 0.3                 # MCU cover (walnut, cut from a DXF) to the top case opening and the skirt
 DISC_D = 8.2                    # steel disc (phi8) recessed into the cover's underside, over MCU_MAG
 DESK_MIN = desk_z(-12.0)             # the top case ends at y ~ -12.3 at the back

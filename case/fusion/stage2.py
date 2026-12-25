@@ -44,6 +44,8 @@ def run(_c):
     # the floor is flat at cav_z (MX too since 2026-10-06, the rest is filled); MX: the battery + JST pocket below it
     if sk('BAT_POCKET'):
         extrude('BAT_POCKET_CUT', sk('BAT_POCKET').profiles.item(0), FO.CutFeatureOperation, start=offS('-cav_z'), dist='-( bat_z - cav_z )')
+    if sk('JST_POCKET'):      # deeper under the connector only (2026-12-26)
+        extrude('JST_POCKET_CUT', sk('JST_POCKET').profiles.item(0), FO.CutFeatureOperation, start=offS('-bat_z'), dist='-( jst_z - bat_z )')
     body = get()
     es = [e for e in vertical_edges(body) if (lambda i: not i['tangent'] and not near_any(i['xy'], mags, 2.0) and not on_ring(i['xy'], R['cav'], 0.05))(edge_info(e, body))]
     log.append(('F_inner at', [tuple(round(v, 1) for v in edge_info(e, body)['xy']) for e in es]))

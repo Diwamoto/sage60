@@ -210,7 +210,7 @@ def build_right():
     guard = guard_fill(keyhole, guard_region(keyhole, keycaps(B + 'mx/right/mx_right.kicad_pcb'), mirror_poly(box(*GUARD_BOX)).difference(unary_union([tbhole, access]).buffer(3.0))))
     cover = mcu_cover(case, mcu_open, mcu_mag, usb, keycaps(B + 'mx/right/mx_right.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, mcu_mag, side=-1)
-    bat = None if LP else mirror_poly(L['bat'])
+    bat, jst = (None, None) if LP else (mirror_poly(L['bat']), mirror_poly(L['jst']))
     cb = unary_union([Point(p).buffer(TB_CB_D / 2 + 1.5) for p in TB_SCREWS])
     feet = feet_spots(case, keepout=cb.buffer(FOOT_D / 2))
     return locals()
@@ -250,7 +250,7 @@ if __name__ == '__main__':
     spec['MCU_DISC'] = [('circle', G['mcu_mag'], DISC_D / 2)]
     spec['MCU_MAG_BOSS'] = fit('MCU_MAG_BOSS', G['mag_boss'])
     spec['MCU_MAG_CUT'] = fit('MCU_MAG_CUT', G['mag_cut'])
-    if G['bat'] is not None: spec['BAT_POCKET'] = fit('BAT_POCKET', G['bat'])
+    if G['bat'] is not None: spec['BAT_POCKET'] = fit('BAT_POCKET', G['bat']); spec['JST_POCKET'] = fit('JST_POCKET', G['jst'])
     Ls = json.load(open('left%s_spec.json' % SFX))
     for k in ('USB_RECESS', 'USB_RCPT', 'SW_SCOOP', 'SW_OPEN', 'MCU_RING', 'TOP_MCU_OPEN'):
         spec[k] = mirror_curves(Ls[k])

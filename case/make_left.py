@@ -41,7 +41,7 @@ def build_left():
     feet = feet_spots(case)
     cover = mcu_cover(case, mcu_open, MCU_MAG, usb, keycaps(B + 'mx/left/mx.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, MCU_MAG)
-    bat = None if LP else battery_pocket()
+    bat, jst = (None, None) if LP else (battery_pocket(), jst_pocket())
     guard = guard_fill(inner, guard_region(inner, keycaps(B + 'mx/left/mx.kicad_pcb'), box(*GUARD_BOX)))
     return locals()
 
@@ -71,7 +71,7 @@ if __name__ == '__main__':
     spec['MCU_DISC'] = [('circle', MCU_MAG, DISC_D / 2)]
     spec['MCU_MAG_BOSS'] = fit('MCU_MAG_BOSS', G['mag_boss'])
     spec['MCU_MAG_CUT'] = fit('MCU_MAG_CUT', G['mag_cut'])
-    if G['bat'] is not None: spec['BAT_POCKET'] = fit('BAT_POCKET', G['bat'])
+    if G['bat'] is not None: spec['BAT_POCKET'] = fit('BAT_POCKET', G['bat']); spec['JST_POCKET'] = fit('JST_POCKET', G['jst'])
     spec['FEET'] = [('circle', f, FOOT_D / 2) for f in G['feet']]
     if not LP: spec['TENT_MAG'] = [('circle', m, MAG_D / 2) for m in TENT_MAG]
     # USB / slide switch: plan slots cut from z_bottom up through both cases (CNC: no side machining, 2026-10-05)

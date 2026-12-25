@@ -30,6 +30,7 @@ def run(_c):
     new_sketch(r, 'MCU_MAG_BOSS', XY, spec['MCU_MAG_BOSS'])
     new_sketch(r, 'MCU_MAG_CUT', XY, spec['MCU_MAG_CUT'])
     if 'BAT_POCKET' in spec: new_sketch(r, 'BAT_POCKET', XY, spec['BAT_POCKET'])     # MX (flat floor, 2026-10-06)
+    if 'JST_POCKET' in spec: new_sketch(r, 'JST_POCKET', XY, spec['JST_POCKET'])     # MX: deeper under the connector (2026-12-26)
     for n in ('USB_RECESS', 'USB_RCPT', 'SW_SCOOP', 'SW_OPEN'):      # plan slots, cut upward from their bottom z (CNC, 2026-10-05)
         new_sketch(r, n, XY, spec[n])
     if 'GASKET_POCKET' in spec: new_sketch(r, 'GASKET_POCKET', XY, spec['GASKET_POCKET'])          # bottom (runs out past the wall)

@@ -209,7 +209,7 @@ def build_ec(M=None, L=None):
     # on this case's own outline (the right's, re-rounded, is ~0.02 off the left's mirror: mirrored parts left slivers)
     casegeo.RING_R = EC_MCU_R; cover = mcu_cover(case, mcu_open, mcu_mag, usb, caps); casegeo.RING_R = ring_r
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, mcu_mag, side=-1 if L else 1)
-    bat = mirror_poly(L['bat']) if L else battery_pocket()
+    bat = mirror_poly(L['bat']) if L else battery_pocket(BAT_GAP_EC, box(*JST_BOX).buffer(0.8, join_style=2))
     inner = M.get('ring', inner)                         # the top ring's hole (right: keys + trackball, make_right)
     gh = M.get('guard_hole', inner)
     guard = guard_fill(gh, guard_region(gh, caps, M.get('guard_box', box(*GUARD_BOX))))
