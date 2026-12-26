@@ -76,6 +76,7 @@ Fusion のユーザーパラメータで動くのは高さ方向と穴径など�
 - 実物の XIAO は基板1.2mm＋はんだで0.17mm 浮くので `xiao_t` は 1.4（1.0 だと MX でレセプタクルが穴の上端に0.05mm 当たっていた。2026-10-03）。
 - スイッチ（`models/cherry_mx.step`、`models/kailh_choc.step`。どちらも foostan/kbd、原点はPCB上面）とキーキャップ（`models/keycap_{mx,lp}.step`、`fusion/keycap.py` で作る簡易形状）を各スイッチのフットプリントに足す。キーキャップの下端はプレート上面＋6.0（MX）／＋3.3（ロープロ）。
 - 干渉チェックは `fusion/check_parts.py`（globals に `SIDE` / `LP`。キーキャップは押し込んだ状態も見る）。
+- MX は `fusion/check_sink.py`（globals に `SIDE`）で、PCB と全部品をガスケットの分（0.5 / 1.0 / 1.5）沈めても当たらないことを見る。
 
 ## mcu_cover_dxf.py
 MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/sage60_{left,right}{,_lp}_mcu_cover.dxf` に書き出す（make_left.py / make_right.py の spec の `MCU_COVER` から。mm、上から見た Fusion の XY、レイヤー 0 が外形（貫通）、`RECESS_UNDERSIDE_0.6` が裏の φ8.2×深さ0.6 の凹み（φ8×0.5 の鉄の円板。カバーは上ケースの φ6×3 磁石で留める、2026-10-24）。厚さは MX 3.0 / ロープロ 2.5。

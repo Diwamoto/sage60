@@ -59,9 +59,10 @@ def run(_c):
                 print(side, 'mated plug, PCB sunk 1.5: side entry hits %d / %d, top entry %d / %d; plug to battery %.2f' % (hit(side_e), len(side_e), hit(top_e), len(top_e), 175.85 - (b0 + 36)))
         # USB plug overmold corridor (12.5 x 7, from the port face outwards). The 15 x 9 recess has R1.5 in its back corners.
         x0 = 174.75 if side == 'left' else 245.84 - 187.25
-        hit = sum(1 for b in bodies for i in range(26) for k in range(15) for j in range(30)
-                  if b.pointContainment(adsk.core.Point3D.create((x0 + i * 0.5) / 10, (-27.0 + j * 0.5) / 10, (zc - 3.5 + k * 0.5) / 10)) == IN)
-        print(side, 'USB corridor hits', hit)
+        us = r.parentDesign.userParameters.itemByName('usb_sink'); us = us.value * 10 if us else 0.0     # and with the PCB sunk on its gaskets (2026-12-26)
+        hit = [sum(1 for b in bodies for i in range(26) for k in range(15) for j in range(30)
+                   if b.pointContainment(adsk.core.Point3D.create((x0 + i * 0.5) / 10, (-27.0 + j * 0.5) / 10, (zc - dz - 3.5 + k * 0.5) / 10)) == IN) for dz in (0.0, us)]
+        print(side, 'USB corridor hits', hit[0], ', sunk %.1f:' % us, hit[1])
         if side == 'right':
             data = open(os.path.join(ROOT, 'case', 'tb_placed%s.stl' % ('_lp' if LP else '')), 'rb').read(); n = struct.unpack('<I', data[80:84])[0]
             pts = set()

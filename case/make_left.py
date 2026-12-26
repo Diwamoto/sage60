@@ -32,7 +32,7 @@ def build_left():
     mag_step, case0 = magnet_bump(case0, inner, cavity, keep0, MAG_STEP)
     case = round_poly(case0, OUTER_R, CONCAVE_R)          # concave corners: the top wall outside them is ~31 mm tall (CNC)
     mcu_open, mcu = mcu_regions(case)
-    slots = port_slots(case)
+    slots = port_slots(case, USB_SINK)
     fixed = fix_cuts({k: v[0] for k, v in slots.items()}, case.difference(cavity))      # no fins between the slots and the cavity reliefs
     slots = {k: (fixed[k], slots[k][1]) for k in slots}
     usb = unary_union([slots['USB_RECESS'][0], slots['USB_RCPT'][0]]); sw = unary_union([slots['SW_SCOOP'][0], slots['SW_OPEN'][0]])
@@ -78,7 +78,7 @@ if __name__ == '__main__':
     for k, (poly, z0) in G['slots'].items():
         spec[k] = check(k, poly, curves_of(poly.simplify(0.005), short=0.3))
     pcbtop = '-( plate_t + pcb_gap )'
-    spec['_slot_z'] = {'USB_RECESS': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_h / 2', 'USB_RCPT': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_rcpt_h / 2',
+    spec['_slot_z'] = {'USB_RECESS': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_h / 2 - usb_sink', 'USB_RCPT': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_rcpt_h / 2 - usb_sink',
                        'SW_SCOOP': pcbtop + ' + %.2f mm' % (SW_ZC - PCB_TOP - SW_SCOOP[1] / 2), 'SW_OPEN': pcbtop + ' + %.2f mm' % (SW_ZC - PCB_TOP - SW_OPEN[1] / 2)}
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
     spec['MCU_RING'] = fit('MCU_RING', G['mcu'])

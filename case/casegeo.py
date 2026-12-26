@@ -36,6 +36,7 @@ USB_PLUG_W = 12.7   # plug overmold 12.5 + 0.2
 USB_H, USB_R = (8.0 if LP else 9.0), 2.0   # recess cross-section (rounded rectangle, x-z plane); plug overmold <= 7
 USB_RCPT_W, USB_RCPT_H, USB_RCPT_R = 9.8, 4.0, 1.6   # opening around the USB-C receptacle (8.94 x 3.26) in the flush wall
 USB_ZC = PCB_TOP + XIAO_T + 3.26 / 2    # receptacle centre z = XIAO top + usb_h_c / 2
+USB_SINK = 0.0 if LP else 1.5           # = Fusion usb_sink: both USB cuts this much deeper (2026-12-26, user): the receptacle had 0.37 below it and stopped the PCB sinking on its gaskets.  EC: 0 (PCB screwed to the top case)
 # slide switch (knob faces +x, on the PCB top z -5.0 .. -3.6): finger scoop in the outer wall + opening through to the knob.
 # Both are cut along x through the bottom AND the top case, so their front/back faces are single planes.
 SW_Y, SW_ZC = -54.86, PCB_TOP + 0.7   # knob travel centre = SW32 middle pin (3-pin THT, 2.54 pitch; KiCad y 54.864)
@@ -439,11 +440,11 @@ def mcu_magnet_boss(case, cavity, cover, usb, sw, mag, side=1):
     cut = cut.intersection(case).simplify(0.005)
     return boss, Polygon(max(getattr(cut, 'geoms', [cut]), key=lambda g: g.area).exterior)
 
-def port_slots(case):
+def port_slots(case, sink=0.0):
     """left: USB and slide switch openings as plan slots cut from their bottom z straight up through both cases (open at the
     top -> machinable from the top; the MCU cover closes the bottom case's).  -> {name: (poly, z_bottom)}"""
     y_out = case.bounds[3] + 5; x_out = case.bounds[2] + 5
-    z_usb = USB_ZC - USB_H / 2; z_rcpt = USB_ZC - USB_RCPT_H / 2
+    z_usb = USB_ZC - USB_H / 2 - sink; z_rcpt = USB_ZC - USB_RCPT_H / 2 - sink      # sink: the PCB's travel on the gaskets
     z_scoop = SW_ZC - SW_SCOOP[1] / 2; z_open = SW_ZC - SW_OPEN[1] / 2
     r_usb = math.ceil(max(1.5, cnc_r(MCU_COVER_Z - z_usb)) * 10) / 10
     usb_w = USB_PLUG_W + 2 * r_usb                   # the back corners' R stays outside the plug's path

@@ -1,0 +1,39 @@
+# the PCB sunk on its gaskets: every PCB_REF part (board and sockets too), J1 / switch refs and the plate moved down by SINK vs the
+# bottom and top case (2026-12-26, user: the battery connector, then the USB receptacle, touched the bottom case, so the gaskets could
+# not sink).  MX only (EC: the PCB is screwed to the top case).  All volumes should be 0.  globals: SIDE, SINK (mm)
+import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
+import collections
+
+def bodies(o):
+    out = list(o.bRepBodies)
+    for ch in o.childOccurrences: out += bodies(ch)
+    return out
+
+def run(_c):
+    r = design(DOC).rootComponent; tbm = adsk.fusion.TemporaryBRepManager.get(); IN = adsk.fusion.PointContainment.PointInsidePointContainment
+    case = [r.bRepBodies.itemByName(n) for n in ('%s_bottom' % SIDE, 'MOCK_A')]
+    for s in globals().get('SINKS', (0.5, 1.0, 1.5)):
+        mv = adsk.core.Matrix3D.create(); mv.translation = adsk.core.Vector3D.create(0, 0, -s / 10)
+        hits, n, err = collections.Counter(), 0, collections.Counter()
+        items = []
+        top = [o for o in r.occurrences if o.component.name.startswith('PCB_REF')][0].childOccurrences.item(0)
+        for ch in top.childOccurrences:
+            name = ch.component.name.split(' (')[0]
+            if 'keycap' in name.lower(): continue
+            items += [(name, b) for b in bodies(ch)]
+        for o in [o for o in r.occurrences if o.component.name.startswith(('J1_REF', 'SW_REF'))]:
+            items += [(b.name.rstrip('_0123456789'), b) for b in o.bRepBodies]
+        for name, b in items:
+            a = tbm.copy(b); tbm.transform(a, mv); n += 1
+            for cb in case:
+                if not a.boundingBox.intersects(cb.boundingBox): continue
+                t = tbm.copy(a)
+                try: tbm.booleanOperation(t, tbm.copy(cb), adsk.fusion.BooleanTypes.IntersectionBooleanType)
+                except RuntimeError: err[(name, cb.name)] += 1; continue
+                if t.faces.count and t.volume > 1e-6:
+                    bb = t.boundingBox
+                    hits[(name, cb.name, tuple(round(v * 10, 1) for v in (bb.minPoint.x, bb.minPoint.y, bb.minPoint.z, bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z)))] += round(t.volume * 1000, 3)
+        P = json.load(open(os.path.join(ROOT, 'case', 'checkpts.json')))[SIDE]
+        pl = {b.name: sum(1 for (x, y) in P['plate'] for z in (-0.2, -0.6, -1.0) if b.pointContainment(P3((x, y), z - s)) == IN) for b in case}
+        print(SIDE, 'sunk', s, 'bodies', n, 'hits mm3:', dict(hits), 'boolean errors:', dict(err), 'plate points inside', pl)
