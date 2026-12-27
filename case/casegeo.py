@@ -303,16 +303,18 @@ BAT_GAP, BAT_GAP_EC = 5.5, 1.0                  # battery to the JST courtyard. 
 JST_DEEP = (174.0, -59.6, 187.6, -49.6)         # MX: under the connector only, a deeper pocket down to jst_z (2026-12-26, user: it touched the floor, the gaskets could not sink there).
                                                 # Holds a side entry header + plug and a top entry one (4.5 wide on the pins x 184.1, either way round: x 181.3 .. 186.9)
 JST_Z = PLATE_T + PCB_GAP + 1.6 + 8.0 + 4.5     # = Fusion jst_z: PCB, top entry header + plug 8.0 (side entry 4.8), sink 1.5 + leads 3.0
-BAT_Z = PLATE_T + PCB_GAP + 1.6 + 1.8 + 5.5 + 0.5   # = Fusion bat_z: PCB, socket, battery, swell
+BAT_Z = PLATE_T + PCB_GAP + 1.6 + 1.8 + 5.5 + 0.5 + (0.0 if LP else 2.5)   # = Fusion bat_z: PCB, socket, battery, swell; MX + bat_sink 2.5 (2026-12-27, user: the sockets came down on the battery):
+                                                # the PCB sinks 1.5 on its gaskets + 1.0 for leads / tape.  EC: 0 (PCB screwed to the top case)
 def battery_pocket(gap=BAT_GAP, conn=box(*JST_DEEP).buffer(1.0, join_style=2)):
-    """left: plan of the battery + JST pocket (convex, R2 corners: R >= its 3.4 mm wall / 10 + 0.5); conn: the connector's room
+    """left: plan of the battery + JST pocket (convex, R2 corners: R >= its 5.9 mm wall / 10 + 0.5); conn: the connector's room
     (MX: jst_pocket() + a 1.0 ledge, so the two cuts share no wall)"""
     jx0, jy0, jx1, jy1 = JST_BOX; cy = (jy0 + jy1) / 2
     bat = box(jx0 - gap - BAT_L, cy - BAT_W / 2, jx0 - gap, cy + BAT_W / 2)
+    assert -BAT_Z - desk_z(cy - BAT_W / 2 - 0.8) >= FLOOR_T, 'battery pocket too close to the desk'
     p = unary_union([bat.buffer(0.8, join_style=2), conn]).convex_hull     # 0.8: R2 clears the corners
     return p.buffer(-2.0, join_style=2).buffer(2.0, quad_segs=16)
 def jst_pocket():
-    """left, MX: the deeper part under the connector (R2 >= its 8.1 mm wall / 10 + 0.5), inside battery_pocket()"""
+    """left, MX: the deeper part under the connector (R2 >= 8.1 mm (from cav_z) / 10 + 0.5), inside battery_pocket()"""
     assert -JST_Z - desk_z(JST_DEEP[1]) >= FLOOR_T, 'connector pocket too close to the desk'
     return box(*JST_DEEP).buffer(-2.0, join_style=2).buffer(2.0, quad_segs=16)
 COVER_CLR = 0.3                 # MCU cover (walnut, cut from a DXF) to the top case opening and the skirt

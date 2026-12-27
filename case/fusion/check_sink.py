@@ -34,6 +34,19 @@ def run(_c):
                 if t.faces.count and t.volume > 1e-6:
                     bb = t.boundingBox
                     hits[(name, cb.name, tuple(round(v * 10, 1) for v in (bb.minPoint.x, bb.minPoint.y, bb.minPoint.z, bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z)))] += round(t.volume * 1000, 3)
+        # the battery (EEMB 552036, 36 x 20 x 5.5; make_left's place, right mirrored) lying in its pocket: what is above it sinks onto it
+        up = r.parentDesign.userParameters; zb = -up.itemByName('bat_z').value * 10; X = (lambda x: x) if SIDE == 'left' else (lambda x: 245.84 - x)
+        def block(z0, z1):
+            c = P3((X(153.8), -54.55), (z0 + z1) / 2)
+            return tbm.createBox(adsk.core.OrientedBoundingBox3D.create(c, adsk.core.Vector3D.create(1, 0, 0), adsk.core.Vector3D.create(0, 1, 0), 3.6, 2.0, (z1 - z0) / 10))
+        low = []
+        for name, b in items:
+            a = tbm.copy(b); tbm.transform(a, mv); col = block(-30, 0)
+            if not a.boundingBox.intersects(col.boundingBox): continue
+            tbm.booleanOperation(a, col, adsk.fusion.BooleanTypes.IntersectionBooleanType)
+            if a.faces.count: low.append((round(a.boundingBox.minPoint.z * 10, 2), name))
+        zt = zb + up.itemByName('bat_t').value * 10
+        print(SIDE, 'sunk', s, 'battery top %.2f, lowest part above it' % zt, min(low), '-> gap %.2f' % (min(low)[0] - zt))
         P = json.load(open(os.path.join(ROOT, 'case', 'checkpts.json')))[SIDE]
         pl = {b.name: sum(1 for (x, y) in P['plate'] for z in (-0.2, -0.6, -1.0) if b.pointContainment(P3((x, y), z - s)) == IN) for b in case}
         print(SIDE, 'sunk', s, 'bodies', n, 'hits mm3:', dict(hits), 'boolean errors:', dict(err), 'plate points inside', pl)
