@@ -5,7 +5,9 @@
 
 ![keyboard image](docs/images/kle.png)
 
-**[ギャラリーサイト](https://diwamoto.github.io/sage60/)**: 3D モデルと構造の解説（`case/site/`）
+**[ギャラリーサイト](https://diwamoto.github.io/sage60/)**: 3D モデル（`case/site/`）
+
+**[Docs](https://diwamoto.github.io/sage60/docs/)**: 部品ごとの解説、組み立て、発注データ（`case/site/docs/`）
 
 ## ディレクトリ
 

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>読み取りモジュール - Docs - sage60</title>
+<meta name="description" content="設計中の EC 版で使う、静電容量の読み取りモジュールの回路と取り付け。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="true">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main id="docs">
+<article id="art">
+<section>
+ <h1>読み取りモジュール <span class="tag">設計中</span></h1>
+ <p class="lede">EC 版で、スイッチの静電容量の変化を電圧に変える小さな基板です。左右に 1 枚ずつ載せます。</p>
+ <figure style="max-width:520px"><div class="pair" style="grid-template-columns:1fr 1fr"><img src="img/scan_module_top.webp" width="600" height="789" alt="部品面。74HC4051 とオペアンプ TLV9061"><img src="img/scan_module_bottom.webp" width="600" height="789" alt="反対の面。信号名の印字"></div><figcaption>左が部品面、右が反対の面。KiCad のデータから描いた図です。</figcaption></figure>
+</section>
+<section id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <tbody>
+   <tr><th>外形</th><td>16.26 × 21.36 mm、2 層、1.6 mm</td></tr>
+   <tr><th>切り替え</th><td>74HC4051（U3）。COL0〜COL6 の 7 入力。sage60 が使うのは COL0〜COL5</td></tr>
+   <tr><th>増幅</th><td>TLV9061（U2）の非反転増幅。帰還 100 kΩ（R8）、接地側 1 kΩ（R9）</td></tr>
+   <tr><th>列の終端</th><td>100 kΩ × 7（R1〜R7）</td></tr>
+   <tr><th>コネクタ</th><td>1×8、2.54 mm ピッチ × 2</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="how">
+ <h2>読み取りの流れ</h2>
+ <ol>
+  <li>POWER でモジュールに給電し、SEL0〜SEL2 で読む列を選びます。</li>
+  <li>DISCHARGE を短い間 Low にして、残った電荷を抜きます。</li>
+  <li>マイコンが行（ROW）をパルスで駆動します。キーが押されるほど、静電容量を通って列に伝わる信号が大きくなります。</li>
+  <li>増幅した電圧を ADC の端子から、nRF52840 が 12 ビットで読みます。</li>
+ </ol>
+ <p>押したかどうかの判定はファームウェアが行います。キーごとの値を先に校正しておきます（<a href="firmware.html#ec">校正の手順</a>）。</p>
+</section>
+<section id="pins">
+ <h2>ピン</h2>
+ <div class="tbl"><table>
+  <thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody>
+   <tr><th>J2</th><td>COL0</td><td>COL1</td><td>COL2</td><td>COL3</td><td>COL4</td><td>COL5</td><td>COL6</td><td>GND</td></tr>
+   <tr><th>J3</th><td>DISCHARGE</td><td>ADC</td><td>GND</td><td>POWER</td><td>EN</td><td>SEL0</td><td>SEL1</td><td>SEL2</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">この J2 と J3 はモジュール側の番号で、右のメイン基板の J2、J3 とは別のものです。EN は Low 固定で使います。電源を切った間に High にすると、入力から IC に電流が回り込むためです。</p>
+</section>
+<section id="fit">
+ <h2>取り付け</h2>
+ <p>メイン基板の表に、部品面を下にして載せます。ピンの並びは、この向きでだけ合います。高さ 4.2 mm の丸ピンソケット 6604S を使うと、基板の厚さと合わせて 5.8 mm になり、上面はプレート上面の 0.16 mm 下に収まります。</p>
+ <p>プレートには、モジュールより周囲 0.5 mm 大きい窓を開けます。その上は、EC 版の上ケースのガードが覆います。</p>
+</section>
+<section id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/scan_module/ec_scan_module.kicad_pcb"><code>pcb/ec/scan_module/ec_scan_module.kicad_pcb</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/scan_module/ec_scan_module.kicad_sch"><code>pcb/ec/scan_module/ec_scan_module.kicad_sch</code></a></li>
+  <li>発注：GitHub Actions の <code>gerber-ec_scan_module</code></li>
+ </ul>
+</section>
+</article>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>

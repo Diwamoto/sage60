@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プレート - Docs - sage60</title>
+<meta name="description" content="sage60 のスイッチプレートの寸法、タブ、発注ファイル。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="true">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main id="docs">
+<article id="art">
+<section data-view="plate">
+ <h1>プレート</h1>
+ <p class="lede">スイッチをはめる、厚さ 1.2 mm の板です。外周のタブがガスケットに挟まれ、スイッチと基板の重さをすべてここで受けます。</p>
+ <figure><img src="img/plate.svg" alt="左右のプレートを上から見た図。外周にタブ、縁に磁石をよける半円の切り欠き"><figcaption>上から見た形。左が左手用、右が右手用。発注用の DXF から描いた図です。</figcaption></figure>
+</section>
+<section data-view="plate" id="spec">
+ <h2>仕様（MX、ロープロ共通）</h2>
+ <div class="tbl"><table>
+  <thead><tr><th></th><th>左</th><th>右</th></tr></thead>
+  <tbody>
+   <tr><th>外形（タブを含む）</th><td colspan="2">141.6 × 114.5 mm</td></tr>
+   <tr><th>厚さ</th><td colspan="2">1.2 mm</td></tr>
+   <tr><th>スイッチの穴</th><td>30</td><td>28</td></tr>
+   <tr><th>タブ</th><td>6 か所</td><td>5 か所（手前の 1 か所はトラックボールの場所）</td></tr>
+   <tr><th>タブの長さ</th><td colspan="2">3.4 mm</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section data-view="stack" id="fit">
+ <h2>組み合わせ</h2>
+ <p>ケースの高さは、すべてプレートの上面を基準に決めています。下ケースの棚と上ケースの段差がタブを上下から挟み、その間にガスケットが入ります（<a href="case.html#gasket">ガスケットマウント</a>）。プレートはケースのどこにもネジで留まっていません。</p>
+</section>
+<section data-view="plate" id="why">
+ <h2>なぜこの形か</h2>
+ <ul>
+  <li><strong>1.2 mm。</strong>ロープロの Choc に合わせた厚さです。MX も同じ厚さにして、1 種類で両方に使えるようにしました。基板の上面の高さは、隙間のほうで合わせています。</li>
+  <li><strong>左右別の部品。</strong>最初は左右共通のプレートの不要な部分を切り離す案でした。切り離しが現実的でなかったので、別の部品にしました。</li>
+  <li><strong>タブは 3.4 mm。</strong>5 mm から 2.5 mm に縮め、そのあと 3.4 mm に伸ばしました。</li>
+ </ul>
+</section>
+<section data-view="plate" id="ec">
+ <h2>EC 版のプレート <span class="tag">設計中</span></h2>
+ <p>EC 版には専用のプレートを使います。厚さは同じ 1.2 mm で、材質は SUS304 の予定です。タブとガスケットの挟み方は MX と同じです。</p>
+ <ul>
+  <li>穴は東プレのハウジングに合わせた 14.6 × 14 mm で、角を 1.33 mm 面取りしています。</li>
+  <li>片側 11 か所に M2 のタップを切り、下から基板をネジで留めます。</li>
+  <li>黒の粉体塗装をする場合に備えて、穴を片側 0.12 mm 広げた版も考えています。0.12 mm は塗膜の見込みで、実測していません。</li>
+ </ul>
+ <p class="warn"><b>まだ発注できません。</b>1.2 mm の SUS304 に M2 のタップを切れるかを、JLCCNC に確認できていません。<code>production/plate/ec_*</code> にあるのは、2026-12-30 より前の構造の形です。</p>
+</section>
+<section data-view="plate" id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>外形の元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/production/plate/mx_left_plate.dxf"><code>production/plate/mx_left_plate.dxf</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/production/plate/mx_right_plate.dxf"><code>production/plate/mx_right_plate.dxf</code></a>。ケースのスクリプトもここから外形を読みます。</li>
+  <li>金属の発注：<a href="https://github.com/Diwamoto/sage60/blob/main/production/plate/mx_left_plate.step"><code>production/plate/mx_left_plate.step</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/production/plate/mx_right_plate.step"><code>production/plate/mx_right_plate.step</code></a>（1.2 mm）</li>
+  <li>試作の印刷：<a href="https://github.com/Diwamoto/sage60/blob/main/production/plate/sage60_left_plate.3mf"><code>production/plate/sage60_left_plate.3mf</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/production/plate/sage60_right_plate.3mf"><code>production/plate/sage60_right_plate.3mf</code></a></li>
+  <li>3MF を作るスクリプト：<a href="https://github.com/Diwamoto/sage60/blob/main/case/plate_3mf.py"><code>case/plate_3mf.py</code></a></li>
+ </ul>
+</section>
+</article>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../viewer.js"></script>
+<script>docsStart();</script>
+</body>
+</html>

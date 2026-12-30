@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>発注データ - Docs - sage60</title>
+<meta name="description" content="sage60 の部品を作るときに、どのファイルをどこへ出すか。いま使えないファイルと、作り直し方。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="true">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main id="docs">
+<article id="art">
+<section>
+ <h1>発注データ</h1>
+ <p class="lede">どの部品を、どのファイルで、どこに頼むかの一覧です。出力物は <a href="https://github.com/Diwamoto/sage60/tree/main/production"><code>production/</code></a> にあります。</p>
+ <p class="note">sage60 は個人製作のプロトタイプです。発注する前に、データと寸法を自分で確かめてください。</p>
+</section>
+<section id="order">
+ <h2>MX とロープロ</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>部品</th><th>方法</th><th>ファイル</th><th>状態</th></tr></thead>
+  <tbody>
+   <tr><th><a href="pcb.html">メイン基板</a></th><td>JLCPCB</td><td>Actions の <code>gerber-mx_left</code>、<code>gerber-mx_right</code></td><td>使える</td></tr>
+   <tr><th><a href="trackball.html#license">センサー基板</a></th><td>JLCPCB</td><td>Actions の <code>gerber-pmw3610_breakout</code>（GPL-3.0）</td><td>使える</td></tr>
+   <tr><th><a href="plate.html">プレート</a></th><td>金属加工、1.2 mm</td><td><code>plate/mx_left_plate.step</code>、<code>mx_right_plate.step</code></td><td>使える</td></tr>
+   <tr><th><a href="case.html">ケース</a>（MX）</th><td>CNC（JLCCNC）</td><td><code>case_cnc/sage60_{left,right}_{top,bottom}.step</code></td><td><strong>書き出し直しが必要</strong></td></tr>
+   <tr><th>ケース（ロープロ）</th><td>CNC（JLCCNC）</td><td><code>case_cnc/sage60_{left,right}_lp_{top,bottom}.step</code></td><td>使える</td></tr>
+   <tr><th><a href="mcu-cover.html">MCU カバー</a></th><td>ウォルナットの切り出し。MX 3.0 mm、ロープロ 2.5 mm</td><td><code>mcu_cover/*.dxf</code></td><td>使える</td></tr>
+   <tr><th><a href="foam.html">フォーム</a>（MX）</th><td>シートの切り出し</td><td><code>case_foam/sage60_{left,right}_foam.dxf</code>、<code>*_plate_foam.dxf</code></td><td>使える</td></tr>
+   <tr><th><a href="trackball.html">カップ</a></th><td>3D プリント</td><td>MX は <code>tb_collar.py</code> で作る。ロープロは fork から取得</td><td>リポジトリには無い</td></tr>
+  </tbody>
+ </table></div>
+ <p class="warn"><b>MX の CNC 用 STEP は古い形です。</b>2026-12-22 の書き出しなので、12-26〜28 に掘り下げた、電池コネクタの下、USB の下、電池の下が入っていません。<a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/export_step.py"><code>case/fusion/export_step.py</code></a> で書き出し直してから発注します。12-30 に決めた USB の切り欠きの変更（EC との共用）は、下の 3MF にも入っていません。</p>
+</section>
+<section id="print">
+ <h2>試作の印刷</h2>
+ <ul>
+  <li>ケース（MX）：<code>case_print/sage60_{left,right}_{top,bottom}.3mf</code></li>
+  <li>ケース（ロープロ）：<code>case_print/sage60_{left,right}_lp_{top,bottom}.3mf</code></li>
+  <li>MCU カバー：<code>case_print/sage60_cover.3mf</code>、<code>sage60_lp_cover.3mf</code>（左右で 1 ファイル）</li>
+  <li>プレート：<code>plate/sage60_{left,right}_plate.3mf</code></li>
+  <li><a href="tent.html">テント</a>（MX）：<code>case_print/sage60_{left,right}_tent.3mf</code></li>
+ </ul>
+ <p>ケースの 3MF はモデルの向きのままなので、上ケースはスライサーで裏返します。</p>
+</section>
+<section id="ec">
+ <h2>EC <span class="tag">設計中</span></h2>
+ <p>EC のメイン基板、プレート、ケースは、まだ発注できません。次のファイルは 2026-12-30 より前の構造で、<a href="ec.html">今の設計</a>とは合いません。</p>
+ <ul>
+  <li><code>plate/ec_*</code>、<code>plate/sage60_*_ec_plate.3mf</code></li>
+  <li><code>case_print/*_ec_*</code></li>
+  <li><code>case_foam/sage60_left_ec_foam.dxf</code></li>
+  <li>Actions の <code>gerber-ec_main</code>、<code>gerber-ec_right</code></li>
+ </ul>
+</section>
+<section id="rebuild">
+ <h2>作り直し方</h2>
+ <p>平面の形は Python が KiCad とプレートの DXF から計算し、Fusion が立体にします。右とロープロを作るには、先に <a href="trackball.html#license">fork のカップ</a>を取得しておきます。Windows の PowerShell で <code>case/</code> から動かします。</p>
+ <pre>./venv/Scripts/python.exe make_left.py
+./venv/Scripts/python.exe make_right.py
+$env:SAGE60_LP = '1'              # ロープロ
+./venv/Scripts/python.exe make_left.py
+./venv/Scripts/python.exe make_right.py
+Remove-Item Env:SAGE60_LP
+
+# Fusion: stage0〜3、右は stage4、stage5、右は最後に stage6
+# 検証:   check.py, check_parts.py, machinability.py、MX は check_sink.py
+
+./venv/Scripts/python.exe site/build_models.py   # このサイトの 3D モデル
+./venv/Scripts/python.exe site/build_figs.py     # この Docs の図</pre>
+ <p>環境の準備と細かい順番は <a href="https://github.com/Diwamoto/sage60/blob/main/case/README.md"><code>case/README.md</code></a> にあります。</p>
+</section>
+</article>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>

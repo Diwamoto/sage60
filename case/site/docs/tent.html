@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>テント - Docs - sage60</title>
+<meta name="description" content="MX 版の机側の磁石に付く、12° のテント。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="true">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main id="docs">
+<article id="art">
+<section data-view="tent">
+ <h1>テント</h1>
+ <p class="lede">机側の磁石に吸い付ける、12° のくさびです。内側が上がり、手首をひねらずに打てます。MX 版の部品です。</p>
+</section>
+<section data-view="tent" id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <thead><tr><th></th><th>左</th><th>右</th></tr></thead>
+  <tbody>
+   <tr><th>外形</th><td>147.5 × 126.8 mm</td><td>147.5 × 134.9 mm</td></tr>
+   <tr><th>厚さ</th><td colspan="2">外側 3 mm から内側へ、最大 約 34 mm</td></tr>
+   <tr><th>角度</th><td colspan="2">12°</td></tr>
+   <tr><th>上面の凹み</th><td colspan="2">φ8.2×0.6 を 4 か所（鉄の円板）、φ11.5×1.5 を 4 か所（ゴム足の逃げ）</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section data-view="under" id="fit">
+ <h2>組み合わせ</h2>
+ <p>上面は、上ケースの外壁まで含めた机側の面と同じ形です。下ケースの机側に埋めた φ6×3 の磁石 4 個が、テントの鉄の円板を吸います。円板が相手なので、テント側に極性はありません。</p>
+ <p>同じ磁石で、右を裏返して左右の底どうしを合わせることもできます。このため机側の磁石の極性は、左右で逆にします。</p>
+ <p class="note">ロープロは床が薄く磁石を埋められないので、はめ込み式の中間ケースを挟む予定です（未作成）。</p>
+</section>
+<section data-view="tent" id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>印刷：<a href="https://github.com/Diwamoto/sage60/blob/main/production/case_print/sage60_left_tent.3mf"><code>production/case_print/sage60_left_tent.3mf</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/production/case_print/sage60_right_tent.3mf"><code>production/case_print/sage60_right_tent.3mf</code></a></li>
+  <li>スクリプト：<a href="https://github.com/Diwamoto/sage60/blob/main/case/tent_3mf.py"><code>case/tent_3mf.py</code></a></li>
+ </ul>
+</section>
+</article>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../viewer.js"></script>
+<script>docsStart();</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ファームウェア - Docs - sage60</title>
+<meta name="description" content="sage60 の ZMK ファームウェア。ビルド、キーマップ、トラックボール、ピン割り当て、EC の校正。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="true">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main id="docs">
+<article id="art">
+<section>
+ <h1>ファームウェア</h1>
+ <p class="lede"><a href="https://zmk.dev/">ZMK</a> を使います。左が親機で、PC との接続とキーマップを受け持ちます。右はキーとボールの動きを無線で左へ送ります。</p>
+</section>
+<section id="build">
+ <h2>ビルドと書き込み</h2>
+ <p><code>firmware/zmk/</code> を push すると、GitHub Actions がすべての UF2 を <code>sage60-firmware</code> という 1 つの zip にまとめます。手元で作るときは Docker を使います。</p>
+ <pre>cd firmware/zmk
+./build.sh                          # 全部
+./build.sh sage60_left sage60_right # MX / ロープロだけ</pre>
+ <div class="tbl"><table>
+  <thead><tr><th>UF2</th><th>用途</th></tr></thead>
+  <tbody>
+   <tr><td><code>sage60_left</code>、<code>sage60_right</code></td><td>MX とロープロ</td></tr>
+   <tr><td><code>sage60_settings_reset</code></td><td>保存した設定を消す</td></tr>
+   <tr><td><code>sage60_ec_left</code>、<code>sage60_ec_right</code></td><td>EC</td></tr>
+   <tr><td><code>sage60_ec_left_calibrator</code>、<code>sage60_ec_right_calibrator</code></td><td>EC の校正用</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="layers">
+ <h2>レイヤー</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>レイヤー</th><th>入り方</th><th>内容</th></tr></thead>
+  <tbody>
+   <tr><th>Base</th><td>通常</td><td>QWERTY</td></tr>
+   <tr><th>Lower</th><td>左の親指（内側から 2 番目）を押す間</td><td>F キー、テンキー、矢印。ボールはスクロールになる</td></tr>
+   <tr><th>Raise</th><td>右の外側の親指を押す間</td><td>記号、編集</td></tr>
+   <tr><th>Adjust</th><td>Lower と Raise を同時</td><td>Bluetooth の接続先（1〜5）、USB との切り替え（Q）、電池残量（V で入力、B で LED）</td></tr>
+   <tr><th>Mouse</th><td>ボールを 0.5 秒転がす</td><td>下の表のクリック</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">Lower と Raise のキーは、短く押すと LANG2（英数）と LANG1（かな）です。<code>B</code> の LED 表示は MX とロープロだけにあります。</p>
+</section>
+<section id="ball">
+ <h2>トラックボール</h2>
+ <p>ボールを転がすとカーソルはすぐに動き、0.5 秒続けると Mouse レイヤーに入ります。マウスのキーと修飾キー以外を押すと抜けます。</p>
+ <div class="tbl"><table>
+  <thead><tr><th>Mouse レイヤーのキー</th><th>動作</th></tr></thead>
+  <tbody>
+   <tr><td><code>;</code></td><td>左クリック</td></tr>
+   <tr><td><code>|</code></td><td>右クリック</td></tr>
+   <tr><td><code>L</code> / <code>P</code></td><td>戻る / 進む</td></tr>
+   <tr><td><code>'</code> を押す間</td><td>ボールでスクロール</td></tr>
+   <tr><td><code>/</code> か右 Shift を押す間</td><td>ボールを上で Ctrl + ↑（Mission Control）、下で Esc</td></tr>
+  </tbody>
+ </table></div>
+ <p>手は斜めに転がすので、動きを 15° 回して補正しています。補正の角度、速度、スクロールの重さ、キーマップ、無線の設定は、左を USB でつないで <a href="../tune.html">sage60 tune</a> から変えられます（Chrome か Edge）。ZMK Studio も使えますが、同じポートを使うので同時には開けません。</p>
+</section>
+<section id="power">
+ <h2>電池と LED</h2>
+ <p>MX とロープロは、15 分使わないとスリープします。XIAO の LED は電池残量を示し、80% より上で緑、20〜80% で黄、20% 未満で赤です。15% を切ると赤く点滅します。</p>
+ <p>EC は、キーを押しても割り込みが出ないので、スリープを使いません。代わりに、使っていない間は読み取りの間隔を延ばします。</p>
+</section>
+<section id="pins">
+ <h2>ピン割り当て（MX とロープロ）</h2>
+ <div class="tbl"><table>
+  <thead><tr><th></th><th>左</th><th>右</th></tr></thead>
+  <tbody>
+   <tr><th>COL0〜COL5</th><td>P0.03、P0.28、P0.29、P0.05、P1.11、P1.14</td><td>P0.15、P0.03、P0.19、P1.01、P0.29、P0.04</td></tr>
+   <tr><th>ROW0〜ROW4</th><td>P0.02、P0.04、P1.15、P1.13、P1.12</td><td>P0.02、P0.28、P0.09、P0.10、P0.05</td></tr>
+   <tr><th>PMW3610</th><td>なし</td><td>SCLK P1.15、SDIO P1.13、CS P1.14、MOTION P1.12</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="ec">
+ <h2>EC の校正 <span class="tag">設計中</span></h2>
+ <p>EC のキーは、校正するまで反応しません。左右それぞれで、次の手順を行います。</p>
+ <ol>
+  <li>校正用の UF2（<code>sage60_ec_left_calibrator</code> など）を書き込み、USB シリアルでつなぎます。</li>
+  <li><code>ec matrix calibration start</code> を実行し、すべてのキーを押します。</li>
+  <li><code>ec matrix calibration save</code> で保存し、通常の UF2 に戻します。</li>
+ </ol>
+ <p>反応する深さは、押し込み量の 50% に設定しています。読み取りには <a href="https://github.com/Diwamoto/ec-support-zmk-module/tree/sage60">ec-support-zmk-module の fork</a> を使います。</p>
+</section>
+<section id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>MX とロープロ：<a href="https://github.com/Diwamoto/sage60/tree/main/firmware/zmk/config/boards/shields/sage60"><code>firmware/zmk/config/boards/shields/sage60/</code></a></li>
+  <li>EC：<a href="https://github.com/Diwamoto/sage60/tree/main/firmware/zmk/config/boards/shields/sage60_ec"><code>firmware/zmk/config/boards/shields/sage60_ec/</code></a></li>
+  <li>ボールの補正、ジェスチャー、tune との通信：<a href="https://github.com/Diwamoto/sage60/tree/main/firmware/zmk/config/rotate"><code>firmware/zmk/config/rotate/</code></a></li>
+  <li>ビルドの一覧：<a href="https://github.com/Diwamoto/sage60/blob/main/firmware/zmk/build.yaml"><code>firmware/zmk/build.yaml</code></a></li>
+ </ul>
+</section>
+</article>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>
