@@ -12,7 +12,7 @@ WIDTH = {'BAT': 0.3, 'Net-(Bluetooth1--)': 0.3, '3.3V': 0.3}
 LAY = ('F.Cu', 'B.Cu')
 SENSE_EXTRA = float(os.environ.get('SENSE_EXTRA', 0))      # 2026-12-14 sense fix (oneshot/ec_right_sense); 0 = as before
 SENSE_COST = float(os.environ.get('SENSE_COST', 20))
-SENS = lambda n: n.startswith('COL') or n == 'DISCHARGE'
+SENS = lambda n: n.startswith('COL') or n == 'DISCHARGE' or n in os.environ.get('SENS_NETS', '').split(',')   # SENS_NETS: oneshot/ec_right_cable
 AGGR = lambda n: n.startswith('ROW') or n in ('SCLK', 'CS', 'SDIO', 'MOTION')
 SKIP = lambda n: n in ('', 'COL6') or n.startswith('unconnected')
 # ---- copper items
@@ -34,7 +34,8 @@ if os.environ.get('GNDMODE'):
             for r in z[2]:
                 if len(r) > 2: items.append(('GND', {z[1]: Polygon(r).buffer(0)}))
 # electrode discs: no new copper under / round the keys (both layers)
-discs = {'F.Cu': unary_union([c.buffer(7.0) for c in elec] + [h.buffer(2.8) for h in holes]), 'B.Cu': unary_union([c.buffer(6.6) for c in elec] + [h.buffer(2.8) for h in holes])}   # keys (B: the pour keepout r 6.56) and the screw heads / bosses
+HOLE_R = [float(v) for v in os.environ.get('HOLE_R', '2.8,2.8').split(',')]     # track centre to a screw hole, F / B (oneshot/ec_gasket: 1.5,2.55)
+discs = {'F.Cu': unary_union([c.buffer(7.0) for c in elec] + [h.buffer(HOLE_R[0]) for h in holes]), 'B.Cu': unary_union([c.buffer(6.6) for c in elec] + [h.buffer(HOLE_R[1]) for h in holes])}   # keys (B: the pour keepout r 6.56) and the screw heads / bosses
 own = {}
 for p in g['pads']:
     if p[0].startswith('SW') and p[0] != 'SW32' and p[1] in ('1', '2') and p[2]:
