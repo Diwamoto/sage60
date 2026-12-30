@@ -52,6 +52,7 @@ EC の基板・部品との干渉を見るときだけ、Fusion の exec の glo
 `'EC': True` と `make_ec.py` / `make_ec_right.py` は廃止した耳＋ボスの構造。`casegeo.py` の MCU まわりが変わったので、今流しても当時の形にはならない（要るときはコミット 5001468 で流す）。`foam_dxf.py` の `left_ec` のフォームもこの古い構造のもので、今のケースには合わない。
 - 基板モデルは `pcb_step.py left_ec right_ec`（EC の座標のまま出し、stage5 が MX の座標へずらす）。
 - 検査も同じ（`check.py`・`check_parts.py`・`check_sink.py`・`machinability.py` に `EC_TOP`）。右の `check_sink` は J2（JST SH、付けない）だけが床に当たる。それ以外は 0。stage6 の J1 のヘッダは EC には無い（ケーブル）。
+- スイッチの形は Fusion の `ec-switch`（自作のハウジング＋MX 軸スライダー、読み取り専用で保管）。`fusion/ec_switch.py` が `models/ec_switch.{step,stl}` に書き出し、stage5 とサイトのモデルが使う。つばの縦は 18.5 で、ネジ位置の計算（`ec_gasket_plate.py`、18.2）より大きい。18.5 が正しいと M2 の軸とハウジングの隙間は 0（軸心から 0.99）なので、プレート発注前に実物を測る。
 - `export_3mf.py` と `export_step.py` は stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
 
 ## プレートの3MF（試作プリント用）

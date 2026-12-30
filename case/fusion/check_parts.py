@@ -31,7 +31,7 @@ def run(_c):
                     if t.faces.count and t.volume > 1e-6: hits[(name + (' pressed' if pressed else ''), cb.name)] += round(t.volume * 1000, 3)
     for o in [o for o in r.occurrences if o.component.name.startswith(('J1_REF', 'SW_REF', 'EC_PARTS'))]:    # right: J1 header / socket / sensor board (stage6); slide switch (stage5)
         for b in o.bRepBodies:
-            name = b.name.rstrip('_0123456789'); n[name] += 1
+            name = b.name.split(' (')[0].rstrip('_0123456789'); n[name] += 1
             for cb in case:
                 if not b.boundingBox.intersects(cb.boundingBox): continue
                 t = tbm.copy(b); tbm.booleanOperation(t, tbm.copy(cb), adsk.fusion.BooleanTypes.IntersectionBooleanType)

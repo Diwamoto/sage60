@@ -14,8 +14,8 @@ PCBS = {'left': 'mx/left/mx.kicad_pcb', 'right': 'mx/right/mx_right.kicad_pcb'}
 # rim above the plate, keycap (bottom, top, height), PCB top, as in pcb_step.py / fusion/keycap.py / stage0.py
 V = {'mx': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.0, stl='tb_placed.stl', cover=(3.9, 3.0), sw_top=(11.0, 11.0), sw_h=5.5),
      'lp': dict(sfx='_lp', rim=3.3, cap=(18.0, (15.5, 15.5), 3.5), pcb=-2.2, stl='tb_placed_lp.stl', cover=(4.8, 2.5), sw_top=(13.0, 13.0), sw_h=2.8),
-     # EC (Topre, ec_gasket_plate.py): the MX's case; PCB top -5.96 (pcb_gap 4.76), Topre housings as boxes 14.6 x 14 below the plate
-     'ec': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0), sw_top=(13.0, 13.0), sw_h=4.0)}
+     # EC (Topre, ec_gasket_plate.py): the MX's case; PCB top -5.96 (pcb_gap 4.76), housings + sliders = models/ec_switch.stl (fusion/ec_switch.py)
+     'ec': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0))}
 BALL_R = 17.0
 # GPL-3.0 mesh: not copied into site/models, the page fetches it from the fork (pinned in trackball/README.md) and moves it
 TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md', encoding='utf-8').read(), re.M)[1] + '/trackballcase_low.stl'
@@ -79,7 +79,10 @@ def keycap(bot, top, h):
     return np.array(out)
 
 def caps(ks, c, rim):
-    base = keycap(*c); out = []
+    return place(ks, keycap(*c), rim)
+
+def place(ks, base, rim):
+    out = []
     for x, y, rot in ks:
         t = np.radians(rot); R = np.array([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1]])
         out.append(base @ R.T + [x, y, rim])
@@ -120,8 +123,7 @@ for vk, c in V.items():
                 'plate': extrude(G['plate'], 1.2) - [0, 0, 1.2],
                 'pcb': extrude(shapely.affinity.translate(outline(path)[0], *sh), 1.6) + [0, 0, c['pcb'] - 1.6],
                 'caps': caps(ks, c['cap'], c['rim']),
-                # ponytail: Topre housing = boxes (above the plate, and 14.6 x 14 down to the PCB)
-                'sw': np.vstack([caps(ks, (15.6, c['sw_top'], c['sw_h']), 0), caps(ks, (14.3, (14.3, 14.3), -c['pcb']), c['pcb'])])}
+                'sw': place(ks, load(HERE + '/../models/ec_switch.stl'), 0)}
         else: parts = {
             'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),
             'top': tris_3mf(P + 'case_print/sage60_%s%s_top.3mf' % (side, s)),

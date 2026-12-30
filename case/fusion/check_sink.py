@@ -24,7 +24,7 @@ def run(_c):
             if 'keycap' in name.lower(): continue
             items += [(name, b) for b in bodies(ch)]
         for o in [o for o in r.occurrences if o.component.name.startswith(('SW_REF', 'EC_PARTS') if EC_TOP else ('J1_REF', 'SW_REF'))]:
-            items += [(b.name.rstrip('_0123456789'), b) for b in o.bRepBodies]
+            items += [(b.name.split(' (')[0].rstrip('_0123456789'), b) for b in o.bRepBodies]
         for name, b in items:
             a = tbm.copy(b); tbm.transform(a, mv); n += 1
             for cb in case:
