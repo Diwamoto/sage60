@@ -1,6 +1,7 @@
 # the PCB sunk on its gaskets: every PCB_REF part (board and sockets too), J1 / switch refs and the plate moved down by SINK vs the
 # bottom and top case (2026-12-26, user: the battery connector, then the USB receptacle, touched the bottom case, so the gaskets could
-# not sink).  MX only (EC: the PCB is screwed to the top case).  All volumes should be 0.  globals: SIDE, SINK (mm)
+# not sink).  MX only (EC: the PCB is screwed to the top case).  All volumes should be 0.  globals: SIDE, SINK (mm), EC_TOP (the EC board in the
+# MX case; its sensor board hangs on a cable in the trackball case and does not sink)
 import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
 exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 import collections
@@ -22,7 +23,7 @@ def run(_c):
             name = ch.component.name.split(' (')[0]
             if 'keycap' in name.lower(): continue
             items += [(name, b) for b in bodies(ch)]
-        for o in [o for o in r.occurrences if o.component.name.startswith(('J1_REF', 'SW_REF'))]:
+        for o in [o for o in r.occurrences if o.component.name.startswith(('SW_REF', 'EC_PARTS') if EC_TOP else ('J1_REF', 'SW_REF'))]:
             items += [(b.name.rstrip('_0123456789'), b) for b in o.bRepBodies]
         for name, b in items:
             a = tbm.copy(b); tbm.transform(a, mv); n += 1
@@ -47,6 +48,6 @@ def run(_c):
             if a.faces.count: low.append((round(a.boundingBox.minPoint.z * 10, 2), name))
         zt = zb + up.itemByName('bat_t').value * 10
         print(SIDE, 'sunk', s, 'battery top %.2f, lowest part above it' % zt, min(low), '-> gap %.2f' % (min(low)[0] - zt))
-        P = json.load(open(os.path.join(ROOT, 'case', 'checkpts.json')))[SIDE]
+        P = json.load(open(os.path.join(ROOT, 'case', 'checkpts.json')))[SIDE + ('_ec' if EC_TOP else '')]
         pl = {b.name: sum(1 for (x, y) in P['plate'] for z in (-0.2, -0.6, -1.0) if b.pointContainment(P3((x, y), z - s)) == IN) for b in case}
         print(SIDE, 'sunk', s, 'bodies', n, 'hits mm3:', dict(hits), 'boolean errors:', dict(err), 'plate points inside', pl)

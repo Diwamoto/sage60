@@ -2,6 +2,7 @@
 import json, pickle, struct, math, sys, os
 import manifold3d as mf
 from casegeo import *
+def ec_guard(*a): import ec_gasket_plate; return ec_gasket_plate.guard(*a)     # (imports make_ec, which imports make_left)
 from shapely.geometry import MultiPolygon
 from make_left import build_left
 from tb import tb_tris, footprint, TBX, TBY
@@ -208,6 +209,7 @@ def build_right():
     mags, band = magnet_spots(case, opening, cavity, keep, N_MAG - 2, fixed=[MAG_A2, mag_b])   # (2026-10-28: the hull's new front corner drew one away from the back left)
     mags = [MAG_A2, mag_b] + mags
     guard = guard_fill(keyhole, guard_region(keyhole, keycaps(B + 'mx/right/mx_right.kicad_pcb'), mirror_poly(box(*GUARD_BOX)).difference(unary_union([tbhole, access]).buffer(3.0))))
+    guard_ec = None if LP else ec_guard('right', keyhole, mirror_poly(box(*GUARD_BOX)).difference(unary_union([tbhole, access]).buffer(3.0)))
     cover = mcu_cover(case, mcu_open, mcu_mag, usb, keycaps(B + 'mx/right/mx_right.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, mcu_mag, side=-1)
     bat, jst = (None, None) if LP else (mirror_poly(L['bat']), mirror_poly(L['jst']))
@@ -232,6 +234,7 @@ if __name__ == '__main__':
     spec['TOP_RING_INNER'] = sum([fit('TOP_RING_INNER', g) for g in getattr(G['opening'], 'geoms', [G['opening']])], [])
     spec['TB_POCKET'] = fit('TB_POCKET', G['pocket'], 0.15)
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
+    if not LP: spec['TOP_GUARD_EC'] = sum([fit('TOP_GUARD_EC', g) for g in getattr(G['guard_ec'], 'geoms', [G['guard_ec']])], [])     # the EC's top case (stage3 EC_TOP)
     spec['TB_ACCESS'] = sum([fit('TB_ACCESS', g) for g in getattr(G['access_cut'], 'geoms', [G['access_cut']])], [])
     spec['TB_FRONT_LOW'] = fit('TB_FRONT_LOW', G['front_low'])
     assert G['sensor_slot'].within(unary_union([G['pocket'], G['cavity']]).buffer(-0.05)), 'sensor slot leaves the pocket'

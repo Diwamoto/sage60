@@ -43,7 +43,7 @@ def run(_c):
         if bodies is not None: i.participantBodies = bodies
         f = ex.add(i); f.name = name; return f
     allp = lambda n: oc(profiles(sk(n)))
-    new_sketch(r, 'TOP_GUARD', XY, spec['TOP_GUARD'])
+    new_sketch(r, 'TOP_GUARD', XY, spec['TOP_GUARD_EC' if EC_TOP else 'TOP_GUARD'])
     mocks = []
     for X in ('A',):              # case A decided 2026-10-03 (skirt down to the desk); B dropped
         f = extrude('TOP_RING_' + X, widest(sk('TOP_RING')), FO.NewBodyFeatureOperation, '-shelf_d', 'shelf_d + top_h')

@@ -32,11 +32,11 @@ C2 = 245.84         # right = left mirrored about x = 122.92
 # MCU / USB / slide switch (left side, from mx_main KiCad)
 XIAO_X, USB_FACE_Y = 180.9985, -28.5525 + 1.5
 USB_W = 15.0        # recess for the plug overmold (outer surface -> flush wall at the port face); since 2026-10-05 USB_PLUG_W + 2 R
-USB_PLUG_W = 12.7   # plug overmold 12.5 + 0.2
+USB_PLUG_W = 12.7 if LP else 13.4   # plug overmold 12.5 + 0.2; MX + 0.7 (2026-12-30): the EC boards' XIAO sits 0.33 off the MX's in x, both ways round in the shared case
 USB_H, USB_R = (8.0 if LP else 9.0), 2.0   # recess cross-section (rounded rectangle, x-z plane); plug overmold <= 7
-USB_RCPT_W, USB_RCPT_H, USB_RCPT_R = 9.8, 4.0, 1.6   # opening around the USB-C receptacle (8.94 x 3.26) in the flush wall
+USB_RCPT_W, USB_RCPT_H, USB_RCPT_R = 9.8 if LP else 10.6, 4.0, 1.6   # opening around the USB-C receptacle (8.94 x 3.26) in the flush wall
 USB_ZC = PCB_TOP + XIAO_T + 3.26 / 2    # receptacle centre z = XIAO top + usb_h_c / 2
-USB_SINK = 0.0 if LP else 1.5           # = Fusion usb_sink: both USB cuts this much deeper (2026-12-26, user): the receptacle had 0.37 below it and stopped the PCB sinking on its gaskets.  EC: 0 (PCB screwed to the top case)
+USB_SINK = 0.0 if LP else 2.5           # = Fusion usb_sink: the PCB's travel 1.5 + 1.0 (2026-12-30: the EC boards share this case and sit 0.96 lower): both USB cuts this much deeper (2026-12-26, user): the receptacle had 0.37 below it and stopped the PCB sinking on its gaskets.  EC: 0 (PCB screwed to the top case)
 # slide switch (knob faces +x, on the PCB top z -5.0 .. -3.6): finger scoop in the outer wall + opening through to the knob.
 # Both are cut along x through the bottom AND the top case, so their front/back faces are single planes.
 SW_Y, SW_ZC = -54.86, PCB_TOP + 0.7   # knob travel centre = SW32 middle pin (3-pin THT, 2.54 pitch; KiCad y 54.864)

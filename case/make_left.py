@@ -1,6 +1,7 @@
 """left case geometry -> left_spec.json (+ left_geo.png for review)"""
 import json, pickle
 from casegeo import *
+def ec_guard(*a): import ec_gasket_plate; return ec_gasket_plate.guard(*a)     # (imports make_ec, which imports make_left)
 
 def build_left():
     plate, _ = plate_outline('left')
@@ -43,6 +44,7 @@ def build_left():
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, MCU_MAG)
     bat, jst = (None, None) if LP else (battery_pocket(), jst_pocket())
     guard = guard_fill(inner, guard_region(inner, keycaps(B + 'mx/left/mx.kicad_pcb'), box(*GUARD_BOX)))
+    guard_ec = None if LP else ec_guard('left', inner, box(*GUARD_BOX))
     return locals()
 
 if __name__ == '__main__':
@@ -81,6 +83,7 @@ if __name__ == '__main__':
     spec['_slot_z'] = {'USB_RECESS': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_h / 2 - usb_sink', 'USB_RCPT': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_rcpt_h / 2 - usb_sink',
                        'SW_SCOOP': pcbtop + ' + %.2f mm' % (SW_ZC - PCB_TOP - SW_SCOOP[1] / 2), 'SW_OPEN': pcbtop + ' + %.2f mm' % (SW_ZC - PCB_TOP - SW_OPEN[1] / 2)}
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
+    if not LP: spec['TOP_GUARD_EC'] = sum([fit('TOP_GUARD_EC', g) for g in getattr(G['guard_ec'], 'geoms', [G['guard_ec']])], [])     # the EC's top case (stage3 EC_TOP)
     spec['MCU_RING'] = fit('MCU_RING', G['mcu'])
     spec['TOP_MCU_OPEN'] = fit('TOP_MCU_OPEN', G['mcu_open'])
     spec['TILT_AXIS'] = [('line', (30, TILT_Y), (220, TILT_Y))]

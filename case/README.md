@@ -15,6 +15,7 @@ Windows で動かす（2026-12-23〜）。コマンドは `case/` の PowerShell
 ./venv/Scripts/python.exe make_ec.py       # EC 左（東プレ）の平面だけ: left_ec_spec.json (+ left_ec_geo.png)。MX 左の外形を EC_GROW 広げ、PCB を上ケースのボスに M2 で留める
 ./venv/Scripts/python.exe ec_dummy_pcb.py  # EC 左のダミーPCB（外形＋M2穴＋XIAO・読み取りモジュールの箱）-> production/case_print/sage60_left_ec_dummy_pcb.3mf（make_ec.py の後）
 & "C:/Program Files/KiCad/10.0/bin/python.exe" ec_plate_step.py  # EC プレートの板金発注用 STEP（1.2mm）: production/plate/ec_{left,right}_plate.dxf -> .step（make_ec.py の後）
+./venv/Scripts/python.exe ec_gasket_plate.py  # EC プレート（ガスケットマウント版、2026-12-30）: MX プレートの外形＋東プレの穴＋M2 タップ11か所（SCREWS）-> production/plate/ec_{left,right}_gasket_plate.{dxf,pdf}（pdf はねじの指示を書いた図面）、ec_gasket_plate.png。STEP は続けて KiCad の python で `ec_plate_step.py left_gasket right_gasket`
 ./venv/Scripts/python.exe make_checkpts.py  # 干渉チェック用の点
 ./venv/Scripts/python.exe pcb_step.py       # models/{left,right}{,_lp}_pcb.step（PCB＋部品＋スイッチ＋キーキャップ。KiCadが変わったら）
 ```
@@ -44,6 +45,13 @@ Remove-Item Env:SAGE60_LP         # 通常版に戻す
 Fusion では exec の globals に `'LP': True` を足す（`{'SIDE': 'left', 'LP': True}`）。check.py も `{'LP': True}`（片側だけなら `'SIDES': ('left',)`）。
 サイト（`site/`）の 3D モデルは `./venv/Scripts/python.exe site/build_models.py` で `production/` と KiCad から作る。形を変えたら 3MF を書き出し直してから流す。トラックボールケース（GPL-3.0）は `site/models/` に置かず、ページが fork から取得する。`main` に push すると GitHub Pages に公開される（`.github/workflows/pages.yml`）。
 平面の差分は `casegeo.py` の `LP` 分岐（CASE_OFF 3.5 / clr 0.2 / wall 1.5 / open_clr 0.5 / Zスタック）、高さ方向は `fusion/stage0.py` の `LP_PARAMS`。
+
+## EC（東プレ）のケース（2026-12-30〜）
+下ケースと MCU カバーは MX と同じもの。上ケースだけガードの形が違う（読み取りモジュールを隠す `TOP_GUARD_EC`）。
+`make_left.py` / `make_right.py` が MX と一緒に平面を出すので、Fusion では exec の globals に `'EC_TOP': True` を足して同じ手順を流す（`'EC': True` は廃止した耳＋ボスの構造）。
+- 基板モデルは `pcb_step.py left_ec right_ec`（EC の座標のまま出し、stage5 が MX の座標へずらす）。
+- 検査も同じ（`check.py`・`check_parts.py`・`check_sink.py`・`machinability.py` に `EC_TOP`）。右の `check_sink` は J2（JST SH、付けない）だけが床に当たる。それ以外は 0。stage6 の J1 のヘッダは EC には無い（ケーブル）。
+- 書き出しは `export_3mf.py` に `EC_TOP` で `sage60_<side>_ec_gasket_top.3mf`、CNC 用は `export_step.py` に `EC_TOP` で `production/case_cnc/sage60_<side>_ec_gasket_top.step`（下ケースは MX のもの）。どちらも stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
 
 ## プレートの3MF（試作プリント用）
 ```sh
@@ -101,6 +109,9 @@ EC 左 PCB（`pcb/ec/main`）に、上ケースへ M2 で留める耳4か所と 
 
 ## oneshot/ec_right/
 EC 右 PCB（`pcb/ec/right`）を ec_main のミラー＋MX 右の手前から作った一回限りのスクリプト一式（2026-12-05 適用済み）。順番と使う Python は同じフォルダの `README.md`。
+
+## oneshot/ec_gasket/
+EC 左右 PCB の耳を取り、プレートへの M2 の穴 11 か所を開けた一回限りのスクリプト（2026-12-30 適用済み）。順番と結果は同じフォルダの `README.md`。上の `ec_ears.py` の耳はこれで無くなった。
 
 ## oneshot/shorten_tabs.py
 プレートのタブを5→2.5mmにした一回限りのスクリプト（2026-10-02に適用済み。再実行するとさらに短くなる）。2026-10-09 に `cut -0.9 keep 1.2` で 2.5→3.4mm に伸ばした（適用済み）。
