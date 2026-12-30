@@ -53,8 +53,8 @@
  * (Ctrl, both Shifts, Alt, Cmd, for Cmd-click etc.) is pressed. Any ball motion
  * turns it on at once, even right after typing. */
 &zip_temp_layer {
-    excluded-positions = <22 23 35 36 37 50 /* mouse keys */
-                          24 38 51 52 53>; /* LCTRL LSHFT RSHFT(gesture here) LALT LGUI */
+    excluded-positions = <22 23 33 34 35 46 /* mouse keys */
+                          24 36 47 48 49>; /* LCTRL LSHFT RSHFT(gesture here) LALT LGUI */
 };
 
 / {

@@ -2,10 +2,9 @@
  * Copyright (c) 2026 Diwamoto_
  * SPDX-License-Identifier: MIT
  *
- * Sage60 MX default keymap (58 keys).
+ * Sage60 MX default keymap (54 keys: left 28, right 26, as the EC).
  * Key order matches default_transform, left to right as the keys sit:
- *   rows 0-1: 6 + 6
- *   rows 2-3: 6 + inner key | inner key + 6
+ *   rows 0-3: 6 + 6
  *   thumbs:   left 4 (outer -> inner) | right 2 (inner -> outer)
  */
 
@@ -48,8 +47,8 @@
             bindings = <
 &kp ESC    &kp N1    &kp N2    &kp N3    &kp N4    &kp N5                          &kp N6    &kp N7    &kp N8    &kp N9    &kp N0     &kp MINUS
 &kp TAB    &kp Q     &kp W     &kp E     &kp R     &kp T                           &kp Y     &kp U     &kp I     &kp O     &kp P      &kp PIPE
-&kp LCTRL  &kp A     &kp S     &kp D     &kp F     &kp G     &kp LBKT    &kp RBKT  &kp H     &kp J     &kp K     &kp L     &kp SEMI   &kp SQT
-&kp LSHFT  &kp Z     &kp X     &kp C     &kp V     &kp B     &kp LBRC    &kp RBRC  &kp N     &kp M     &kp COMMA &kp DOT   &kp FSLH   &kp RSHFT
+&kp LCTRL  &kp A     &kp S     &kp D     &kp F     &kp G     &kp H     &kp J     &kp K     &kp L     &kp SEMI   &kp SQT
+&kp LSHFT  &kp Z     &kp X     &kp C     &kp V     &kp B     &kp N     &kp M     &kp COMMA &kp DOT   &kp FSLH   &kp RSHFT
                      &kp LALT  &kp LGUI  &lt LOWER LANG2 &kp SPACE                 &kp ENTER &lt RAISE LANG1
             >;
         };
@@ -59,8 +58,8 @@
             bindings = <
 &trans     &kp F1    &kp F2    &kp F3    &kp F4    &kp F5                          &kp F6    &kp F7    &kp F8    &kp F9    &kp F10    &kp MINUS
 &kp GRAVE  &kp N1    &kp N2    &kp N3    &kp N4    &kp N5                          &kp N7    &kp N8    &kp N9    &kp N9    &kp N0     &kp F12
-&trans     &kp EXCL  &kp AT    &kp DEL   &kp DLLR  &kp PRCNT &kp LBKT    &kp RBKT  &kp N4    &kp N5    &kp N6    &kp N0    &kp UP     &kp PIPE
-&trans     &kp EQUAL &kp MINUS &kp LS(LC(TAB)) &kp LC(TAB) &kp BSPC &kp LBRC &kp RBRC &kp N1 &kp N2    &kp N3    &kp LEFT  &kp DOWN   &kp RIGHT
+&trans     &kp EXCL  &kp AT    &kp DEL   &kp DLLR  &kp PRCNT &kp N4    &kp N5    &kp N6    &kp N0    &kp UP     &kp PIPE
+&trans     &kp EQUAL &kp MINUS &kp LS(LC(TAB)) &kp LC(TAB) &kp BSPC &kp N1 &kp N2    &kp N3    &kp LEFT  &kp DOWN   &kp RIGHT
                      &trans    &trans    &trans    &trans                          &kp BSPC  &trans
             >;
         };
@@ -70,8 +69,8 @@
             bindings = <
 &kp GRAVE  &trans     &trans    &trans     &trans      &trans                      &trans    &trans    &trans    &trans    &trans     &kp EQUAL
 &kp GRAVE  &kp EXCL   &kp AT    &kp HASH   &kp DLLR    &kp PRCNT                   &kp CARET &kp AMPS  &kp LPAR  &kp RPAR  &kp ASTRK  &kp BSLH
-&trans     &kp LALT   &kp LCTRL &kp LSHFT  &trans      &kp CLCK  &trans  &mkp LCLK &kp PG_DN &kp LEFT  &kp LBRC  &kp RBRC  &kp DOWN   &kp BSLH
-&trans     &kp K_UNDO &kp K_CUT &kp K_COPY &kp K_PASTE &trans    &trans  &mkp RCLK &trans    &trans    &kp LBKT  &kp RBKT  &trans     &trans
+&trans     &kp LALT   &kp LCTRL &kp LSHFT  &trans      &kp CLCK  &kp PG_DN &kp LEFT  &kp LBRC  &kp RBRC  &kp DOWN   &kp BSLH
+&trans     &kp K_UNDO &kp K_CUT &kp K_COPY &kp K_PASTE &trans    &trans    &trans    &kp LBKT  &kp RBKT  &trans     &trans
                       &trans    &trans     &trans      &trans                      &kp BSPC  &trans
             >;
         };
@@ -81,8 +80,8 @@
             bindings = <
 &kp GRAVE  &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4        &trans    &trans    &trans    &trans    &trans     &trans
 &bt BT_CLR &out OUT_TOG &trans  &trans    &trans    &trans                         &trans    &trans    &trans    &trans    &trans     &studio_unlock
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans     &studio_unlock
-&trans     &trans    &trans    &trans    &bat_type &ind_bat  &trans      &trans    &trans    &trans    &trans    &trans    &trans     &studio_unlock
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans     &studio_unlock
+&trans     &trans    &trans    &trans    &bat_type &ind_bat  &trans    &trans    &trans    &trans    &trans     &studio_unlock
                      &trans    &trans    &trans    &trans                          &trans    &trans
             >;
         };
@@ -92,8 +91,8 @@
             bindings = <
 &trans     &trans    &trans    &trans    &trans    &trans                          &trans    &trans    &trans    &trans    &trans     &trans
 &trans     &trans    &trans    &trans    &trans    &trans                          &trans    &trans    &trans    &trans    &mkp MB5   &mkp RCLK
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &mkp MB4  &mkp LCLK  &mo SCROLL
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &mo GESTURE &mo GESTURE
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &mkp MB4  &mkp LCLK  &mo SCROLL
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &mo GESTURE &mo GESTURE
                      &trans    &trans    &trans    &trans                          &trans    &trans
             >;
         };
@@ -103,8 +102,8 @@
             bindings = <
 &trans     &trans    &trans    &trans    &trans    &trans                          &trans    &trans    &trans    &trans    &trans     &trans
 &trans     &trans    &trans    &trans    &trans    &trans                          &trans    &trans    &trans    &trans    &trans     &trans
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans     &trans
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans     &trans
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans     &trans
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans     &trans
                      &trans    &trans    &trans    &trans                          &trans    &trans
             >;
         };
@@ -114,8 +113,8 @@
             bindings = <
 &trans     &trans    &trans    &trans    &trans    &trans                          &trans    &trans    &trans    &trans    &trans     &trans
 &trans     &trans    &trans    &trans    &trans    &trans                          &trans    &trans    &trans    &trans    &trans     &trans
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans     &trans
-&trans     &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans     &trans
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans     &trans
+&trans     &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans     &trans
                      &trans    &trans    &trans    &trans                          &trans    &trans
             >;
         };
