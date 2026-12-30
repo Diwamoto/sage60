@@ -137,7 +137,7 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
    <section class="step" data-view="split">
     <h2>手の幅に、開いて置く。</h2>
     <p>左右は完全に分かれ、ケーブルなしで Bluetooth 接続します。肩幅に合わせて好きな位置に置けます。</p>
-    <div class="fig"><div><b>58</b><span>キー</span></div><div><b>60%</b><span>配列</span></div><div><b>2</b><span>台の XIAO nRF52840</span></div></div>
+    <div class="fig"><div><b>54</b><span>キー</span></div><div><b>60%</b><span>配列</span></div><div><b>2</b><span>台の XIAO nRF52840</span></div></div>
    </section>
    <section class="step" data-view="ball">
     <h2>ホームポジションのまま、ポインタを動かす。</h2>
@@ -158,7 +158,7 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
    </section>
    <section class="step" data-view="cover">
     <h2>アンテナの上は、ウォルナットで。</h2>
-    <p>金属で覆うと無線が届きにくくなるので、MCU の上だけ木にしました。カバーは磁石 1 個で留まり、工具なしで外せます。</p>
+    <p>金属で覆うと無線が届きにくくなるので、MCU の上だけ木にしました。カバーは磁石 2 個で留まり、工具なしで外せます。</p>
    </section>
    <section class="step" data-view="under">
     <h2>削り出せる形だけで、できている。</h2>
@@ -244,8 +244,8 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
 
   <section data-view="cover" id="docs-mcu" data-toc="MCU カバーと USB" data-group="部位">
    <h2>MCU カバーと USB</h2>
-   <p>XIAO のアンテナのため、MCU の上は金属で覆いません。ウォルナットのカバーが開口から外壁の外面までを覆い、内側の辺はキーキャップを避けます。厚さは MX が 3.0 mm、ロープロが 2.5 mm です。発注は DXF です。</p>
-   <p>固定は磁石 1 個です。M2 のタップはいずれ緩むのでやめました。上ケースの保持部に φ6×3 を入れ、カバー裏の φ8×0.5 の鉄の円板を吸い付けます。</p>
+   <p>XIAO のアンテナのため、MCU の上は金属で覆いません。ウォルナットのカバーが、内側の端を奥から手前まで 1 枚で覆います（MX で 26.4 × 80.4 mm）。奥の辺だけ外形に沿った曲線で、ほかは長方形です。カバーの下は、ガスケットを押さえる細い縁と手前の受けのほかに金属がないので、アンテナの周りが広く空きます。厚さは MX が 3.0 mm、ロープロが 2.5 mm です。発注は DXF です。</p>
+   <p>固定は磁石 2 個で、XIAO の USB 側と手前にあります。M2 のタップはいずれ緩むのでやめました。上ケースに φ6×3 を入れ、カバー裏の φ8×0.5 の鉄の円板を吸い付けます。</p>
    <p>USB はレセプタクルが面一になる形です。外から差込口の面まで上が開いた溝を掘り、上はカバーが閉じます。ケーブルの成形部は 12.5 × 7 まで通ります。</p>
   </section>
 
@@ -291,10 +291,10 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
 
   <section data-view="explode" id="docs-ec" data-toc="EC（東プレ）">
    <h2>EC（東プレ）</h2>
-   <p>東プレのスイッチを移植する版で、設計中です。右上のボタンで切り替えられます。下ケースと MCU カバーは MX と同じもので、PCB・プレート・上ケースが専用です。</p>
+   <p>東プレのスイッチを移植する版で、設計中です。右上のボタンで切り替えられます。ケースと MCU カバーは MX と同じもので、PCB とプレートだけが専用です。</p>
    <ul>
     <li>プレートに M2 のタップを片側 11 か所切り、PCB を裏からネジで留めます。一体になったプレートと PCB を、MX と同じようにタブの所でガスケットに挟みます。</li>
-    <li>内側の列の 2 キーの場所に読み取りモジュールが載り、上ケースがその上を覆います。</li>
+    <li>読み取りモジュールは内側の端に載り、MCU カバーがその上を覆います。</li>
     <li>プレート上面から PCB 上面までは 5.96 mm（1.2 mm のプレート＋3/16 インチのスペーサー、<a href="https://github.com/tomsmalley/custom-topre-guide">custom-topre-guide</a>）。実測していないので、試作で確かめます。</li>
    </ul>
   </section>
@@ -336,7 +336,6 @@ SAGE60_LP=1 ./venv/bin/python make_left.py &amp;&amp; SAGE60_LP=1 ./venv/bin/pyt
     <li>ガスケット厚（MX は仮の 1.5 mm）とクリアランスの確定値は、実物で決めます。</li>
     <li>Choc v2 の取付高さ 2.2 mm は v1 と同じと仮定しています（未実測）。</li>
     <li>スライドスイッチの開口の高さは、部品が決まってからつまみに合わせます。</li>
-    <li>MCU カバーは外壁側をひねると回ります。気になればピンを足します。</li>
    </ul>
   </section>
  </article>

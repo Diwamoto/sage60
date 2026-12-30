@@ -14,8 +14,8 @@ PCBS = {'left': 'mx/left/mx.kicad_pcb', 'right': 'mx/right/mx_right.kicad_pcb'}
 # rim above the plate, keycap (bottom, top, height), PCB top, as in pcb_step.py / fusion/keycap.py / stage0.py
 V = {'mx': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.0, stl='tb_placed.stl', cover=(3.9, 3.0), sw_top=(11.0, 11.0), sw_h=5.5),
      'lp': dict(sfx='_lp', rim=3.3, cap=(18.0, (15.5, 15.5), 3.5), pcb=-2.2, stl='tb_placed_lp.stl', cover=(4.8, 2.5), sw_top=(13.0, 13.0), sw_h=2.8),
-     # EC (Topre, ec_gasket_plate.py): PCB top -5.96 (pcb_gap 4.76), Topre housings as boxes 14.6 x 14 below the plate
-     'ec': dict(sfx='_ec_gasket', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0), sw_top=(13.0, 13.0), sw_h=4.0)}
+     # EC (Topre, ec_gasket_plate.py): the MX's case; PCB top -5.96 (pcb_gap 4.76), Topre housings as boxes 14.6 x 14 below the plate
+     'ec': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0), sw_top=(13.0, 13.0), sw_h=4.0)}
 BALL_R = 17.0
 # GPL-3.0 mesh: not copied into site/models, the page fetches it from the fork (pinned in trackball/README.md) and moves it
 TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md', encoding='utf-8').read(), re.M)[1] + '/trackballcase_low.stl'
@@ -109,7 +109,7 @@ for vk, c in V.items():
     if ONLY and vk not in ONLY: continue
     for side, sk in (('left', 'L'), ('right', 'R')):
         s = c['sfx']
-        if vk == 'ec':      # the MX's bottom and cover, its own top, plate and PCB (moved into the MX frame)
+        if vk == 'ec':      # the MX's case and cover, its own plate and PCB (moved into the MX frame)
             import ec_gasket_plate as EG
             path, sh = EG.EC[side][:2]; G = EG.build(side); ks = keys(os.path.relpath(path, B), 'ecs_pad', sh)
             assert len(ks) == EG.EC[side][3], (side, len(ks))
