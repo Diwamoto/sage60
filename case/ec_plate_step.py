@@ -48,7 +48,7 @@ def z_and_xy(step):
 
 if __name__ == '__main__':
     for side in sys.argv[1:] or ('left', 'right'):
-        dxf, step = (os.path.join(PLATE, 'ec_%s_plate.%s' % (side, x)) for x in ('dxf', 'step'))
+        dxf, step = (os.path.join(PLATE, '%s_plate.%s' % (side if side.startswith('mx_') else 'ec_' + side, x)) for x in ('dxf', 'step'))      # mx_left / mx_right too
         t = T
         for _ in range(2):             # the body leaves out copper + mask (1.2 board -> 1.11 body): export, then pad by the shortfall
             with tempfile.TemporaryDirectory() as d:
