@@ -27,7 +27,7 @@ EC = {'left': (B + 'ec/main/ec.kicad_pcb', (3.61412, 24.1128), (177.01766, 102.0
 OUT = '../production/plate/ec_%s_gasket_plate.%s'
 
 def keycaps(side):
-    """the EC's keycap squares (MX frame): the guard of the EC top case (make_left / make_right TOP_GUARD_EC)"""
+    """the EC's keycap squares (MX frame)"""
     old = E.EC_PCB, E.EC_SHIFT; E.EC_PCB, E.EC_SHIFT = EC[side][:2]
     try: return E.ec_keycaps()
     finally: E.EC_PCB, E.EC_SHIFT = old
@@ -37,13 +37,14 @@ def scan_module(side):
     _, (dx, dy), (x, y), _ = EC[side]; w, h = E.SCAN_WH
     return box(x + dx - w / 2, dy - y - h / 2, x + dx + w / 2, dy - y + h / 2)
 
-def guard(side, hole, region):
-    """the EC top case (2026-12-30, same case as MX): the MX's two inner keys are the EC's scan module, so the guard covers it"""
-    caps = keycaps(side); g = guard_fill(hole, guard_region(hole, caps, region)); solid = g.union(hole.buffer(5.0).difference(hole))
-    seen, gap = scan_module(side).intersection(hole).difference(g).area, min(solid.distance(c) for c in caps)
-    print('EC guard %s: %d keys, scan module in the opening %.2f mm2, keycap to the top case %.2f' % (side, len(caps), seen, gap))
-    assert seen < 0.01 and gap > 0.6
-    return g
+def check_top(side, hole, guard):
+    """the EC goes into the MX's top case (one top for both since the MX lost its inner keys, 2026-12-30): its keycaps and the scan
+    module's pin rows (7.62 / 2.54 grid, tips at about +1.0 = the guard's underside) clear of the guard"""
+    caps = keycaps(side); solid = guard.union(hole.buffer(5.0).difference(hole)); m = scan_module(side).centroid
+    pins = [Point(m.x + sx * 6.35, m.y - 8.89 + 2.54 * i).buffer(0.5) for sx in (-1, 1) for i in range(8)]
+    gap, pin = min(solid.distance(c) for c in caps), min(guard.distance(p) for p in pins)
+    print('EC in the top case, %s: %d keys, keycap to the top case %.2f, scan module pins to the guard %.2f' % (side, len(caps), gap, pin))
+    assert gap > 0.6 and pin > 0.5
 
 def build(side):
     E.EC_PCB, E.EC_SHIFT, scan, n = EC[side]

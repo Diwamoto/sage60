@@ -47,11 +47,12 @@ Fusion では exec の globals に `'LP': True` を足す（`{'SIDE': 'left', 'L
 平面の差分は `casegeo.py` の `LP` 分岐（CASE_OFF 3.5 / clr 0.2 / wall 1.5 / open_clr 0.5 / Zスタック）、高さ方向は `fusion/stage0.py` の `LP_PARAMS`。
 
 ## EC（東プレ）のケース（2026-12-30〜）
-下ケースと MCU カバーは MX と同じもの。上ケースだけガードの形が違う（読み取りモジュールを隠す `TOP_GUARD_EC`）。
-`make_left.py` / `make_right.py` が MX と一緒に平面を出すので、Fusion では exec の globals に `'EC_TOP': True` を足して同じ手順を流す（`'EC': True` は廃止した耳＋ボスの構造）。
+ケースと MCU カバーは MX と同じもの（2026-12-30 に MX の内側キーをやめ、上ケースも共通になった）。書き出しも MX のものを使う。
+EC の基板・部品との干渉を見るときだけ、Fusion の exec の globals に `'EC_TOP': True` を足して stage5 と検査を流す。`make_left.py` / `make_right.py` は、共通の上ケースと EC のキーキャップ・読み取りモジュールの隙間も確かめる（`ec_gasket_plate.check_top`）。
+`'EC': True` と `make_ec.py` / `make_ec_right.py` は廃止した耳＋ボスの構造。`casegeo.py` の MCU まわりが変わったので、今流しても当時の形にはならない（要るときはコミット 5001468 で流す）。`foam_dxf.py` の `left_ec` のフォームもこの古い構造のもので、今のケースには合わない。
 - 基板モデルは `pcb_step.py left_ec right_ec`（EC の座標のまま出し、stage5 が MX の座標へずらす）。
 - 検査も同じ（`check.py`・`check_parts.py`・`check_sink.py`・`machinability.py` に `EC_TOP`）。右の `check_sink` は J2（JST SH、付けない）だけが床に当たる。それ以外は 0。stage6 の J1 のヘッダは EC には無い（ケーブル）。
-- 書き出しは `export_3mf.py` に `EC_TOP` で `sage60_<side>_ec_gasket_top.3mf`、CNC 用は `export_step.py` に `EC_TOP` で `production/case_cnc/sage60_<side>_ec_gasket_top.step`（下ケースは MX のもの）。どちらも stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
+- `export_3mf.py` と `export_step.py` は stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
 
 ## プレートの3MF（試作プリント用）
 ```sh
@@ -87,7 +88,7 @@ Fusion のユーザーパラメータで動くのは高さ方向と穴径など�
 - MX は `fusion/check_sink.py`（globals に `SIDE`）で、PCB と全部品をガスケットの分（0.5 / 1.0 / 1.5）沈めても、ケースにもバッテリーにも当たらないことを見る。
 
 ## mcu_cover_dxf.py
-MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/sage60_{left,right}{,_lp}_mcu_cover.dxf` に書き出す（make_left.py / make_right.py の spec の `MCU_COVER` から。mm、上から見た Fusion の XY、レイヤー 0 が外形（貫通）、`RECESS_UNDERSIDE_0.6` が裏の φ8.2×深さ0.6 の凹み（φ8×0.5 の鉄の円板。カバーは上ケースの φ6×3 磁石で留める、2026-10-24）。厚さは MX 3.0 / ロープロ 2.5。
+MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/sage60_{left,right}{,_lp}_mcu_cover.dxf` に書き出す（make_left.py / make_right.py の spec の `MCU_COVER` から。mm、上から見た Fusion の XY、レイヤー 0 が外形（貫通）、`RECESS_UNDERSIDE_0.6` が裏の φ8.2×深さ0.6 の凹み（φ8×0.5 の鉄の円板。カバーは上ケースの φ6×3 磁石で留める、2026-10-24。2026-12-30 から2か所）。厚さは MX 3.0 / ロープロ 2.5。
 
 ## oneshot/centre_hole.py / centre_reroute.py
 一回限り（2026-10-14 適用済み）。KiCad の Python（`C:/Program Files/KiCad/10.0/bin/python.exe`）で動かす。numpy と shapely はその Python 用に `kicad_site/` へ入れる（`<KiCad python> -m pip install --target kicad_site numpy shapely`）。
@@ -106,6 +107,9 @@ MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/
 
 ## oneshot/ec_ears.py
 EC 左 PCB（`pcb/ec/main`）に、上ケースへ M2 で留める耳4か所と M2 の穴6か所（H1〜H6）を入れた一回限りのスクリプト（2026-11-24 適用済み。再実行すると二重に入る）。KiCad の Python で動かし、あと `kicad-cli pcb drc --refill-zones --save-board`。耳は縁に垂直な幅8の長方形＋R4の半円（付け根 R1.5）。E1 は段差の上の辺を左へ伸ばした形、角の E3・E4 は縁から円へ直線で伸ばす（へこみ無し）。Edge.Cuts は元の線・円弧を残し、耳のまわりだけ線と円弧で描き直す。kicad-cli は起動時のフォルダ読み込みで止まることがあるので、ゾーンの塗り直しは KiCad の Python（`pcbnew.ZONE_FILLER`）でもできる。
+
+## oneshot/inner_keys.py / inner_keys_plate.py
+MX の親指内側の 2 キー（SW29・SW30 と D29・D30、配線、右の回路図のシンボル）と、左右プレートのその穴を消した一回限りのスクリプト（2026-12-30 適用済み）。外形・ネジ・ほかの配線は変えていない。前の基板とプレートも、内側の 2 か所に何も付けなければ今のケースで使える。
 
 ## oneshot/ec_right/
 EC 右 PCB（`pcb/ec/right`）を ec_main のミラー＋MX 右の手前から作った一回限りのスクリプト一式（2026-12-05 適用済み）。順番と使う Python は同じフォルダの `README.md`。

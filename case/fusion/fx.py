@@ -3,7 +3,7 @@ ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/
 SCR = os.path.join(ROOT, 'case', '')
 LP = globals().get('LP', False)          # low-profile variant: its own documents and *_lp_spec.json
 EC = globals().get('EC', False)          # EC (Topre) left: left_ec_spec.json from make_ec.py (2026-11-26)
-EC_TOP = globals().get('EC_TOP', False)  # MX case with the EC's top (2026-12-30, gasket mount): TOP_GUARD_EC, the EC board as reference; everything else is the MX build
+EC_TOP = globals().get('EC_TOP', False)  # the EC board as the reference in the MX case (stage5 and the checks); the case itself is the same one
 SFX = '_ec' if EC else '_lp' if LP else ''
 DOC = 'sage60_case'                      # one document for every variant (Fusion personal: 10 editable docs); stage0 rebuilds it
 app = adsk.core.Application.get()
@@ -222,7 +222,7 @@ def top_fillet(r, spec, name='TOP_FILLET'):
     MCU cover.  stage3, before stage4's cuts (after them the right side failed, ASM_BAD_BOUNDARY_COEDGE, 2026-11-08)"""
     m = r.bRepBodies.itemByName('MOCK_A')
     ring = _polylines(spec['TOP_WALL_OUTER'])
-    bx = [p for c in spec['TOP_MCU_OPEN'] if c[0] == 'line' for p in c[1:3]]
+    bx = [p for c in spec.get('TOP_COVER_OPEN', spec['TOP_MCU_OPEN']) if c[0] == 'line' for p in c[1:3]]
     x0, x1 = min(p[0] for p in bx), max(p[0] for p in bx); y0, y1 = min(p[1] for p in bx), max(p[1] for p in bx)
     es = []
     for e in m.edges:

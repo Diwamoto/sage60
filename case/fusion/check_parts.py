@@ -25,6 +25,7 @@ def run(_c):
                 a = tbm.copy(b)
                 if pressed: tbm.transform(a, down)
                 for cb in case:
+                    if name.startswith('PinHeader_1x03') and cb.name == 'MCU_COVER': continue      # KiCad's stand-in for the slide switch; the real one is SW_REF below
                     if not a.boundingBox.intersects(cb.boundingBox): continue
                     t = tbm.copy(a); tbm.booleanOperation(t, tbm.copy(cb), adsk.fusion.BooleanTypes.IntersectionBooleanType)
                     if t.faces.count and t.volume > 1e-6: hits[(name + (' pressed' if pressed else ''), cb.name)] += round(t.volume * 1000, 3)

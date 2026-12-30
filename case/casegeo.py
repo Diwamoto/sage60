@@ -45,8 +45,17 @@ SW_SCOOP = (14.0, 10.0, 4.0)    # finger scoop in the outer wall; 16 -> 14 (2026
 SW_OPEN_Y = SW_Y - 1.0          # opening centre 1 mm toward -y (2026-11-06, print): the real switch body ran into the wall at y -60.5
 SW_SCOOP_Y = SW_Y               # scoop centred on the switch (2026-11-07, user); was +1.0 for a 0.25 mm sliver at the MCU wall corner (y -62.7)
 SW_X_IN, SW_X_FLOOR = 190.5, 193.0   # opening starts inside the cavity (cavity wall x 191.39); scoop floor leaves 1.6 mm of wall
-MCU_RING = (166.0, -63.0, 210.0, -3.0)
-TOP_MCU_OPEN = (166.0, -63.0, 212.0, 0.0)
+# the MCU cover (2026-12-30, user: no inner keys, "all of it MCU cover", as rectangular as possible): from straight beside the key column
+# (keycap edge 170.02 + KEY_CLR) to the outer wall, from the back arc to COVER_Y0, just before the wall turns inwards.  Two depths:
+#   TOP_MCU_OPEN  the top ring cut right through (over the XIAO, the bottom case's MCU wall stands there)
+#   COVER_OPEN    the ring and the guard only lowered to mcu_cover_z (gasket slot + front ledge stay under the cover)
+COVER_X0, COVER_Y0 = 171.02, -97.0            # the cover's own edges; the openings are COVER_CLR outside
+MCU_RING = (COVER_X0 - 0.3, -63.0, 210.0, -3.0)
+TOP_MCU_OPEN = (COVER_X0 - 0.3, -63.0, 212.0, 0.0)
+COVER_OPEN = (COVER_X0 - 0.3, COVER_Y0 - 0.3, 212.0, 0.0)
+MAG_KEEP_OUT = (166.0, -63.0, 212.0, 0.0)     # the case magnets keep off this (the opening before 2026-12-30: they stay where they were)
+LEDGE_Y = COVER_Y0 + 2.5                      # the guard runs this far in under the cover's front edge and carries it
+MCU_MAG2 = (183.0, -90.5)                     # the cover's second magnet, on the ledge: 1.0 off the EC scan module's pin row (186.98, -86.82), glued (MX: the hole goes through)
 TILT_Y = -136.171
 
 def rrect(cx, cy, w, h, r):
@@ -252,7 +261,7 @@ mirror_poly = lambda p: affinity.scale(p, -1, 1, origin=(C2 / 2, 0))
 # guard: the top case covers the plate between the outermost thumb key and the MCU (as the old sage60 case did),
 # keeping KEY_CLR around every keycap; its underside floats GUARD_Z above the plate (Fusion param guard_z)
 KEYCAP, KEY_CLR, GUARD_R = 18.0, 1.0, 1.5
-GUARD_BOX = (94.0, -140.0, 200.0, MCU_RING[1])       # left: from the thumb cluster's inner end to the wall, below the MCU; the right uses the mirror
+GUARD_BOX = (94.0, -140.0, 200.0, LEDGE_Y)       # left: from the thumb cluster's inner end to the wall, up to the MCU cover + its ledge; the right uses the mirror
 GUARD_MIN = 3.0     # drop guard parts narrower than this (the strip along the wall); 3 = the R1.5 tool (2026-10-05: the 2 mm strip met the gasket slots in slivers)
 
 def keycaps(path):
@@ -291,7 +300,7 @@ def in_mcu(p):
 def cav_depth(p, side=1):
     """cavity wall height at p (left coords: side=-1 mirrors x back): from the bottom case's top there down to the floor"""
     q = Point(C2 - p.x, p.y) if side < 0 else p
-    top = MCU_COVER_Z if in_mcu(q) else -PLATE_T
+    top = MCU_COVER_Z if in_mcu(q) or LP and in_mcu(Point(q.x + 2.5, q.y)) else -PLATE_T      # LP: the corner relief just beside the MCU wall's end is as deep as the wall (2026-12-30; MX's R2 there is enough)
     return top - max(-CAV_Z, desk_z(p.y) + FLOOR_T)       # flat floor at cav_z (MX too since 2026-10-06)
 # battery (2026-10-06): MX's floor is flat at cav_z (the sockets + a thin foam sheet; the rest of the old tilted cavity is filled)
 # and only the battery (EEMB 552036, 5.5 x 20 x 36) beside the JST PH it plugs into gets a pocket down to BAT_Z.  Low profile:
@@ -404,7 +413,7 @@ def top_outer(case):
     return round_poly(unary_union([o, sharp]), WALL_OUT_R, CONCAVE_R - CLR - WALL)
 
 def mcu_cover(case, mcu_open, mag, usb, caps):
-    """the MCU cover (walnut, 2026-10-06): the top case's MCU opening out to the top case's outer face (the skirt there is
+    """the MCU cover (walnut, 2026-10-06; mcu_open = COVER_OPEN, mag = its magnets since 2026-12-30): the top case's opening out to the top case's outer face (the skirt there is
     lowered to mcu_cover_z: the cover sits on it and on the bottom case's MCU wall, its edge flush with the outer wall).
     COVER_CLR from the ring ends, the inner corner concentric with TOP_MCU_FILLET (R RING_R).  Low profile: the MCU part is
     raised to MCU_COVER_Z 4.8 (above the USB plug's overmold, +4.3), so no notch for the USB either.
@@ -416,8 +425,34 @@ def mcu_cover(case, mcu_open, mag, usb, caps):
     # (inside corners R1 for the router, 2026-10-06)
     c = c.difference(unary_union(caps).buffer(KEY_CLR, join_style=2)).buffer(1.0, quad_segs=16).buffer(-1.0, quad_segs=16)
     c = Polygon(max(getattr(c, 'geoms', [c]), key=lambda g: g.area).exterior)
-    print('MCU cover: steel disc edge to the cover edge %.2f' % (c.exterior.distance(Point(mag)) - DISC_D / 2))
+    print('MCU cover %.1f x %.1f, %.0f mm2; steel disc edge to the cover edge' % (c.bounds[2] - c.bounds[0], c.bounds[3] - c.bounds[1], c.area),
+          ['%.2f' % (c.exterior.distance(Point(m)) - DISC_D / 2) for m in mag])
     return c
+
+def square_end(hole):
+    """left: the ring ends at TOP_MCU_OPEN's side in the middle of the opening's R2 corner -> a pointed tip (0.35, machinability.py).
+    The opening runs straight on to the cut instead: a square end"""
+    x0 = TOP_MCU_OPEN[0]; y = max(c[1] for c in hole.intersection(LineString([(x0 - 2.5, -40), (x0 - 2.5, 0)])).coords)
+    out = unary_union([hole, box(x0 - 2.5, y - 1.5, x0 + 0.5, y)])
+    assert out.area - hole.area < 2.0, out.area - hole.area
+    return out
+
+def cover_tab():
+    """left: the guard's tongue under the cover that holds MCU_MAG2 (joined to the ledge)"""
+    rw = MAG_D / 2 + MAG_WALL + 0.05; x, y = MCU_MAG2
+    return unary_union([Point(x, y).buffer(rw, quad_segs=32), box(x - rw, LEDGE_Y - 1.0, x + rw, y)])
+
+def cover_seat(case, hole):
+    """left, low profile: the ledge that stands up from the ring to mcu_cover_z at the cover's front, with its fillet into the outer wall
+    (stage3 raises the wall itself with TOP_WALL's own curves, and the guard's ledge and tongue with TOP_GUARD)"""
+    to = top_outer(case); r = max(1.5, cnc_r(MCU_COVER_Z - TOP_H))
+    s = unary_union([to.difference(case.buffer(CLR, quad_segs=32)), to.difference(hole).intersection(box(150, -120, 230, LEDGE_Y + RING_R + 1.1))])
+    front = box(150, -120, 230, LEDGE_Y + 8)
+    s = unary_union([s, s.buffer(r, quad_segs=32).buffer(-r, quad_segs=32).intersection(front).intersection(to.difference(hole))])
+    # 1.0 past the outer face: stage3 clips it with TOP_WALL's own curves (a second fit of the same line was 0.003 off = an undercut),
+    # and it stops where the fillet runs into the wall for the same reason
+    s = unary_union([s, to.buffer(1.0, quad_segs=32).difference(to.buffer(-0.5))]).intersection(box(*COVER_OPEN)).intersection(box(150, -120, 230, LEDGE_Y + RING_R + 1.1 + r))
+    return Polygon(max(getattr(s, 'geoms', [s]), key=lambda g: g.area).exterior)
 
 def mcu_magnet_boss(case, cavity, cover, usb, sw, mag, side=1):
     """the MCU cover's magnet (2026-10-24): a boss on the top case's skirt reaching in over the XIAO's USB end (the bottom MCU

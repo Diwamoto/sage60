@@ -26,6 +26,7 @@ def run(_c):
     if 'MAGNETS' in spec: dims(new_sketch(r, 'MAGNETS', SHELF, spec['MAGNETS']), 'mag_d')
     MCUT = off_plane('MCU_RING_TOP', XY, 'mcu_cover_z')
     dims(new_sketch(r, 'MCU_MAG', XY, spec['MCU_MAG']), 'mag_d')       # the MCU cover's magnet (top case boss, 2026-10-24)
+    if 'MCU_MAG2' in spec: dims(new_sketch(r, 'MCU_MAG2', XY, spec['MCU_MAG2']), 'mag_d')     # the second one, on the ledge at the front (2026-12-30)
     dims(new_sketch(r, 'MCU_DISC', XY, spec['MCU_DISC']), 'disc_d')    # steel disc in the cover's underside
     new_sketch(r, 'MCU_MAG_BOSS', XY, spec['MCU_MAG_BOSS'])
     new_sketch(r, 'MCU_MAG_CUT', XY, spec['MCU_MAG_CUT'])

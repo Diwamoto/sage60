@@ -1,7 +1,7 @@
 """left case geometry -> left_spec.json (+ left_geo.png for review)"""
 import json, pickle
 from casegeo import *
-def ec_guard(*a): import ec_gasket_plate; return ec_gasket_plate.guard(*a)     # (imports make_ec, which imports make_left)
+def ec_check(*a): import ec_gasket_plate; ec_gasket_plate.check_top(*a)     # the EC goes into the same case (imports make_ec, which imports make_left)
 
 def build_left():
     plate, _ = plate_outline('left')
@@ -37,14 +37,16 @@ def build_left():
     fixed = fix_cuts({k: v[0] for k, v in slots.items()}, case.difference(cavity))      # no fins between the slots and the cavity reliefs
     slots = {k: (fixed[k], slots[k][1]) for k in slots}
     usb = unary_union([slots['USB_RECESS'][0], slots['USB_RCPT'][0]]); sw = unary_union([slots['SW_SCOOP'][0], slots['SW_OPEN'][0]])
-    mags, band = magnet_spots(case, inner, cavity, unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [mcu_open, usb, sw, Point(MAG_NOTCH).buffer(10), Point(mag_step).buffer(10)]), N_MAG - 2)
+    mags, band = magnet_spots(case, inner, cavity, unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [box(*MAG_KEEP_OUT), usb, sw, Point(MAG_NOTCH).buffer(10), Point(mag_step).buffer(10)]), N_MAG - 2)
     mags = [MAG_NOTCH, mag_step] + mags          # the notch is cut to fit the magnet post exactly
     feet = feet_spots(case)
-    cover = mcu_cover(case, mcu_open, MCU_MAG, usb, keycaps(B + 'mx/left/mx.kicad_pcb'))
+    cover_open = box(*COVER_OPEN)
+    cover = mcu_cover(case, cover_open, [MCU_MAG, MCU_MAG2], usb, keycaps(B + 'mx/left/mx.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, MCU_MAG)
     bat, jst = (None, None) if LP else (battery_pocket(), jst_pocket())
-    guard = guard_fill(inner, guard_region(inner, keycaps(B + 'mx/left/mx.kicad_pcb'), box(*GUARD_BOX)))
-    guard_ec = None if LP else ec_guard('left', inner, box(*GUARD_BOX))
+    guard = guard_fill(inner, unary_union([guard_region(inner, keycaps(B + 'mx/left/mx.kicad_pcb'), box(*GUARD_BOX)), cover_tab()]))
+    if not LP: ec_check('left', inner, guard)
+    seat = cover_seat(case, inner) if LP else None
     return locals()
 
 if __name__ == '__main__':
@@ -62,7 +64,7 @@ if __name__ == '__main__':
     to = top_outer(case); spec['TOP_WALL_OUTER'] = check('TOP_WALL_OUTER', to, tangent_joins(curves_of(to)))
     print('top wall min thickness %.2f' % to.exterior.distance(case.buffer(CLR, quad_segs=32).exterior))
     inner = G['inner']      # top ring opening; the cavity = the same + hidden CNC reliefs -> flush inner wall
-    spec['TOP_RING_INNER'] = check('TOP_RING_INNER', inner, curves_of(inner.simplify(0.005), short=0.6))
+    ring_in = square_end(inner); spec['TOP_RING_INNER'] = check('TOP_RING_INNER', ring_in, curves_of(ring_in.simplify(0.005), short=0.6))
     spec['CAVITY'] = check('CAVITY', G['cavity'], curves_of(G['cavity'].simplify(0.005), short=0.6))
     spec['GASKET_POCKET'] = sum([fit('GASKET_POCKET', p) for p in G['pockets_b']], [])
     spec['TOP_GASKET_SLOT'] = sum([fit('TOP_GASKET_SLOT', p) for p in G['pockets']], [])
@@ -70,7 +72,8 @@ if __name__ == '__main__':
     spec['TOP_MAG'] = spec['MAGNETS']
     spec['MCU_COVER'] = fit('MCU_COVER', G['cover'])
     spec['MCU_MAG'] = [('circle', MCU_MAG, MAG_D / 2)]
-    spec['MCU_DISC'] = [('circle', MCU_MAG, DISC_D / 2)]
+    spec['MCU_MAG2'] = [('circle', MCU_MAG2, MAG_D / 2)]
+    spec['MCU_DISC'] = [('circle', m, DISC_D / 2) for m in (MCU_MAG, MCU_MAG2)]
     spec['MCU_MAG_BOSS'] = fit('MCU_MAG_BOSS', G['mag_boss'])
     spec['MCU_MAG_CUT'] = fit('MCU_MAG_CUT', G['mag_cut'])
     if G['bat'] is not None: spec['BAT_POCKET'] = fit('BAT_POCKET', G['bat']); spec['JST_POCKET'] = fit('JST_POCKET', G['jst'])
@@ -83,9 +86,10 @@ if __name__ == '__main__':
     spec['_slot_z'] = {'USB_RECESS': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_h / 2 - usb_sink', 'USB_RCPT': pcbtop + ' + xiao_t + usb_h_c / 2 - usb_rcpt_h / 2 - usb_sink',
                        'SW_SCOOP': pcbtop + ' + %.2f mm' % (SW_ZC - PCB_TOP - SW_SCOOP[1] / 2), 'SW_OPEN': pcbtop + ' + %.2f mm' % (SW_ZC - PCB_TOP - SW_OPEN[1] / 2)}
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
-    if not LP: spec['TOP_GUARD_EC'] = sum([fit('TOP_GUARD_EC', g) for g in getattr(G['guard_ec'], 'geoms', [G['guard_ec']])], [])     # the EC's top case (stage3 EC_TOP)
     spec['MCU_RING'] = fit('MCU_RING', G['mcu'])
     spec['TOP_MCU_OPEN'] = fit('TOP_MCU_OPEN', G['mcu_open'])
+    spec['TOP_COVER_OPEN'] = fit('TOP_COVER_OPEN', G['cover_open'])
+    if LP: spec['COVER_SEAT'] = fit('COVER_SEAT', G['seat'])
     spec['TILT_AXIS'] = [('line', (30, TILT_Y), (220, TILT_Y))]
     spec['_rings'] = {'case': list(case.exterior.coords), 'cav': list(G['cavity'].exterior.coords)}
     json.dump(spec, open('left%s_spec.json' % SFX, 'w'))
@@ -100,6 +104,7 @@ if __name__ == '__main__':
     for p in G['pockets']: pl(p, 'brown')
     pl(G['usb'], 'orange'); pl(G['sw'], 'orange')
     for m in G['mags']: ax.add_patch(plt.Circle(m, MAG_D / 2, color='r'))
+    pl(G['cover'], 'sienna', 2); ax.add_patch(plt.Circle(MCU_MAG2, MAG_D / 2, color='m'))
     pl(G['mag_boss'], 'm'); ax.add_patch(plt.Circle(MCU_MAG, MAG_D / 2, color='m'))
     for f in G['feet']: ax.add_patch(plt.Circle(f, FOOT_D / 2, fill=False, color='gray', ls='--'))
     ax.axhline(USB_FACE_Y, color='orange', ls=':')

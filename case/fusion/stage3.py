@@ -24,7 +24,7 @@ def run(_c):
     s = r.sketches.add(XY); s.name = 'TOP_WALL'; proj_offset(s, ['clr']); draw(s, spec['TOP_WALL_OUTER'])
     # TOP_RING : outer = CASE_OUTER + clr, inner = keys opening U trackball hole
     s = r.sketches.add(XY); s.name = 'TOP_RING'; proj_offset(s, ['clr']); draw(s, spec['TOP_RING_INNER'])
-    for n in ['TOP_MCU_OPEN', 'TOP_MAG']:
+    for n in ['TOP_MCU_OPEN', 'TOP_COVER_OPEN', 'COVER_SEAT', 'TOP_MAG']:
         if n in spec: s = new_sketch(r, n, XY, spec[n])
     for c in (s.sketchCurves.sketchCircles if 'TOP_MAG' in spec else []):
         g = c.centerSketchPoint.geometry
@@ -43,7 +43,7 @@ def run(_c):
         if bodies is not None: i.participantBodies = bodies
         f = ex.add(i); f.name = name; return f
     allp = lambda n: oc(profiles(sk(n)))
-    new_sketch(r, 'TOP_GUARD', XY, spec['TOP_GUARD_EC' if EC_TOP else 'TOP_GUARD'])
+    new_sketch(r, 'TOP_GUARD', XY, spec['TOP_GUARD'])
     mocks = []
     for X in ('A',):              # case A decided 2026-10-03 (skirt down to the desk); B dropped
         f = extrude('TOP_RING_' + X, widest(sk('TOP_RING')), FO.NewBodyFeatureOperation, '-shelf_d', 'shelf_d + top_h')
@@ -65,13 +65,24 @@ def run(_c):
         extrude('TOP_WALL_A', widest(sk('TOP_WALL')), FO.JoinFeatureOperation, 'top_h', to=pl('DESK_PLANE'), bodies=[m])
         # the walnut MCU cover runs out over the skirt (2026-10-06): the skirt in the MCU opening is lowered to mcu_cover_z
         if LP:          # low profile: the MCU part stands above top_h (raised block) -> the outer wall there goes up to mcu_cover_z
-            f = extrude('TOP_MCU_BLOCK_' + X, widest(sk('TOP_WALL')), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
-            blk = f.bodies.item(0)
-            extrude('TOP_MCU_BLOCK_CLIP_' + X, sk('TOP_MCU_OPEN').profiles.item(0), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=[blk])   # flush with the ring ends (MCU_RING left 0.3 slivers)
-            ci = r.features.combineFeatures.createInput(r.bRepBodies.itemByName('MOCK_' + X), oc([blk])); ci.operation = FO.JoinFeatureOperation
+            # (2026-12-30: + the ledge at the cover's front: casegeo.cover_seat in the ring, the guard's own outline inside it)
+            f = extrude('TOP_MCU_WALL_' + X, widest(sk('TOP_WALL')), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
+            wall = [f.bodies.item(0)]
+            extrude('TOP_MCU_WALL_CLIP_' + X, sk('TOP_COVER_OPEN').profiles.item(0), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=wall)
+            f = extrude('TOP_MCU_BLOCK_' + X, sk('COVER_SEAT').profiles.item(0), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
+            blk = [f.bodies.item(0)]
+            extrude('TOP_MCU_BLOCK_CLIP_' + X, allp('TOP_WALL'), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=blk)      # flush with the outer face
+            f = extrude('TOP_LEDGE_' + X, allp('TOP_GUARD'), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
+            y0 = min(p[1] for c in spec['TOP_COVER_OPEN'] if c[0] == 'line' for p in c[1:3]) / 10
+            for b in [f.bodies.item(i) for i in range(f.bodies.count)]:      # only the guard part that reaches in under the cover
+                if b.boundingBox.maxPoint.y > y0 + 0.01: blk.append(b)
+                else: r.features.removeFeatures.add(b)
+            extrude('TOP_LEDGE_CLIP_' + X, sk('TOP_COVER_OPEN').profiles.item(0), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=blk[1:])
+            ci = r.features.combineFeatures.createInput(r.bRepBodies.itemByName('MOCK_' + X), oc(wall + blk)); ci.operation = FO.JoinFeatureOperation
             r.features.combineFeatures.add(ci).name = 'TOP_MCU_BLOCK_JOIN_' + X
         else:
-            extrude('TOP_MCU_SKIRT_' + X, sk('TOP_MCU_OPEN').profiles.item(0), FO.CutFeatureOperation, 'mcu_cover_z', 'top_h - mcu_cover_z + 1 mm', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
+            # the ring and the guard's ledge too, as far as the cover reaches (2026-12-30)
+            extrude('TOP_MCU_SKIRT_' + X, sk('TOP_COVER_OPEN' if 'TOP_COVER_OPEN' in spec else 'TOP_MCU_OPEN').profiles.item(0), FO.CutFeatureOperation, 'mcu_cover_z', 'top_h - mcu_cover_z + 1 mm', bodies=[r.bRepBodies.itemByName('MOCK_' + X)])
         m = r.bRepBodies.itemByName('MOCK_' + X)
         # CNC: the ring ends at the MCU opening meet the skirt in concave corners -> R inner_r (the bottom MCU block is rounded to match)
         bx = [p for c in spec['TOP_MCU_OPEN'] if c[0] == 'line' for p in c[1:3]]
@@ -85,6 +96,10 @@ def run(_c):
         thru = up.itemByName('mcu_mag_floor').value < 1e-6       # LP: through the boss (glued)
         extrude('MCU_MAG_' + X, allp('MCU_MAG'), FO.CutFeatureOperation, 'mcu_cover_z', '-( mcu_mag_h + 1 mm )' if thru else '-mcu_mag_h', bodies=[m])
         m = r.bRepBodies.itemByName('MOCK_' + X)
+        if 'MCU_MAG2' in spec:      # the cover's second magnet, in the ledge: through and glued where the ledge is thinner than the hole (MX: 2.9, the plate is right below)
+            thin = up.itemByName('mcu_cover_z').value - up.itemByName('guard_z').value < up.itemByName('mcu_mag_h').value + 0.05
+            extrude('MCU_MAG2_' + X, allp('MCU_MAG2'), FO.CutFeatureOperation, 'mcu_cover_z', '-( mcu_mag_h + 1 mm )' if thin else '-mcu_mag_h', bodies=[m])
+            m = r.bRepBodies.itemByName('MOCK_' + X)
         slot_cuts(r, spec, [m], '_' + X, ('USB_RECESS', 'SW_SCOOP'))      # USB / switch: notches open at the top through the skirt
         top_fillet(r, spec)                                             # right too: before stage4's cuts, which leave its lowered front sharp
     # MCU cover (walnut, cut from mcu_cover_dxf.py's DXF): on the MCU wall and the lowered skirt
