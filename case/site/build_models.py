@@ -14,9 +14,8 @@ PCBS = {'left': 'mx/left/mx.kicad_pcb', 'right': 'mx/right/mx_right.kicad_pcb'}
 # rim above the plate, keycap (bottom, top, height), PCB top, as in pcb_step.py / fusion/keycap.py / stage0.py
 V = {'mx': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.0, stl='tb_placed.stl', cover=(3.9, 3.0), sw_top=(11.0, 11.0), sw_h=5.5),
      'lp': dict(sfx='_lp', rim=3.3, cap=(18.0, (15.5, 15.5), 3.5), pcb=-2.2, stl='tb_placed_lp.stl', cover=(4.8, 2.5), sw_top=(13.0, 13.0), sw_h=2.8),
-     # EC (Topre, left only, make_ec.py): PCB top -5.96 (pcb_gap 4.76), Topre housings as boxes 14.6 x 14 below the plate
-     'ec': dict(sfx='_ec', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0), sw_top=(13.0, 13.0), sw_h=4.0, sides=('left',))}
-EC_PCB = 'ec/main/ec.kicad_pcb'
+     # EC (Topre, ec_gasket_plate.py): PCB top -5.96 (pcb_gap 4.76), Topre housings as boxes 14.6 x 14 below the plate
+     'ec': dict(sfx='_ec_gasket', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0), sw_top=(13.0, 13.0), sw_h=4.0)}
 BALL_R = 17.0
 # GPL-3.0 mesh: not copied into site/models, the page fetches it from the fork (pinned in trackball/README.md) and moves it
 TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md', encoding='utf-8').read(), re.M)[1] + '/trackballcase_low.stl'
@@ -57,12 +56,6 @@ def keys(path, fp='Hotswap', shift=(0, 0)):
     for m in re.finditer(r'\(footprint "[^"]*' + fp + r'[^"]*"(.*?)\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', txt, re.S):
         out.append((float(m[2]) + shift[0], -float(m[3]) + shift[1], float(m[4] or 0)))
     return out
-
-def spec_poly(spec, key):
-    """plan polygon from a spec curve list (one closed loop of lines / arcs)"""
-    segs = json.load(open(HERE + '/../' + spec))[key]
-    lines = [LineString(np.round(arcpts(g[1], g[2], g[3], 8) if g[0] == 'arc' else g[1:], 2)) for g in segs if g[0] in ('line', 'arc')]
-    return max(polygonize(unary_union(lines)), key=lambda p: p.area)
 
 def rrect(w, d, r, n=5):
     pts = []
@@ -115,19 +108,17 @@ man = json.load(open(OUT + 'manifest.json')) if ONLY else {'parts': {}}
 for vk, c in V.items():
     if ONLY and vk not in ONLY: continue
     for side, sk in (('left', 'L'), ('right', 'R')):
-        if side not in c.get('sides', ('left', 'right')): continue
         s = c['sfx']
-        if vk == 'ec':      # plate / PCB / keys of the EC board, moved into the MX left frame the case is drawn in
-            spec = '%s%s_spec.json' % (side, s); sh = json.load(open(HERE + '/../' + spec))['_ec_shift']
-            plate = spec_poly(spec, 'PLATE_SURFACE').difference(unary_union([shapely.geometry.Point(h[1]).buffer(h[2], 32) for h in json.load(open(HERE + '/../' + spec)).get('PLATE_HOLE', [])]))
-            plate = plate.difference(spec_poly(spec, 'PLATE_WINDOW'))      # the scan module's window (E6's hole in it)
-            ks = keys(EC_PCB, 'ecs_pad', sh)
+        if vk == 'ec':      # the MX's bottom and cover, its own top, plate and PCB (moved into the MX frame)
+            import ec_gasket_plate as EG
+            path, sh = EG.EC[side][:2]; G = EG.build(side); ks = keys(os.path.relpath(path, B), 'ecs_pad', sh)
+            assert len(ks) == EG.EC[side][3], (side, len(ks))
             parts = {
-                'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),
+                'bottom': tris_3mf(P + 'case_print/sage60_%s_bottom.3mf' % side),
                 'top': tris_3mf(P + 'case_print/sage60_%s%s_top.3mf' % (side, s)),
-                'cover': cover(spec, *c['cover']),
-                'plate': extrude(plate, 1.2) - [0, 0, 1.2],
-                'pcb': extrude(shapely.affinity.translate(outline(B + EC_PCB)[0], *sh), 1.6) + [0, 0, c['pcb'] - 1.6],
+                'cover': cover('%s_spec.json' % side, *c['cover']),
+                'plate': extrude(G['plate'], 1.2) - [0, 0, 1.2],
+                'pcb': extrude(shapely.affinity.translate(outline(path)[0], *sh), 1.6) + [0, 0, c['pcb'] - 1.6],
                 'caps': caps(ks, c['cap'], c['rim']),
                 # ponytail: Topre housing = boxes (above the plate, and 14.6 x 14 down to the PCB)
                 'sw': np.vstack([caps(ks, (15.6, c['sw_top'], c['sw_h']), 0), caps(ks, (14.3, (14.3, 14.3), -c['pcb']), c['pcb'])])}
@@ -150,7 +141,7 @@ for vk, c in V.items():
         for k, t in parts.items():
             f = '%s_%s_%s.txt' % (vk, side, k)
             open(OUT + f, 'wb').write(base64.b64encode(np.asarray(t, dtype='<f4').tobytes())); info['parts'][k] = f
-        if side == 'right' and vk == 'mx':     # (2026-11-16) cup drawn from scratch (trackball/tb_collar.py, D3), no GPL mesh
+        if side == 'right' and vk != 'lp':     # (2026-11-16) cup drawn from scratch (trackball/tb_collar.py, D3), no GPL mesh
             from tb import TBX, TBY
             info['parts']['tb'] = 'mx_right_tb.txt'      # written coarse by TB_SEG=96 trackball/tb_collar.py
             info['ball'] = [round(TBX, 2), round(TBY, 2), 7.96, BALL_R]
@@ -162,5 +153,5 @@ for vk, c in V.items():
             info['tb'] = {'url': TB_URL, 'at': at.tolist()}
             info['ball'] = [round(TBX, 2), round(TBY, 2), ball_z(placed), BALL_R]
         man['parts'][vk + sk] = info
-        print(vk, side, {k: len(v) for k, v in parts.items()}, len(keys(PCBS[side])), info['n'], info.get('ball'), info['bbox'])
+        print(vk, side, {k: len(v) for k, v in parts.items()}, info['n'], info.get('ball'), info['bbox'])
 json.dump(man, open(OUT + 'manifest.json', 'w'))

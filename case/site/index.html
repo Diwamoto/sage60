@@ -121,7 +121,7 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
   <button type="button" data-v="ec">EC</button>
  </div>
  <span class="hint">ドラッグで回転</span>
- <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中で、左手側だけです。PCB・ハウジング・キーキャップは簡易形状です。</p>
+ <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。PCB・ハウジング・キーキャップは簡易形状です。</p>
  <a class="tov" href="#viewer" data-go="viewer" hidden>ビュアーで見る</a>
 </div>
 <div id="viewer" hidden><a class="back" href="#home" data-go="home">← ギャラリーに戻る</a></div>
@@ -291,12 +291,11 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
 
   <section data-view="explode" id="docs-ec" data-toc="EC（東プレ）">
    <h2>EC（東プレ）</h2>
-   <p>東プレのスイッチを移植する版で、設計中です（左手側だけ）。右上のボタンで切り替えられます。外形は MX 左の外形を 2.6 mm 外へ広げたもので、それ以外もなるべく MX と同じにしています。</p>
+   <p>東プレのスイッチを移植する版で、設計中です。右上のボタンで切り替えられます。下ケースと MCU カバーは MX と同じもので、PCB・プレート・上ケースが専用です。</p>
    <ul>
-    <li>PCB は上ケースのボスに M2 で留めます（耳 4 か所と PCB の中 2 か所）。東プレのハウジングはプレートを通って PCB に乗るので、プレートと PCB の間隔はハウジングで決まります。</li>
-    <li>プレートは MX 左と同じ外形で、ガスケットはタブの上だけに置きます。下はガスケット無しで、0.5 mm 浮かせます。</li>
-    <li>下ケースは磁石で付く受け皿です。磁石は各ネジの真下にあり、ネジ頭の鉄のワッシャを吸います。耳の所は下ケースの壁を外まで切り欠き、上ケースの壁で覆います。</li>
-    <li>プレート上面から PCB 上面までは 5.96 mm（鋼 1.2 mm のプレート＋3/16 インチのスペーサー、<a href="https://github.com/tomsmalley/custom-topre-guide">custom-topre-guide</a>）。実測していないので、試作で確かめます。</li>
+    <li>プレートに M2 のタップを片側 11 か所切り、PCB を裏からネジで留めます。一体になったプレートと PCB を、MX と同じようにタブの所でガスケットに挟みます。</li>
+    <li>内側の列の 2 キーの場所に読み取りモジュールが載り、上ケースがその上を覆います。</li>
+    <li>プレート上面から PCB 上面までは 5.96 mm（1.2 mm のプレート＋3/16 インチのスペーサー、<a href="https://github.com/tomsmalley/custom-topre-guide">custom-topre-guide</a>）。実測していないので、試作で確かめます。</li>
    </ul>
   </section>
 
@@ -435,7 +434,7 @@ async function stlPositions({url, at}){
 async function loadVariant(v){
  const out = {};
  for (const [side, k] of [['left','L'],['right','R']]){
-  const info = man.parts[v+k]; if (!info) continue;   // EC: left only
+  const info = man.parts[v+k]; if (!info) continue;
   const H = new THREE.Group(), T = new THREE.Group(), meshes = {};
   H.add(T);
   const add = (part, pos) => {
