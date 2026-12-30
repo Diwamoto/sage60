@@ -208,11 +208,12 @@ def build_right():
     keep = unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [mirror_poly(box(*MAG_KEEP_OUT)), usb, sw, access_cut.buffer(1.0), tbhole.buffer(1.0), pocket.buffer(1.0), post.buffer(10), Point(mag_b).buffer(10)])
     mags, band = magnet_spots(case, opening, cavity, keep, N_MAG - 2, fixed=[MAG_A2, mag_b])   # (2026-10-28: the hull's new front corner drew one away from the back left)
     mags = [MAG_A2, mag_b] + mags
-    guard = guard_fill(keyhole, unary_union([guard_region(keyhole, keycaps(B + 'mx/right/mx_right.kicad_pcb'), mirror_poly(box(*GUARD_BOX)).difference(unary_union([tbhole, access]).buffer(3.0))), mirror_poly(cover_tab())]))
+    guard = guard_fill(keyhole, guard_region(keyhole, keycaps(B + 'mx/right/mx_right.kicad_pcb'), mirror_poly(guard_box()).difference(unary_union([tbhole, access]).buffer(3.0))))
+    guard = guard_sink(guard, keyhole, (C2 - MAG_NOTCH[0], MAG_NOTCH[1]))
     if not LP: ec_check('right', keyhole, guard)
-    seat = mirror_poly(cover_seat(mirror_poly(case), mirror_poly(opening))) if LP else None
-    cover_open = mirror_poly(L['cover_open'])
-    cover = mcu_cover(case, cover_open, [mcu_mag, mcu_mag2], usb, keycaps(B + 'mx/right/mx_right.kicad_pcb'))
+    seat = mirror_poly(cover_seat(mirror_poly(case), mirror_poly(opening), mirror_poly(guard))) if LP else None
+    copen = mirror_poly(L['copen'])
+    cover = mcu_cover(case, copen, [mcu_mag, mcu_mag2], usb, keycaps(B + 'mx/right/mx_right.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, mcu_mag, side=-1)
     bat, jst = (None, None) if LP else (mirror_poly(L['bat']), mirror_poly(L['jst']))
     cb = unary_union([Point(p).buffer(TB_CB_D / 2 + 1.5) for p in TB_SCREWS])
@@ -233,8 +234,9 @@ if __name__ == '__main__':
     to = top_outer(G['case']); spec['TOP_WALL_OUTER'] = check('TOP_WALL_OUTER', to, tangent_joins(curves_of(to)))
     print('top wall min thickness %.2f' % to.exterior.distance(G['case'].buffer(CLR, quad_segs=32).exterior))
     spec['CAVITY'] = fit('CAVITY', G['cavity'])
+    # 0.8: the round of the MAG_NOTCH post as arcs, not 0.7 mm chords (the ledge's R runs out along it: slivers)
     ring_in = mirror_poly(square_end(mirror_poly(G['opening'])))
-    spec['TOP_RING_INNER'] = sum([fit('TOP_RING_INNER', g) for g in getattr(ring_in, 'geoms', [ring_in])], [])
+    spec['TOP_RING_INNER'] = sum([fit('TOP_RING_INNER', g, first=((0.005, 0.8),)) for g in getattr(ring_in, 'geoms', [ring_in])], [])
     spec['TB_POCKET'] = fit('TB_POCKET', G['pocket'], 0.15)
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
     if LP: spec['COVER_SEAT'] = fit('COVER_SEAT', G['seat'])

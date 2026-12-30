@@ -65,19 +65,13 @@ def run(_c):
         extrude('TOP_WALL_A', widest(sk('TOP_WALL')), FO.JoinFeatureOperation, 'top_h', to=pl('DESK_PLANE'), bodies=[m])
         # the walnut MCU cover runs out over the skirt (2026-10-06): the skirt in the MCU opening is lowered to mcu_cover_z
         if LP:          # low profile: the MCU part stands above top_h (raised block) -> the outer wall there goes up to mcu_cover_z
-            # (2026-12-30: + the ledge at the cover's front: casegeo.cover_seat in the ring, the guard's own outline inside it)
+            # (2026-12-30: + the ledge at the cover's front, ring and guard in one outline: casegeo.cover_seat)
             f = extrude('TOP_MCU_WALL_' + X, widest(sk('TOP_WALL')), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
             wall = [f.bodies.item(0)]
             extrude('TOP_MCU_WALL_CLIP_' + X, sk('TOP_COVER_OPEN').profiles.item(0), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=wall)
             f = extrude('TOP_MCU_BLOCK_' + X, sk('COVER_SEAT').profiles.item(0), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
             blk = [f.bodies.item(0)]
             extrude('TOP_MCU_BLOCK_CLIP_' + X, allp('TOP_WALL'), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=blk)      # flush with the outer face
-            f = extrude('TOP_LEDGE_' + X, allp('TOP_GUARD'), FO.NewBodyFeatureOperation, 'top_h', 'mcu_cover_z - top_h')
-            y0 = min(p[1] for c in spec['TOP_COVER_OPEN'] if c[0] == 'line' for p in c[1:3]) / 10
-            for b in [f.bodies.item(i) for i in range(f.bodies.count)]:      # only the guard part that reaches in under the cover
-                if b.boundingBox.maxPoint.y > y0 + 0.01: blk.append(b)
-                else: r.features.removeFeatures.add(b)
-            extrude('TOP_LEDGE_CLIP_' + X, sk('TOP_COVER_OPEN').profiles.item(0), FO.IntersectFeatureOperation, 'top_h', 'mcu_cover_z - top_h', bodies=blk[1:])
             ci = r.features.combineFeatures.createInput(r.bRepBodies.itemByName('MOCK_' + X), oc(wall + blk)); ci.operation = FO.JoinFeatureOperation
             r.features.combineFeatures.add(ci).name = 'TOP_MCU_BLOCK_JOIN_' + X
         else:

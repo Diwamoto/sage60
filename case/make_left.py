@@ -40,13 +40,14 @@ def build_left():
     mags, band = magnet_spots(case, inner, cavity, unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [box(*MAG_KEEP_OUT), usb, sw, Point(MAG_NOTCH).buffer(10), Point(mag_step).buffer(10)]), N_MAG - 2)
     mags = [MAG_NOTCH, mag_step] + mags          # the notch is cut to fit the magnet post exactly
     feet = feet_spots(case)
-    cover_open = box(*COVER_OPEN)
-    cover = mcu_cover(case, cover_open, [MCU_MAG, MCU_MAG2], usb, keycaps(B + 'mx/left/mx.kicad_pcb'))
+    copen = cover_open()
+    cover = mcu_cover(case, copen, [MCU_MAG, MCU_MAG2], usb, keycaps(B + 'mx/left/mx.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, MCU_MAG)
     bat, jst = (None, None) if LP else (battery_pocket(), jst_pocket())
-    guard = guard_fill(inner, unary_union([guard_region(inner, keycaps(B + 'mx/left/mx.kicad_pcb'), box(*GUARD_BOX)), cover_tab()]))
+    guard = guard_fill(inner, guard_region(inner, keycaps(B + 'mx/left/mx.kicad_pcb'), guard_box()))
+    guard = guard_sink(guard, inner, MAG_NOTCH)
     if not LP: ec_check('left', inner, guard)
-    seat = cover_seat(case, inner) if LP else None
+    seat = cover_seat(case, inner, guard) if LP else None
     return locals()
 
 if __name__ == '__main__':
@@ -64,7 +65,7 @@ if __name__ == '__main__':
     to = top_outer(case); spec['TOP_WALL_OUTER'] = check('TOP_WALL_OUTER', to, tangent_joins(curves_of(to)))
     print('top wall min thickness %.2f' % to.exterior.distance(case.buffer(CLR, quad_segs=32).exterior))
     inner = G['inner']      # top ring opening; the cavity = the same + hidden CNC reliefs -> flush inner wall
-    ring_in = square_end(inner); spec['TOP_RING_INNER'] = check('TOP_RING_INNER', ring_in, curves_of(ring_in.simplify(0.005), short=0.6))
+    ring_in = square_end(inner); spec['TOP_RING_INNER'] = check('TOP_RING_INNER', ring_in, curves_of(ring_in.simplify(0.005), short=0.8 if LP else 0.6))      # LP 0.8: see make_right's TOP_RING_INNER
     spec['CAVITY'] = check('CAVITY', G['cavity'], curves_of(G['cavity'].simplify(0.005), short=0.6))
     spec['GASKET_POCKET'] = sum([fit('GASKET_POCKET', p) for p in G['pockets_b']], [])
     spec['TOP_GASKET_SLOT'] = sum([fit('TOP_GASKET_SLOT', p) for p in G['pockets']], [])
@@ -88,7 +89,7 @@ if __name__ == '__main__':
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
     spec['MCU_RING'] = fit('MCU_RING', G['mcu'])
     spec['TOP_MCU_OPEN'] = fit('TOP_MCU_OPEN', G['mcu_open'])
-    spec['TOP_COVER_OPEN'] = fit('TOP_COVER_OPEN', G['cover_open'])
+    spec['TOP_COVER_OPEN'] = fit('TOP_COVER_OPEN', G['copen'])
     if LP: spec['COVER_SEAT'] = fit('COVER_SEAT', G['seat'])
     spec['TILT_AXIS'] = [('line', (30, TILT_Y), (220, TILT_Y))]
     spec['_rings'] = {'case': list(case.exterior.coords), 'cav': list(G['cavity'].exterior.coords)}
