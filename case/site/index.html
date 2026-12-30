@@ -37,6 +37,7 @@ nav a[aria-current=page]{color:var(--ink);font-weight:500}
 #viewer{position:fixed;inset:0;z-index:20;background:var(--bg)}
 #viewer #stage{touch-action:none}
 .back{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:6px 16px;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border-radius:99px;text-decoration:none;font-size:.85rem}
+#viewer .evnote{top:calc(max(14px,env(safe-area-inset-top,0px)) + 48px)}
 #fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
 
 .story{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -99,12 +100,18 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
  article{padding:32px max(20px,env(safe-area-inset-right,0px)) 80px max(20px,env(safe-area-inset-left,0px))}
 }
 @media (max-width:760px){
- .story{display:block}
- .pin{height:44vh;min-height:0;z-index:3}
+ /* the model fills the screen and the text scrolls over it as cards; svh: the canvas must not resize when the address bar hides */
+ .story{background:var(--bg)}
+ .pin{height:calc(100vh - var(--nav));height:calc(100svh - var(--nav));min-height:0}
  .pin::after{display:none}
- .steps{position:relative;background:var(--bg2);padding-block:8px}
- .step,.step:first-child,.step:last-child{min-height:0;padding-block:44px;padding-top:44px;max-width:none;margin:0}
+ .step,.step:last-child{min-height:0;max-width:none;margin:0 0 68vh;padding:22px 20px;background:rgba(244,245,246,.88);backdrop-filter:blur(14px);border-radius:16px}
+ .step:first-child{min-height:calc(100vh - var(--nav));min-height:calc(100svh - var(--nav));max-width:none;margin:0;padding:5vh 0 0;background:none;backdrop-filter:none}
+ .step:last-child{margin-bottom:24vh}
  .hint{display:none}
+ .tov{left:max(16px,env(safe-area-inset-left,0px));transform:none}
+ #homePin .evnote{top:auto;bottom:66px;max-width:calc(100% - 32px)}
+ .docpin{position:static;height:44vh}
+ .wide{display:none}
 }
 </style>
 
@@ -121,7 +128,7 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
   <button type="button" data-v="ec">EC</button>
  </div>
  <span class="hint">ドラッグで回転</span>
- <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。PCB・ハウジング・キーキャップは簡易形状です。</p>
+ <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。PCB・キーキャップは簡易形状です。</p>
  <a class="tov" href="#viewer" data-go="viewer" hidden>ビュアーで見る</a>
 </div>
 <div id="viewer" hidden><a class="back" href="#home" data-go="home">← ギャラリーに戻る</a></div>
@@ -193,7 +200,7 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
  <article id="art">
   <section data-view="hero" id="docs-overview" data-toc="概要">
    <h1>Docs</h1>
-   <p>sage60 のケースが、なぜこの形なのかをまとめた設計資料です。右の 3D モデルは、読んでいる章に合わせて動きます。寸法は MX 版の値で、ロープロ版の値は「MX とロープロ」にまとめています。</p>
+   <p>sage60 のケースが、なぜこの形なのかをまとめた設計資料です。<span class="wide">右の 3D モデルは、読んでいる章に合わせて動きます。</span>寸法は MX 版の値で、ロープロ版の値は「MX とロープロ」にまとめています。</p>
    <p class="note">座標はプレート上面を z = 0 とし、単位は mm です。数値の正はリポジトリの <code>case/casegeo.py</code> と <code>case/fusion/stage0.py</code> です。キーキャップは形を確かめるための簡易形状です。</p>
   </section>
 
@@ -421,7 +428,7 @@ function resize(){
  const b = $('#stage').getBoundingClientRect(); if (!b.width || !b.height) return;
  renderer.setSize(b.width, b.height, false); cam.aspect = b.width/b.height;
  // on the home page text sits on the left, so the model moves right of centre
- if (b.width > 760 && !$('#home').hidden) cam.setViewOffset(b.width, b.height, -b.width*.15, 0, b.width, b.height); else cam.clearViewOffset();
+ if (b.width > 760 && $('#homePin').contains(st)) cam.setViewOffset(b.width, b.height, -b.width*.15, 0, b.width, b.height); else cam.clearViewOffset();
  cam.updateProjectionMatrix(); dirty = true;
 }
 async function stlPositions({url, at}){
@@ -480,6 +487,7 @@ function layout(){
   if (part === 'ball') m.position.z = m.userData.z0 + lift; else m.position.z = lift;
  }
 }
+const phone = matchMedia('(max-width:760px)');
 const C2 = 245.84;
 function viewOf(n){
  const V = VIEWS[n], hs = halves[S.variant];
@@ -499,15 +507,17 @@ function frame(){
  const go = (n, to) => { const d = to - S[n]; if (Math.abs(d) > 1e-3){ S[n] += d*k; dirty = true; } else S[n] = to; };
  go('lx', V.f==='R' ? -520 : V.f==='L' ? 0 : -84); go('rx', V.f==='L' ? 520 : V.f==='R' ? 0 : 84); go('rot', V.f==='both'?1:0);
  go('ex', V.ex||0); go('az', V.az); go('el', V.el); go('d', V.d);
+ go('fit', V.f==='both' ? 3.8 : 2.4); // portrait screens: step back until the width fits
+ go('up', phone.matches && S.view!=='hero' && $('#homePin').contains(st) ? .06 : 0); // phones: the card comes in from below, so the model sits higher
  if (!dirty || !halves[S.variant]) return;
  layout();
  const t = targetOf(V); go('tx', t.x); go('ty', t.y); go('tz', t.z);
  if (S.first){ S.tx=t.x; S.ty=t.y; S.tz=t.z; S.first=false; }
- const d = (S.uz||1)*S.d*Math.min(2.2, Math.max(1, 1.75/cam.aspect));
+ const d = (S.uz||1)*S.d*Math.min(S.fit, Math.max(1, 1.75/cam.aspect));
  const a = (S.az+S.ua)*RAD, e = Math.max(-80*RAD, Math.min(82*RAD, (S.el+S.ue)*RAD));
  cam.position.set(S.tx + d*Math.sin(a)*Math.cos(e), S.ty - d*Math.cos(a)*Math.cos(e), S.tz + d*Math.sin(e));
  cam.lookAt(S.tx,S.ty,S.tz);
- if (S.px || S.py) cam.position.add(new THREE.Vector3(S.px*d, S.py*d, 0).applyQuaternion(cam.quaternion));
+ if (S.px || S.py || S.up) cam.position.add(new THREE.Vector3((S.px||0)*d, ((S.py||0)-S.up)*d, 0).applyQuaternion(cam.quaternion));
  scene.getObjectByName('ground').visible = cam.position.z > 0;
  renderer.render(scene, cam);
  dirty = false;
@@ -575,7 +585,7 @@ $('#toc').innerHTML = $$('#art section').map(s => (s.dataset.group ? `<b>${s.dat
 const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){
  setView(e.target.dataset.view);
  for (const a of $$('.toc a')) a.classList.toggle('on', a.dataset.t === e.target.id);
-}}, {rootMargin:'-46% 0px -46% 0px'});
+}}, {rootMargin: phone.matches ? '-80% 0px -12% 0px' : '-46% 0px -46% 0px'});
 $$('[data-view]').forEach(s => io.observe(s));
 
 // section stack, drawn to scale from the Z values in stage0.py
