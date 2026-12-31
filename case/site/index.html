@@ -128,7 +128,7 @@ pre{font:400 .78rem/1.7 var(--mono);background:#e9ebed;padding:14px;overflow-x:a
   <button type="button" data-v="ec">EC</button>
  </div>
  <span class="hint">ドラッグで回転</span>
- <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。PCB・キーキャップは簡易形状です。</p>
+ <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。PCB・ラバードーム・キーキャップは簡易形状です。</p>
  <a class="tov" href="#viewer" data-go="viewer" hidden>ビュアーで見る</a>
 </div>
 <div id="viewer" hidden><a class="back" href="#home" data-go="home">← ギャラリーに戻る</a></div>
@@ -361,7 +361,7 @@ SAGE60_LP=1 ./venv/bin/python make_left.py &amp;&amp; SAGE60_LP=1 ./venv/bin/pyt
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const CX = 122.92, CY = -75, RAD = Math.PI / 180;
 // how far each part lifts when exploded, mm
-const LIFT = {bottom:0, tb:32, ball:70, pcb:26, plate:52, sw:52, top:90, cover:124, caps:150, tent:0};
+const LIFT = {bottom:0, tb:32, ball:70, pcb:26, dome:37, plate:52, sw:52, top:90, cover:124, caps:150, tent:0};
 // views: focus half (both / L / R), target (production coords of that half, or scene coords for both), azimuth, elevation, distance, explode, hidden parts
 const VIEWS = {
  hero:   {f:'both', t:[0,-4,0],      az:-12, el:46, d:620},
@@ -372,10 +372,10 @@ const VIEWS = {
  cover:  {f:'L', t:[140,-30,2],       az:205, el:32, d:300},
  under:  {f:'L', t:[122,-75,-8],      az:18,  el:-48, d:640},
  stack:  {f:'L', t:[122,-75,0],       az:-30, el:32, d:330, hide:['caps','top','cover','sw']},
- open:   {f:'R', t:[122,-75,-5],      az:-16, el:58, d:340, hide:['caps','top','cover','plate','sw','pcb','tb','ball']},
- floor:  {f:'L', t:[122,-75,-8],      az:12,  el:62, d:320, hide:['caps','top','cover','plate','sw','pcb']},
+ open:   {f:'R', t:[122,-75,-5],      az:-16, el:58, d:340, hide:['caps','top','cover','plate','sw','dome','pcb','tb','ball']},
+ floor:  {f:'L', t:[122,-75,-8],      az:12,  el:62, d:320, hide:['caps','top','cover','plate','sw','dome','pcb']},
  switch: {f:'L', t:[190,-52,-2],      az:68,  el:20, d:170},
- ballopen:{f:'R',t:[150,-118,0],      az:40,  el:42, d:240, hide:['top','caps','cover','plate','sw','ball']},
+ ballopen:{f:'R',t:[150,-118,0],      az:40,  el:42, d:240, hide:['top','caps','cover','plate','sw','dome','ball']},
  compare:{f:'R', t:[105,-78,0],       az:-62, el:16, d:420},
  tent:   {f:'both', t:[0,0,22],      az:-14, el:12, d:700, tent:1},
 };
@@ -415,6 +415,7 @@ function initGL(){
   plate:new THREE.MeshStandardMaterial({color:0xd4a437, metalness:.9, roughness:.32, envMapIntensity:.7, side:THREE.DoubleSide}),
   pcb:new THREE.MeshStandardMaterial({color:0x0b0c0d, roughness:.55, envMapIntensity:.06}),
   sw:new THREE.MeshStandardMaterial({color:0x101113, roughness:.5, envMapIntensity:.25}),
+  dome:new THREE.MeshStandardMaterial({color:0x7d8288, roughness:.85, envMapIntensity:.2}),
   caps:new THREE.MeshStandardMaterial({color:0x121315, roughness:.58, envMapIntensity:.35}),
   tb:new THREE.MeshStandardMaterial({color:0x1b1c1f, roughness:.55, envMapIntensity:.2, side:THREE.DoubleSide}),
   tent:new THREE.MeshStandardMaterial({color:0x3a3d42, roughness:.7, envMapIntensity:.15, side:THREE.DoubleSide}),

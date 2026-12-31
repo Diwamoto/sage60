@@ -123,7 +123,8 @@ for vk, c in V.items():
                 'plate': extrude(G['plate'], 1.2) - [0, 0, 1.2],
                 'pcb': extrude(shapely.affinity.translate(outline(path)[0], *sh), 1.6) + [0, 0, c['pcb'] - 1.6],
                 'caps': caps(ks, c['cap'], c['rim']),
-                'sw': place(ks, load(HERE + '/../models/ec_switch.stl'), 0)}
+                'sw': place(ks, load(HERE + '/../models/ec_switch.stl'), 0),
+                'dome': place(ks, load(HERE + '/../models/ec_dome.stl'), c['pcb'])}      # ec_dome.py: looks only, not measured
         else: parts = {
             'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),
             'top': tris_3mf(P + 'case_print/sage60_%s%s_top.3mf' % (side, s)),

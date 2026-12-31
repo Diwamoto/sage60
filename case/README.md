@@ -53,6 +53,7 @@ EC の基板・部品との干渉を見るときだけ、Fusion の exec の glo
 - 基板モデルは `pcb_step.py left_ec right_ec`（EC の座標のまま出し、stage5 が MX の座標へずらす）。
 - 検査も同じ（`check.py`・`check_parts.py`・`check_sink.py`・`machinability.py` に `EC_TOP`）。右の `check_sink` は J2（JST SH、付けない）だけが床に当たる。それ以外は 0。stage6 の J1 のヘッダは EC には無い（ケーブル）。
 - スイッチの形は Fusion の `ec-switch`（自作のハウジング＋MX 軸スライダー、読み取り専用で保管）。`fusion/ec_switch.py` が `models/ec_switch.{step,stl}` に書き出し、stage5 とサイトのモデルが使う。つばの縦は 18.5 で、ネジ位置の計算（`ec_gasket_plate.py`、18.2）より大きい。18.5 が正しいと M2 の軸とハウジングの隙間は 0（軸心から 0.99）なので、プレート発注前に実物を測る。
+- ラバードームは公開データが見つからず、`ec_dome.py` で起こした見た目用（`models/ec_dome.stl`、サイトの EC モデルに使う）。高さ 7.82 は基板上面〜`ec-switch` のスライダー下面。裾は正方形のシート（18.3 角 × 0.86）で、縁をハウジングの下端が基板へ押さえる（0.86 は `ec-switch` の下端と基板の隙間）。円錐と肉厚は目分量。実物を測ったら先頭の定数を直して `ec_dome.py` → `site/build_models.py ec`。成形の型には使えない。
 - `export_3mf.py` と `export_step.py` は stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
 
 ## プレートの3MF（試作プリント用）
