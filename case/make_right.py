@@ -2,6 +2,7 @@
 import json, pickle, struct, math, sys, os
 import manifold3d as mf
 from casegeo import *
+def ec_check(*a): import ec_gasket_plate; ec_gasket_plate.check_top(*a)     # the EC goes into the same case (imports make_ec, which imports make_left)
 from shapely.geometry import MultiPolygon
 from make_left import build_left
 from tb import tb_tris, footprint, TBX, TBY
@@ -203,12 +204,16 @@ def build_right():
     j1_relief = box(158.94 - CLR, -122.395 - 8.89 - CLR, 166.64 + 0.25 + CLR, -122.395 + 8.89 + CLR).buffer(-1.0).buffer(1.0, quad_segs=16)
     # MCU / USB / switch: mirrored from the left
     usb = mirror_poly(L['usb']); sw = mirror_poly(L['sw']); mcu = mirror_poly(L['mcu']); mcu_open = mirror_poly(L['mcu_open'])
-    mcu_mag = (C2 - MCU_MAG[0], MCU_MAG[1])
-    keep = unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [mcu_open, usb, sw, access_cut.buffer(1.0), tbhole.buffer(1.0), pocket.buffer(1.0), post.buffer(10), Point(mag_b).buffer(10)])
+    mcu_mag = (C2 - MCU_MAG[0], MCU_MAG[1]); mcu_mag2 = (C2 - MCU_MAG2[0], MCU_MAG2[1])
+    keep = unary_union([p.buffer(1.0) for p in pockets + pockets_b] + [mirror_poly(box(*MAG_KEEP_OUT)), usb, sw, access_cut.buffer(1.0), tbhole.buffer(1.0), pocket.buffer(1.0), post.buffer(10), Point(mag_b).buffer(10)])
     mags, band = magnet_spots(case, opening, cavity, keep, N_MAG - 2, fixed=[MAG_A2, mag_b])   # (2026-10-28: the hull's new front corner drew one away from the back left)
     mags = [MAG_A2, mag_b] + mags
-    guard = guard_fill(keyhole, guard_region(keyhole, keycaps(B + 'mx/right/mx_right.kicad_pcb'), mirror_poly(box(*GUARD_BOX)).difference(unary_union([tbhole, access]).buffer(3.0))))
-    cover = mcu_cover(case, mcu_open, mcu_mag, usb, keycaps(B + 'mx/right/mx_right.kicad_pcb'))
+    guard = guard_fill(keyhole, guard_region(keyhole, keycaps(B + 'mx/right/mx_right.kicad_pcb'), mirror_poly(guard_box()).difference(unary_union([tbhole, access]).buffer(3.0))))
+    guard = guard_sink(guard, keyhole, (C2 - MAG_NOTCH[0], MAG_NOTCH[1]))
+    if not LP: ec_check('right', keyhole, guard)
+    seat = mirror_poly(cover_seat(mirror_poly(case), mirror_poly(opening), mirror_poly(guard))) if LP else None
+    copen = mirror_poly(L['copen'])
+    cover = mcu_cover(case, copen, [mcu_mag, mcu_mag2], usb, keycaps(B + 'mx/right/mx_right.kicad_pcb'))
     mag_boss, mag_cut = mcu_magnet_boss(case, cavity, cover, usb, sw, mcu_mag, side=-1)
     bat, jst = (None, None) if LP else (mirror_poly(L['bat']), mirror_poly(L['jst']))
     cb = unary_union([Point(p).buffer(TB_CB_D / 2 + 1.5) for p in TB_SCREWS])
@@ -229,9 +234,12 @@ if __name__ == '__main__':
     to = top_outer(G['case']); spec['TOP_WALL_OUTER'] = check('TOP_WALL_OUTER', to, tangent_joins(curves_of(to)))
     print('top wall min thickness %.2f' % to.exterior.distance(G['case'].buffer(CLR, quad_segs=32).exterior))
     spec['CAVITY'] = fit('CAVITY', G['cavity'])
-    spec['TOP_RING_INNER'] = sum([fit('TOP_RING_INNER', g) for g in getattr(G['opening'], 'geoms', [G['opening']])], [])
+    # 0.8: the round of the MAG_NOTCH post as arcs, not 0.7 mm chords (the ledge's R runs out along it: slivers)
+    ring_in = mirror_poly(square_end(mirror_poly(G['opening'])))
+    spec['TOP_RING_INNER'] = sum([fit('TOP_RING_INNER', g, first=((0.005, 0.8),)) for g in getattr(ring_in, 'geoms', [ring_in])], [])
     spec['TB_POCKET'] = fit('TB_POCKET', G['pocket'], 0.15)
     spec['TOP_GUARD'] = sum([fit('TOP_GUARD', g) for g in getattr(G['guard'], 'geoms', [G['guard']])], [])
+    if LP: spec['COVER_SEAT'] = fit('COVER_SEAT', G['seat'])
     spec['TB_ACCESS'] = sum([fit('TB_ACCESS', g) for g in getattr(G['access_cut'], 'geoms', [G['access_cut']])], [])
     spec['TB_FRONT_LOW'] = fit('TB_FRONT_LOW', G['front_low'])
     assert G['sensor_slot'].within(unary_union([G['pocket'], G['cavity']]).buffer(-0.05)), 'sensor slot leaves the pocket'
@@ -247,12 +255,13 @@ if __name__ == '__main__':
     if not LP: spec['TENT_MAG'] = [('circle', (C2 - x, y), MAG_D / 2) for x, y in TENT_MAG]
     spec['MCU_COVER'] = fit('MCU_COVER', G['cover'])
     spec['MCU_MAG'] = [('circle', G['mcu_mag'], MAG_D / 2)]
-    spec['MCU_DISC'] = [('circle', G['mcu_mag'], DISC_D / 2)]
+    spec['MCU_MAG2'] = [('circle', G['mcu_mag2'], MAG_D / 2)]
+    spec['MCU_DISC'] = [('circle', G[m], DISC_D / 2) for m in ('mcu_mag', 'mcu_mag2')]
     spec['MCU_MAG_BOSS'] = fit('MCU_MAG_BOSS', G['mag_boss'])
     spec['MCU_MAG_CUT'] = fit('MCU_MAG_CUT', G['mag_cut'])
     if G['bat'] is not None: spec['BAT_POCKET'] = fit('BAT_POCKET', G['bat']); spec['JST_POCKET'] = fit('JST_POCKET', G['jst'])
     Ls = json.load(open('left%s_spec.json' % SFX))
-    for k in ('USB_RECESS', 'USB_RCPT', 'SW_SCOOP', 'SW_OPEN', 'MCU_RING', 'TOP_MCU_OPEN'):
+    for k in ('USB_RECESS', 'USB_RCPT', 'SW_SCOOP', 'SW_OPEN', 'MCU_RING', 'TOP_MCU_OPEN', 'TOP_COVER_OPEN'):
         spec[k] = mirror_curves(Ls[k])
     spec['_slot_z'] = Ls['_slot_z']
     spec['TILT_AXIS'] = Ls['TILT_AXIS']        # not mirrored: its direction sets the sense of the tilt
@@ -282,6 +291,7 @@ if __name__ == '__main__':
     for p in G['pockets']: pl(p, 'brown')
     pl(G['usb'], 'orange'); pl(G['sw'], 'orange')
     for m in G['mags']: ax.add_patch(plt.Circle(m, MAG_D / 2, color='r'))
+    pl(G['cover'], 'sienna', 2); ax.add_patch(plt.Circle(G['mcu_mag2'], MAG_D / 2, color='m'))
     pl(G['mag_boss'], 'm'); ax.add_patch(plt.Circle(G['mcu_mag'], MAG_D / 2, color='m'))
     for f in G['feet']: ax.add_patch(plt.Circle(f, FOOT_D / 2, fill=False, color='gray', ls='--'))
     for s in TB_SCREWS: ax.add_patch(plt.Circle(s, TB_CB_D / 2, color='k'))

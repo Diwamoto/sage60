@@ -1,5 +1,5 @@
 # case bodies -> production/case_cnc/sage60_<side>{,_lp}_{bottom,top}.step for the JLCCNC quote (as modelled: plate top z=0).
-# globals: SIDE, LP.  The walnut MCU cover is ordered from the DXF, not here.
+# globals: SIDE, LP (the EC board uses the MX files).  Run it before stage5. The walnut MCU cover is ordered from the DXF, not here.
 import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
 exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 OUT = os.path.join(ROOT, 'production', 'case_cnc', '')

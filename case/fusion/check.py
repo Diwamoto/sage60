@@ -1,13 +1,15 @@
 # interference checks for both sides (run after stage3/4; needs checkpts.json from make_checkpts.py)
 import adsk.core, adsk.fusion, json, struct
 import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
+EC_TOP = globals().get('EC_TOP', False)         # the EC's PCB (0.96 lower) and plate in the MX case
 LP = globals().get('LP', False)                 # set LP=True in the exec globals for the low-profile documents
 DOCN = 'sage60_case'
 def zs(r):
     """z stack from the document's parameters (mm): plate_t, pcb top, USB receptacle centre, trackball seat"""
     v = lambda n: r.parentDesign.userParameters.itemByName(n).value * 10
     pt, gap = v('plate_t'), v('pcb_gap'); top = -(pt + gap)
-    seat = top - (v('tb_gap') + v('tb_leg_h')) if r.parentDesign.userParameters.itemByName('tb_gap') else None
+    if EC_TOP: top = -(pt + 4.76)
+    seat = -(pt + gap) - (v('tb_gap') + v('tb_leg_h')) if r.parentDesign.userParameters.itemByName('tb_gap') else None
     return pt, top, top + v('xiao_t') + v('usb_h_c') / 2, seat, v('mcu_cover_z'), v('usb_h')
 
 def run(_c):
@@ -21,8 +23,8 @@ def run(_c):
         pt, top, zc, seat, _, _ = zs(r)
         res = {}
         for b in bodies:
-            n_pcb = sum(1 for (x, y) in P[side]['pcb'] for z in (top - 0.1, top - 0.8, top - 1.5) if b.pointContainment(adsk.core.Point3D.create(x / 10, y / 10, z / 10)) == IN)
-            n_pl = sum(1 for (x, y) in P[side]['plate'] for z in (-0.2, -pt / 2, -pt + 0.2) if b.pointContainment(adsk.core.Point3D.create(x / 10, y / 10, z / 10)) == IN)
+            n_pcb = sum(1 for (x, y) in P[side + ('_ec' if EC_TOP else '')]['pcb'] for z in (top - 0.1, top - 0.8, top - 1.5) if b.pointContainment(adsk.core.Point3D.create(x / 10, y / 10, z / 10)) == IN)
+            n_pl = sum(1 for (x, y) in P[side + ('_ec' if EC_TOP else '')]['plate'] for z in (-0.2, -pt / 2, -pt + 0.2) if b.pointContainment(adsk.core.Point3D.create(x / 10, y / 10, z / 10)) == IN)
             res[b.name] = (n_pcb, n_pl)
         tbm = adsk.fusion.TemporaryBRepManager.get(); ov = {}
         for m in bodies[1:]:
@@ -59,7 +61,8 @@ def run(_c):
                 print(side, 'mated plug, PCB sunk 1.5: side entry hits %d / %d, top entry %d / %d; plug to battery %.2f' % (hit(side_e), len(side_e), hit(top_e), len(top_e), 175.85 - (b0 + 36)))
         # USB plug overmold corridor (12.5 x 7, from the port face outwards). The 15 x 9 recess has R1.5 in its back corners.
         x0 = 174.75 if side == 'left' else 245.84 - 187.25
-        us = r.parentDesign.userParameters.itemByName('usb_sink'); us = us.value * 10 if us else 0.0     # and with the PCB sunk on its gaskets (2026-12-26)
+        if EC_TOP: x0 += -0.33 if side == 'left' else 0.33      # the EC's XIAO (pads' centre x 180.67 / 65.17)
+        us = r.parentDesign.userParameters.itemByName('usb_sink'); us = min(us.value * 10, 1.5) if us else 0.0     # and with the PCB sunk on its gaskets (2026-12-26)
         hit = [sum(1 for b in bodies for i in range(26) for k in range(15) for j in range(30)
                    if b.pointContainment(adsk.core.Point3D.create((x0 + i * 0.5) / 10, (-27.0 + j * 0.5) / 10, (zc - dz - 3.5 + k * 0.5) / 10)) == IN) for dz in (0.0, us)]
         print(side, 'USB corridor hits', hit[0], ', sunk %.1f:' % us, hit[1])
@@ -88,7 +91,7 @@ def run_openings(_c):
         import math   # receptacle body: stadium 8.94 x 3.26 centred (181.0, -2.37)
         rcpt = [(x, y, z) for x in rng(176.6, 185.4, 12) for y in rng(-34.3, -27.1, 10) for z in rng(zc - 1.58, zc + 1.57, 6)
                 if math.hypot(max(abs(x - 181.0) - (4.47 - 1.63), 0), z - zc) <= 1.6]
-        wall = [(x, y, z) for x in rng(174.0, 175.8, 4) + rng(186.2, 186.8, 4) for y in rng(-27.8, -27.2, 3) for z in rng(zc - 4.1, zc + 0.8, 6)]   # flush wall beside it (clear of the cavity relief at the MCU corner, 2026-10-05)
+        wall = [(x, y, z) for x in rng(174.0, 175.55, 4) + rng(186.45, 186.8, 4) for y in rng(-27.8, -27.2, 3) for z in rng(zc - 4.1, zc + 0.8, 6)]   # flush wall beside it (clear of the cavity relief at the MCU corner, 2026-10-05)
         knob = [(x, y, z) for x in rng(191.5, 197.0, 10) for y in rng(-52.3 - 1.6, -52.3 + 1.6, 6) for z in rng(top, top + 1.4, 4)]       # knob travel
         fill = [(194.0, y, -4.3 + dz) for y in (-61.0, -43.6)] + [(192.0, y, -4.3 + dz) for y in (-59.0, -45.6)] + [(192.0, -52.3, -8.3 + dz)]   # around scoop / opening (open at the top since 2026-10-05)
         reach = [(x, y, z) for x in (193.5, 196.0, 198.0) for y in (-58.3, -46.3) for z in (-8.5 + dz, -0.1 + dz)]                                           # scoop is empty (top + bottom)

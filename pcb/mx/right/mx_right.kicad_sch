@@ -1251,12 +1251,6 @@
 		(uuid "03314258-25dc-43c1-9471-bf103afa89df")
 	)
 	(junction
-		(at 137.16 96.52)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "07040859-d688-48e4-ad33-60af30971055")
-	)
-	(junction
 		(at 99.06 50.8)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1303,12 +1297,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "3a304472-18bc-4730-b8c9-e71b079bf2b4")
-	)
-	(junction
-		(at 114.3 119.38)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "3d5755cb-4017-4da0-8a82-8be70d6eccaf")
 	)
 	(junction
 		(at 76.2 104.14)
@@ -1359,12 +1347,6 @@
 		(uuid "6b30fe80-0dc3-491c-be0b-c00c5318a752")
 	)
 	(junction
-		(at 118.11 96.52)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6c15b598-416b-495c-ac1a-400ac454eda2")
-	)
-	(junction
 		(at 95.25 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1393,12 +1375,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "90e667cd-5fa7-43c9-9650-295cacc1d76c")
-	)
-	(junction
-		(at 133.35 119.38)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "91180cc4-a369-4595-99a0-8dc826635ba4")
 	)
 	(junction
 		(at 57.15 88.9)
@@ -1812,16 +1788,6 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 119.38) (xy 152.4 119.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9be50f02-67ed-462b-a6e3-8ffc86c8bbb7")
-	)
-	(wire
-		(pts
 			(xy 41.91 45.72) (xy 41.91 50.8)
 		)
 		(stroke
@@ -1849,16 +1815,6 @@
 			(type default)
 		)
 		(uuid "a50acc7b-2a89-4fbb-98cc-5a8bc71ed52f")
-	)
-	(wire
-		(pts
-			(xy 114.3 119.38) (xy 133.35 119.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "abcf94f9-72e3-427d-8ad3-217853851883")
 	)
 	(wire
 		(pts
@@ -1919,16 +1875,6 @@
 			(type default)
 		)
 		(uuid "ca4aff78-5c25-4a6b-a9ab-712d4d66d50d")
-	)
-	(wire
-		(pts
-			(xy 118.11 96.52) (xy 118.11 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cc440bcb-f8f6-4dec-898b-ba528837050a")
 	)
 	(wire
 		(pts
@@ -2029,16 +1975,6 @@
 			(type default)
 		)
 		(uuid "edc658af-ed8b-4db7-88c5-96fdd0e4f09a")
-	)
-	(wire
-		(pts
-			(xy 137.16 96.52) (xy 137.16 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f0a15485-c508-4a1d-b9ed-46984cbc619b")
 	)
 	(wire
 		(pts
@@ -2990,84 +2926,6 @@
 	)
 	(symbol
 		(lib_id "0_kbd:SW_PUSH")
-		(at 144.78 111.76 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "07e5b11b-d4ab-4233-9a81-11570d0688ec")
-		(property "Reference" "SW30"
-			(at 144.78 105.4567 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SW_PUSH"
-			(at 144.78 107.8809 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "0_kbd:CherryMX_Choc_Hotswap_v2"
-			(at 144.78 111.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 144.78 111.76 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 144.78 111.76 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2fc6a430-beac-4828-b734-3dec42cd6661")
-		)
-		(pin "2"
-			(uuid "1915804f-b374-4fbd-ab01-c9c51cb426e7")
-		)
-		(instances
-			(project "mx_right"
-				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
-					(reference "SW30")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "0_kbd:SW_PUSH")
 		(at 144.78 81.28 0)
 		(unit 1)
 		(body_style 1)
@@ -3217,84 +3075,6 @@
 			(project "mx_right"
 				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
 					(reference "SW1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "0_kbd:SW_PUSH")
-		(at 125.73 111.76 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "17535000-9fee-420a-a6b6-b571604a7036")
-		(property "Reference" "SW29"
-			(at 125.73 105.4567 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SW_PUSH"
-			(at 125.73 107.8809 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "0_kbd:CherryMX_Choc_Hotswap_v2"
-			(at 125.73 111.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 125.73 111.76 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 125.73 111.76 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6f4fbe09-bf23-4f0f-ba29-5c688e047724")
-		)
-		(pin "2"
-			(uuid "3d134b56-3b58-4fbd-9a9a-703cf45c9031")
-		)
-		(instances
-			(project "mx_right"
-				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
-					(reference "SW29")
 					(unit 1)
 				)
 			)
@@ -4300,108 +4080,6 @@
 			(project "mx_right"
 				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
 					(reference "SW23")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:D")
-		(at 133.35 115.57 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3eaa1ee1-7bfa-4481-ae63-6a9d6ebadb09")
-		(property "Reference" "D29"
-			(at 135.382 114.3579 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "D"
-			(at 135.382 116.7821 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "0_kbd:D3_SMD_v2"
-			(at 133.35 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 133.35 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Diode"
-			(at 133.35 115.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Device" "D"
-			(at 133.35 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 133.35 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d2e0770a-68b8-47cd-a031-1a99d1bc45b7")
-		)
-		(pin "2"
-			(uuid "0728adaf-4447-4cf9-bbb4-11ec173280fe")
-		)
-		(instances
-			(project "mx_right"
-				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
-					(reference "D29")
 					(unit 1)
 				)
 			)
@@ -7558,108 +7236,6 @@
 			(project "mx_right"
 				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
 					(reference "Bluetooth1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:D")
-		(at 152.4 115.57 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e9d0ce52-3bc1-41d0-bafd-68fbd1bb25a3")
-		(property "Reference" "D30"
-			(at 154.432 114.3579 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "D"
-			(at 154.432 116.7821 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "0_kbd:D3_SMD_v2"
-			(at 152.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 152.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Diode"
-			(at 152.4 115.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Device" "D"
-			(at 152.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 152.4 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ff496e85-915a-40ec-92ae-c757552e11ea")
-		)
-		(pin "2"
-			(uuid "e33bdf32-d38c-4a62-a053-5f84cf672c9c")
-		)
-		(instances
-			(project "mx_right"
-				(path "/6e471c34-fb9c-4836-aac9-8239f9e8a673"
-					(reference "D30")
 					(unit 1)
 				)
 			)

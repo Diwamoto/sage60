@@ -3,55 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>フォームとバッテリー - Docs - sage60</title>
-<meta name="description" content="ケースの空洞を埋める吸音フォームの形と、バッテリーの置き場所。">
+<title>フォームとバッテリー - sage60</title>
+<meta name="description" content="基板の下の空洞に入る吸音フォームと電池。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section data-view="floor">
- <h1>フォームとバッテリー</h1>
- <p class="lede">基板の下の空洞には、電池と吸音フォームが入ります。フォームは MX 版だけの部品で、2 種類あります。</p>
+<main>
+<div class="part">
+<div class="head"><div><h1>フォームとバッテリー</h1><p>基板の上下の空間には、吸音フォームと電池が入ります。フォームは MX 用です。</p></div></div>
+<figure class="board"><figcaption>底のフォーム</figcaption><div style="max-width:920px"><img src="img/foam_bottom.svg" loading="lazy" alt="左右の底のフォームを上から見た図"></div></figure>
+<div class="focus">
+ <div>
+  <h2>床まで埋めて、響きを抑える</h2>
+  <p>基板の下の 4.4 mm を埋めます。抜いてあるのは、ソケット、ダイオード、電池、MCU、右のトラックボールの場所です。</p>
+ </div>
+ <div>
+  <h2>カッターで切れる形</h2>
+  <p>角は R1 に丸め、2 mm より細い帯は作りません。壁や部品からは 0.5 mm 離しています。</p>
+ </div>
+</div>
+<figure class="board"><figcaption>プレートと基板の間のフォーム</figcaption><div style="max-width:920px"><img src="img/foam_plate.svg" loading="lazy" alt="左右のプレートフォームを上から見た図"></div></figure>
+<div class="focus">
+ <div>
+  <h2>プレートのすぐ下にも</h2>
+  <p>プレートと基板の間の 3.8 mm に入れます。スイッチの穴は、プレートの穴より片側 0.25 mm 大きくしています。</p>
+ </div>
+ <div>
+  <h2 id="battery">電池は、コネクタの隣に横向き</h2>
+  <p>EEMB 552036（5.5 × 20 × 36 mm、360 mAh）を左右に 1 個ずつ。MX は<a href="case.html#floor">そこだけ床を深く</a>しています。</p>
+ </div>
+</div>
+<div class="data"><div>
+<section id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <tbody>
+   <tr><th>底のフォーム</th><td>135.8 × 112.5 mm</td></tr>
+   <tr><th>プレートと基板の間</th><td>134.8 × 111.5 mm</td></tr>
+   <tr><th>電池コネクタ</th><td>JST PH。1 番ピンが XIAO の BAT、2 番ピンがスライドスイッチを通って GND</td></tr>
+  </tbody>
+ </table></div>
+ <p class="warn"><b>電池の極性は、つなぐ前に確かめてください。</b>コネクタの向きが同じでも、電池によって線の並びが逆のことがあります。</p>
 </section>
-<section data-view="floor" id="bottom">
- <h2>底のフォーム</h2>
- <p>基板の下面から床までの 4.4 mm を埋め、基板と空洞の響きを抑えます。基板に触れるので、ソケット、ダイオード、電池のポケット、MCU の下を抜いてあります。右はトラックボールのポケットと J1 の舌の所も抜いています。</p>
- <figure><img src="img/foam_bottom.svg" alt="左右の底のフォームを上から見た図"><figcaption>底のフォーム。左右とも 135.8 × 112.5 mm。</figcaption></figure>
-</section>
-<section data-view="stack" id="plate">
- <h2>プレートと基板の間のフォーム</h2>
- <p>プレートと基板の間の 3.8 mm に入れます。スイッチの穴は 14.5 mm で、プレートの穴より片側 0.25 mm 大きくしています。</p>
- <figure><img src="img/foam_plate.svg" alt="左右のプレートフォームを上から見た図"><figcaption>プレートと基板の間のフォーム。左右とも 134.8 × 111.5 mm。</figcaption></figure>
- <p>どちらのフォームも、角はカッターで切りやすい R1 に丸め、2 mm より細い帯は作りません。底のフォームは、壁や部品から 0.5 mm 離しています。</p>
-</section>
-<section data-view="floor" id="battery">
- <h2>バッテリー</h2>
- <p>EEMB 552036（5.5 × 20 × 36 mm、360 mAh）を左右に 1 個ずつ使います。電池コネクタの隣に横向きで置き、MX ではそこだけ床を深くしています（<a href="case.html#floor">床の深さ</a>）。</p>
- <ul>
-  <li>コネクタは JST PH です。1 番ピンが XIAO の BAT、2 番ピンがスライドスイッチを通って GND につながります。電池の極性がこの向きと合うかを、つなぐ前に確かめてください。</li>
-  <li>コネクタと電池の間は 5.5 mm 空けています。挿したプラグが 2.0 mm 出るので、以前の 1.0 mm では電池に重なっていました。</li>
-  <li>ロープロ版は、ソケットの下の空洞に電池を置きます。フォームは設計していません。</li>
- </ul>
-</section>
-<section data-view="floor" id="files">
+<section id="files">
  <h2>ファイル</h2>
  <ul>
   <li>底：<a href="https://github.com/Diwamoto/sage60/blob/main/production/case_foam/sage60_left_foam.dxf"><code>production/case_foam/sage60_left_foam.dxf</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/production/case_foam/sage60_right_foam.dxf"><code>production/case_foam/sage60_right_foam.dxf</code></a></li>
   <li>プレートと基板の間：<a href="https://github.com/Diwamoto/sage60/blob/main/production/case_foam/sage60_left_plate_foam.dxf"><code>production/case_foam/sage60_left_plate_foam.dxf</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/production/case_foam/sage60_right_plate_foam.dxf"><code>production/case_foam/sage60_right_plate_foam.dxf</code></a></li>
   <li>スクリプト：<a href="https://github.com/Diwamoto/sage60/blob/main/case/foam_dxf.py"><code>case/foam_dxf.py</code></a></li>
  </ul>
- <p class="note"><code>sage60_left_ec_foam.dxf</code> は、EC 版の以前の構造に合わせた形です。</p>
+ <p class="note"><code>sage60_left_ec_foam.dxf</code> は EC 版の以前の構造に合わせた形で、今のケースには合いません。</p>
 </section>
-</article>
+</div></div>
+</div>
 </main>
 
 <footer><div class="wrap">
@@ -60,10 +72,5 @@
 </div></footer>
 
 <script src="docs.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="../viewer.js"></script>
-<script>docsStart();</script>
 </body>
 </html>

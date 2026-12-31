@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>組み立て - Docs - sage60</title>
-<meta name="description" content="sage60（MX / ロープロ）に必要な部品の数と、組み立ての順番。">
+<title>組み立て - sage60</title>
+<meta name="description" content="必要な部品と組む順番。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section data-view="explode">
+<main>
+<div class="text">
+<section>
  <h1>組み立て</h1>
- <p class="lede">MX 版とロープロ版に必要な部品と、組む順番です。EC 版は設計中なので、ここには含めていません。</p>
+ <p class="lead">MX 版とロープロ版に必要な部品と、組む順番です。EC 版は設計中なので、ここには含めていません。</p>
 </section>
-<section data-view="explode" id="parts">
+<section id="parts">
  <h2>必要な部品</h2>
  <div class="tbl"><table>
   <thead><tr><th>部品</th><th>MX</th><th>ロープロ</th></tr></thead>
@@ -30,14 +30,15 @@
    <tr><th><a href="pcb.html">メイン基板</a>、<a href="plate.html">プレート</a></th><td colspan="2">左右各 1</td></tr>
    <tr><th><a href="case.html">上ケース、下ケース</a></th><td colspan="2">左右各 1</td></tr>
    <tr><th>マイコン</th><td colspan="2">XIAO nRF52840（左）、XIAO nRF52840 Plus（右）</td></tr>
-   <tr><th>スイッチ、ソケット、キーキャップ</th><td>Cherry MX 互換、58</td><td>Kailh Choc v2、58</td></tr>
-   <tr><th>ダイオード（SMD）</th><td colspan="2">58</td></tr>
+   <tr><th>スイッチ、ソケット、キーキャップ</th><td>Cherry MX 互換、54</td><td>Kailh Choc v2、54</td></tr>
+   <tr><th>ダイオード（SMD）</th><td colspan="2">54</td></tr>
    <tr><th>電池コネクタ（S2B-PH-K）</th><td colspan="2">2</td></tr>
    <tr><th>スライドスイッチ（3 ピン THT）</th><td colspan="2">2</td></tr>
    <tr><th>バッテリー（EEMB 552036）</th><td colspan="2">2</td></tr>
    <tr><th>ガスケット</th><td>厚さ 3 mm、22 か所</td><td>厚さ 1 mm、22 か所</td></tr>
-   <tr><th>磁石 φ6×3</th><td>30（ケース 16、カバー 2、トラックボール 4、机側 8）</td><td>22（ケース 16、カバー 2、トラックボール 4）</td></tr>
-   <tr><th><a href="mcu-cover.html">MCU カバー</a>と鉄の円板 φ8×0.5</th><td colspan="2">左右各 1</td></tr>
+   <tr><th>磁石 φ6×3</th><td>32（ケース 16、カバー 4、トラックボール 4、机側 8）</td><td>24（ケース 16、カバー 4、トラックボール 4）</td></tr>
+   <tr><th><a href="mcu-cover.html">MCU カバー</a></th><td colspan="2">左右各 1</td></tr>
+   <tr><th>鉄の円板 φ8×0.5（カバーの裏）</th><td colspan="2">4</td></tr>
    <tr><th>ゴム足 φ10</th><td>8（厚さ 1 mm 以下）</td><td>8</td></tr>
    <tr><th><a href="trackball.html">トラックボール</a></th><td colspan="2">φ34 のボール 1、カップ 1、非磁性の φ2 の支持球 3、センサー基板 1</td></tr>
    <tr><th>J1</th><td colspan="2">丸ピンソケット 6604S と L 字ヘッダ PHA-1x40RG を、それぞれ 7 ピンに切る</td></tr>
@@ -46,7 +47,7 @@
  </table></div>
  <p class="note">支持球が φ2 の 3 個なのは MX のカップです。<a href="tent.html">テント</a>を使うときは、鉄の円板（φ8、厚さ 0.5 mm）を左右各 4 枚足します。</p>
 </section>
-<section data-view="ballopen" id="order">
+<section id="order">
  <h2>順番</h2>
  <ol>
   <li><strong>磁石を入れる。</strong>上下のケースで向かい合う面が引き合うように、極性を揃えます。トラックボールのカップと下ケースも、引き合う向きにします。机側の磁石（MX）は左右で極性を逆にします。</li>
@@ -58,7 +59,7 @@
  </ol>
  <p>スイッチは基板のソケットに抜き挿しでき、上ケースも磁石だけで外れます。</p>
 </section>
-</article>
+</div>
 </main>
 
 <footer><div class="wrap">
@@ -67,10 +68,5 @@
 </div></footer>
 
 <script src="docs.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="../viewer.js"></script>
-<script>docsStart();</script>
 </body>
 </html>

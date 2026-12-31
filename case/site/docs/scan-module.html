@@ -3,47 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>読み取りモジュール - Docs - sage60</title>
-<meta name="description" content="設計中の EC 版で使う、静電容量の読み取りモジュールの回路と取り付け。">
+<title>読み取りモジュール - sage60</title>
+<meta name="description" content="EC 版で静電容量の変化を電圧に変える小さな基板。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section>
- <h1>読み取りモジュール <span class="tag">設計中</span></h1>
- <p class="lede">EC 版で、スイッチの静電容量の変化を電圧に変える小さな基板です。左右に 1 枚ずつ載せます。</p>
- <figure style="max-width:520px"><div class="pair" style="grid-template-columns:1fr 1fr"><img src="img/scan_module_top.webp" width="600" height="789" alt="部品面。74HC4051 とオペアンプ TLV9061"><img src="img/scan_module_bottom.webp" width="600" height="789" alt="反対の面。信号名の印字"></div><figcaption>左が部品面、右が反対の面。KiCad のデータから描いた図です。</figcaption></figure>
-</section>
-<section id="spec">
- <h2>仕様</h2>
- <div class="tbl"><table>
-  <tbody>
-   <tr><th>外形</th><td>16.26 × 21.36 mm、2 層、1.6 mm</td></tr>
-   <tr><th>切り替え</th><td>74HC4051（U3）。COL0〜COL6 の 7 入力。sage60 が使うのは COL0〜COL5</td></tr>
-   <tr><th>増幅</th><td>TLV9061（U2）の非反転増幅。帰還 100 kΩ（R8）、接地側 1 kΩ（R9）</td></tr>
-   <tr><th>列の終端</th><td>100 kΩ × 7（R1〜R7）</td></tr>
-   <tr><th>コネクタ</th><td>1×8、2.54 mm ピッチ × 2</td></tr>
-  </tbody>
- </table></div>
-</section>
+<main>
+<div class="part">
+<div class="head"><div><h1>読み取りモジュール <span class="tag">設計中</span></h1><p>キーの静電容量の変化を、マイコンが読める電圧に変える小さな基板。EC 版の左右に 1 枚ずつ載せます。</p></div><div class="fig"><div><b>16.3 × 21.4</b><span>mm</span></div><div><b>7</b><span>入力（使うのは 6 列）</span></div></div></div>
+<figure class="board small" data-board="scan_module_top"><figcaption>部品面</figcaption><div><img src="img/scan_module_top.webp" width="900" height="1183" alt="読み取りモジュールの部品面"><span class="pin2" data-at="90.99,85.96" hidden><i></i><b>74HC4051</b></span><span class="pin2" data-at="90.79,75.08" hidden><i></i><b>TLV9061</b></span><span class="pin2" data-at="85.9,80" hidden><i></i><b>列の終端 100 kΩ</b></span></div></figure>
+<div class="focus">
+ <div>
+  <img src="img/close_scan_module_mux.webp" loading="lazy" alt="マルチプレクサ 74HC4051">
+  <h2>列を 1 本ずつ選ぶ</h2>
+  <p>74HC4051 が、6 本の列から読む 1 本だけをアンプにつなぎます。</p>
+ </div>
+ <div>
+  <img src="img/close_scan_module_amp.webp" loading="lazy" alt="オペアンプ TLV9061 と周りの抵抗">
+  <h2>小さな変化を、大きく</h2>
+  <p>TLV9061 が信号を約 100 倍に増幅し、nRF52840 が 12 ビットで読みます。</p>
+ </div>
+</div>
+<figure class="board small" data-board="scan_module_bottom"><figcaption>反対の面。載せると、こちらが上になります</figcaption><div><img src="img/scan_module_bottom.webp" width="900" height="1183" loading="lazy" alt="読み取りモジュールの反対の面。信号名の印字"></div></figure>
+
+<div class="data"><div>
 <section id="how">
  <h2>読み取りの流れ</h2>
  <ol>
-  <li>POWER でモジュールに給電し、SEL0〜SEL2 で読む列を選びます。</li>
-  <li>DISCHARGE を短い間 Low にして、残った電荷を抜きます。</li>
-  <li>マイコンが行（ROW）をパルスで駆動します。キーが押されるほど、静電容量を通って列に伝わる信号が大きくなります。</li>
-  <li>増幅した電圧を ADC の端子から、nRF52840 が 12 ビットで読みます。</li>
+  <li>POWER で給電し、SEL0〜SEL2 で列を選ぶ。</li>
+  <li>DISCHARGE を短く Low にして、残った電荷を抜く。</li>
+  <li>マイコンが行をパルスで駆動する。深く押すほど、列に伝わる信号が大きくなる。</li>
+  <li>増幅した電圧を ADC で読む。</li>
  </ol>
- <p>押したかどうかの判定はファームウェアが行います。キーごとの値を先に校正しておきます（<a href="firmware.html#ec">校正の手順</a>）。</p>
+ <p>押したかどうかはファームウェアが決めます。先に<a href="firmware.html#ec">校正</a>が必要です。</p>
 </section>
 <section id="pins">
  <h2>ピン</h2>
@@ -54,21 +54,27 @@
    <tr><th>J3</th><td>DISCHARGE</td><td>ADC</td><td>GND</td><td>POWER</td><td>EN</td><td>SEL0</td><td>SEL1</td><td>SEL2</td></tr>
   </tbody>
  </table></div>
- <p class="note">この J2 と J3 はモジュール側の番号で、右のメイン基板の J2、J3 とは別のものです。EN は Low 固定で使います。電源を切った間に High にすると、入力から IC に電流が回り込むためです。</p>
+ <p class="note">右のメイン基板の J2、J3 とは別のものです。EN は Low に固定して使います。電源を切った間に High にすると、入力から IC に電流が回り込むためです。</p>
 </section>
-<section id="fit">
- <h2>取り付け</h2>
- <p>メイン基板の表に、部品面を下にして載せます。ピンの並びは、この向きでだけ合います。高さ 4.2 mm の丸ピンソケット 6604S を使うと、基板の厚さと合わせて 5.8 mm になり、上面はプレート上面の 0.16 mm 下に収まります。</p>
- <p>プレートには、モジュールより周囲 0.5 mm 大きい窓を開けます。その上は、EC 版の上ケースのガードが覆います。</p>
+<section id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <tbody>
+   <tr><th>層と厚さ</th><td>2 層、1.6 mm</td></tr>
+   <tr><th>増幅</th><td>非反転。帰還 100 kΩ（R8）、接地側 1 kΩ（R9）</td></tr>
+   <tr><th>列の終端</th><td>100 kΩ × 7（R1〜R7）</td></tr>
+   <tr><th>コネクタ</th><td>1×8、2.54 mm ピッチ × 2</td></tr>
+  </tbody>
+ </table></div>
 </section>
 <section id="files">
  <h2>ファイル</h2>
  <ul>
-  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/scan_module/ec_scan_module.kicad_pcb"><code>pcb/ec/scan_module/ec_scan_module.kicad_pcb</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/scan_module/ec_scan_module.kicad_sch"><code>pcb/ec/scan_module/ec_scan_module.kicad_sch</code></a></li>
-  <li>発注：GitHub Actions の <code>gerber-ec_scan_module</code></li>
+  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/scan_module/ec_scan_module.kicad_pcb"><code>pcb/ec/scan_module/ec_scan_module.kicad_pcb</code></a>（同じ場所に回路図）</li>
  </ul>
 </section>
-</article>
+</div></div>
+</div>
 </main>
 
 <footer><div class="wrap">

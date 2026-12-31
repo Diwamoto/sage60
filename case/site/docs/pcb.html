@@ -3,68 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>メイン基板 - Docs - sage60</title>
-<meta name="description" content="sage60 のメイン基板（MX / ロープロ共通）の構成、寸法、右手側の違い、発注ファイル。">
+<title>メイン基板 - sage60</title>
+<meta name="description" content="sage60 の基板の一覧。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section data-view="pcb">
- <h1>メイン基板</h1>
- <p class="lede">スイッチ、ダイオード、マイコン、電池のコネクタを載せる、左右 2 枚の基板です。MX 版とロープロ版で同じ基板を使います。</p>
- <figure><div class="pair"><img src="img/mx_left_top.webp" width="1000" height="827" alt="左基板の表。右上に XIAO、その下にスライドスイッチ"><img src="img/mx_right_top.webp" width="1000" height="839" alt="右基板の表。左上に XIAO、手前に J1 の舌"></div><figcaption>表。左が左手用、右が右手用。KiCad のデータから描いた図です。</figcaption></figure>
-</section>
-<section data-view="pcb" id="spec">
- <h2>仕様</h2>
+<main>
+<div class="part">
+<div class="head"><div><h1>メイン基板</h1><p>左右 1 枚ずつ。MX とロープロは同じ基板で、EC は専用です。</p></div></div>
+<div class="tiles">
+ <a href="mx-left.html"><img src="img/mx_left_top.webp" loading="lazy" alt=""><b>MX 左</b><span>28 キー。PC とつながる親機</span></a>
+ <a href="mx-right.html"><img src="img/mx_right_top.webp" loading="lazy" alt=""><b>MX 右</b><span>26 キー。センサーへ伸びる舌</span></a>
+ <a href="ec-left.html"><img src="img/ec_left_top.webp" loading="lazy" alt=""><b>EC 左 <span class="tag">設計中</span></b><span>28 キー。足の穴の代わりに電極</span></a>
+ <a href="ec-right.html"><img src="img/ec_right_top.webp" loading="lazy" alt=""><b>EC 右 <span class="tag">設計中</span></b><span>26 キー。センサーはケーブルで</span></a>
+ <a href="scan-module.html"><img src="img/scan_module_top.webp" loading="lazy" alt=""><b>読み取りモジュール <span class="tag">設計中</span></b><span>EC の静電容量を電圧に変える</span></a>
+ <a href="trackball.html#j1"><b>センサー基板</b><span>PMW3610 を載せ、ボールの横に立つ。GPL-3.0 なので別リポジトリ</span></a>
+</div>
+<div class="data"><div>
+<section id="compare">
+ <h2>並べて見る</h2>
  <div class="tbl"><table>
-  <thead><tr><th></th><th>左</th><th>右</th></tr></thead>
+  <thead><tr><th></th><th>MX 左</th><th>MX 右</th><th>EC 左</th><th>EC 右</th></tr></thead>
   <tbody>
-   <tr><th>外形</th><td>134.9 × 111.5 mm</td><td>134.9 × 113.2 mm（J1 の舌を含む）</td></tr>
-   <tr><th>層と厚さ</th><td colspan="2">2 層、1.6 mm</td></tr>
-   <tr><th>キー</th><td>30</td><td>28（外側の親指 2 つの場所がトラックボール）</td></tr>
-   <tr><th>マイコン</th><td>XIAO nRF52840</td><td>XIAO nRF52840 Plus</td></tr>
-   <tr><th>マトリクス</th><td colspan="2">6 列 × 5 行、col2row。スイッチごとに裏面へ SMD ダイオード 1 個</td></tr>
-   <tr><th>電池</th><td colspan="2">JST PH（S2B-PH-K）、裏面</td></tr>
-   <tr><th>電源スイッチ</th><td colspan="2">3 ピン THT、2.54 mm ピッチ</td></tr>
-   <tr><th>センサー</th><td>なし</td><td>J1（1×7、2.54 mm ピッチ）</td></tr>
+   <tr><th>キー</th><td>28</td><td>26</td><td>28</td><td>26</td></tr>
+   <tr><th>スイッチ</th><td>MX / Choc v2（ソケット）</td><td>MX / Choc v2（ソケット）</td><td>東プレ（電極）</td><td>東プレ（電極）</td></tr>
+   <tr><th>マイコン</th><td>XIAO nRF52840</td><td>XIAO nRF52840 Plus</td><td>XIAO nRF52840 Plus</td><td>XIAO nRF52840 Plus</td></tr>
+   <tr><th>プレートへの固定</th><td>スイッチ</td><td>スイッチ</td><td>M2 × 11</td><td>M2 × 11</td></tr>
+   <tr><th>センサー</th><td>なし</td><td>J1 に直結</td><td>なし</td><td>J3 からケーブル</td></tr>
   </tbody>
  </table></div>
- <p class="note">ROW4 は最下段ではありません。内側の列の 2 キー（COL4、COL5）と親指のキー（COL0〜COL3）をまとめた行です。ピンの割り当ては <a href="firmware.html#pins">ファームウェア</a>にあります。</p>
+ <p>基板とケースはネジでつながっていません。<a href="plate.html">プレート</a>の下にぶら下がり、打鍵で一緒に沈みます。</p>
 </section>
-<section data-view="explode" id="fit">
- <h2>組み合わせ</h2>
- <p>基板に支柱やネジ穴はありません。スイッチがプレートにはまり、その足が基板のソケットに挿さることで、プレートの下にぶら下がります。打鍵するとガスケットが沈み、基板も一緒に下がるので、MX の下ケースはソケット、USB、電池のコネクタの下に 1.5 mm 沈む分の逃げを持っています。</p>
- <p>プレートの下面から基板の上面までは、MX が 3.8 mm、ロープロが 1.0 mm です。</p>
-</section>
-<section data-view="pcb" id="why">
- <h2>なぜこの形か</h2>
- <ul>
-  <li><strong>1 枚で 2 つの高さ。</strong>フットプリントは MX と Choc v2 の両対応です。中心の穴は φ4.1 から φ5 に広げて、Choc v2 の軸を通しました。</li>
-  <li><strong>右だけ Plus。</strong>マトリクスの 11 本に、センサーの信号 4 本（SCLK、CS、SDIO、MOTION）が加わります。標準の D0〜D10 では足りないので、Plus の追加パッドと NFC のパッドを使います。</li>
-  <li><strong>縁の半円の切り欠き。</strong>上下のケースを留める φ6 の磁石の柱が、親指キーと右端の列の間を通るためのものです。</li>
-  <li><strong>J1 の舌。</strong>センサー基板はボールの横に立つので、基板を幅 6.48 mm の細い舌にしてそこまで伸ばしています。舌は J1 の軸で左右対称で、信号のビアを置いていません。</li>
- </ul>
- <figure><div class="pair"><img src="img/mx_left_bottom.webp" loading="lazy" width="1000" height="827" alt="左基板の裏。ソケットとダイオード、電池のコネクタ"><img src="img/mx_right_bottom.webp" loading="lazy" width="1000" height="839" alt="右基板の裏。ソケットとダイオード、電池のコネクタ、J1 の舌"></div><figcaption>裏。ホットスワップソケット、ダイオード、電池のコネクタが付きます（裏から見た向き）。</figcaption></figure>
-</section>
-<section data-view="pcb" id="files">
+<section id="files">
  <h2>ファイル</h2>
  <ul>
-  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/mx/left/mx.kicad_pcb"><code>pcb/mx/left/mx.kicad_pcb</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/mx/right/mx_right.kicad_pcb"><code>pcb/mx/right/mx_right.kicad_pcb</code></a>（同じ場所に回路図）</li>
   <li>配線図：<a href="https://github.com/Diwamoto/sage60/blob/main/docs/sage60_wiring.drawio"><code>docs/sage60_wiring.drawio</code></a></li>
-  <li>発注：ガーバーはリポジトリに置いていません。<code>.kicad_pcb</code> を push すると GitHub Actions（<a href="https://github.com/Diwamoto/sage60/blob/main/.github/workflows/gerber.yml"><code>.github/workflows/gerber.yml</code></a>）が <code>gerber-mx_left</code>、<code>gerber-mx_right</code> を作ります。その zip をそのまま JLCPCB に上げられます。</li>
+  <li>ガーバー：<code>.kicad_pcb</code> を push すると <a href="https://github.com/Diwamoto/sage60/blob/main/.github/workflows/gerber.yml"><code>.github/workflows/gerber.yml</code></a> が作ります。その zip をそのまま JLCPCB に上げられます。</li>
  </ul>
- <p class="note">ライセンスは MIT です。tako、kbd、jisaku20 の部品（いずれも MIT）と KiCad 標準ライブラリを使っています。表記は <a href="https://github.com/Diwamoto/sage60/blob/main/LICENSE"><code>LICENSE</code></a> にあります。XIAO nRF52840 Plus のフットプリントは自作です（<a href="https://github.com/Diwamoto/sage60/tree/main/pcb/modules"><code>pcb/modules/</code></a>）。</p>
+ <p class="note">図は KiCad のデータから描いています。基板は MIT で、tako、kbd、jisaku20 の部品（いずれも MIT）と KiCad 標準ライブラリを使っています（<a href="https://github.com/Diwamoto/sage60/blob/main/LICENSE"><code>LICENSE</code></a>）。</p>
 </section>
-</article>
+</div></div>
+</div>
 </main>
 
 <footer><div class="wrap">
@@ -73,10 +60,5 @@
 </div></footer>
 
 <script src="docs.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="../viewer.js"></script>
-<script>docsStart();</script>
 </body>
 </html>

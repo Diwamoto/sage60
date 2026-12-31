@@ -3,124 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ケース - Docs - sage60</title>
-<meta name="description" content="sage60 の上下ケースの構造。ガスケット、磁石、床、傾斜、USB、スライドスイッチ、CNC の検証。">
+<title>ケース - sage60</title>
+<meta name="description" content="上下 2 つに分かれる CNC 削り出しのケース。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section data-view="hero">
- <h1>ケース</h1>
- <p class="lede">上下 2 つに分かれる、CNC で削り出すケースです。ネジを使わず、ガスケットでプレートを挟み、磁石で閉じます。</p>
- <p class="note">寸法は MX 版の値です。ロープロ版の値は<a href="#variants">下の表</a>にまとめています。モデルは右上のボタンで切り替えられます。</p>
+<main>
+<div class="story">
+ <div class="pin" id="homePin"><div id="stage" aria-label="ケース の 3D モデル。ドラッグで回転"><span class="hint">ドラッグで回転</span></div></div>
+ <div class="steps">
+  <section class="step" data-view="caseHero">
+   <h1>ケース</h1>
+   <p class="lead">上下 2 つに分かれる、削り出しのケース。ネジは 1 本も使いません。</p>
+  </section>
+  <section class="step" data-view="caseTop" id="top">
+   <h2>上ケース</h2>
+   <p>下ケースごと、上から被さります。外壁が机まで届くので、合わせ目も下ケースも見えません。</p>
+  </section>
+  <section class="step" data-view="caseBottom" id="bottom">
+   <h2>下ケース</h2>
+   <p>基板と電池が収まる受け皿です。縁の溝にガスケットを敷き、プレートのタブを載せます。</p>
+  </section>
+  <section class="step" data-view="gasket" id="gasket">
+   <h2>挟むだけの、ガスケットマウント。</h2>
+   <p>厚さ 3 mm のガスケットを 2.4 mm に潰して、タブを上下から挟みます。プレートは浮いたままです。</p>
+  </section>
+  <section class="step" data-view="magnets" id="magnet">
+   <h2>磁石 4 個で閉じる。</h2>
+   <p>φ6×3 の磁石が上下で引き合います。極性を揃えてあるので、向きを間違えると閉まりません。</p>
+  </section>
+  <section class="step" data-view="pocket" id="floor">
+   <h2>電池の分だけ、深く。</h2>
+   <p>床の深さは 11 mm。電池の所は 16.9 mm、コネクタの真下は 19.1 mm まで掘り、打鍵で 1.5 mm 沈んでも当たりません。</p>
+  </section>
+  <section class="step" data-view="usb" id="usb">
+   <h2>USB-C は、面一。</h2>
+   <p>上が開いた溝なので、横穴なしで削れます。ふたをするのは <a href="mcu-cover.html">MCU カバー</a>です。</p>
+  </section>
+  <section class="step" data-view="scoop" id="switch">
+   <h2>電源スイッチは、指 1 本。</h2>
+   <p>外壁の凹みから爪でつまみを動かします。ここも上から切る溝です。</p>
+  </section>
+  <section class="step" data-view="caseTilt" id="tilt">
+   <h2>7° は、底だけ。</h2>
+   <p>中身はプレートを基準に作り、机に当たる面だけを 7° で切りました。手前は約 20 mm、奥は約 35 mm です。</p>
+  </section>
+  <section class="step" data-view="caseLp" id="lp">
+   <h2>ロープロは、平らに薄く。</h2>
+   <p>同じ基板に Choc v2 を載せる薄いケース。傾斜はなく、高さは 15.1 mm です。</p>
+  </section>
+  <section class="step" data-view="desk" id="cnc">
+   <h2>裏まで、削れる形。</h2>
+   <p>JLCCNC の加工ルールを自動で検査し、違反は 0 件です。机側の磁石 4 個には、<a href="tent.html">テント</a>が付きます。</p>
+  </section>
+ </div>
+</div>
+<div class="data"><div>
+<section id="stack">
+ <h2>高さの積み重ね</h2>
+ <svg class="stack" viewBox="0 0 455 302" role="img" aria-label="MX とロープロの高さ方向の積層図"><text x="0" y="16" font-size="14" font-weight="600" fill="#17191c">MX</text><rect x="0" y="33" width="86" height="75" fill="#cfcfca"/><text x="43" y="74.5" font-size="10.5" text-anchor="middle" fill="#17191c">キーキャップ</text><rect x="0" y="98" width="86" height="70" fill="#303236"/><text x="43" y="137" font-size="10.5" text-anchor="middle" fill="#fff">上ケース</text><rect x="0" y="168" width="86" height="12" fill="#d4a437"/><rect x="0" y="218" width="86" height="16" fill="#0b0c0d"/><text x="43" y="230" font-size="10.5" text-anchor="middle" fill="#fff">基板</text><rect x="0" y="234" width="86" height="18" fill="#9aa0a6"/><text x="43" y="247" font-size="10.5" text-anchor="middle" fill="#17191c">ソケット</text><rect x="0" y="278" width="86" height="20" fill="#303236"/><text x="43" y="292" font-size="10.5" text-anchor="middle" fill="#fff">床</text><path d="M86 98h10" stroke="#5d636b"/><text x="100" y="102" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">+7 天面</text><path d="M86 168h10" stroke="#5d636b"/><text x="100" y="172" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">0 プレート上面</text><path d="M86 218h10" stroke="#5d636b"/><text x="100" y="222" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−5 基板上面</text><path d="M86 278h10" stroke="#5d636b"/><text x="100" y="282" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−11 床</text><text x="240" y="16" font-size="14" font-weight="600" fill="#17191c">ロープロ</text><rect x="240" y="100" width="86" height="35" fill="#cfcfca"/><text x="283" y="121.5" font-size="10.5" text-anchor="middle" fill="#17191c">キーキャップ</text><rect x="240" y="148" width="86" height="20" fill="#303236"/><text x="283" y="162" font-size="10.5" text-anchor="middle" fill="#fff">上ケース</text><rect x="240" y="168" width="86" height="12" fill="#d4a437"/><rect x="240" y="190" width="86" height="16" fill="#0b0c0d"/><text x="283" y="202" font-size="10.5" text-anchor="middle" fill="#fff">基板</text><rect x="240" y="206" width="86" height="18" fill="#9aa0a6"/><text x="283" y="219" font-size="10.5" text-anchor="middle" fill="#17191c">ソケット</text><rect x="240" y="224" width="86" height="55" fill="#b6a98f"/><text x="283" y="255.5" font-size="10.5" text-anchor="middle" fill="#17191c">バッテリー</text><rect x="240" y="284" width="86" height="15" fill="#303236"/><text x="283" y="295.5" font-size="10.5" text-anchor="middle" fill="#fff">床</text><path d="M326 148h10" stroke="#5d636b"/><text x="340" y="152" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">+2 天面</text><path d="M326 168h10" stroke="#5d636b"/><text x="340" y="172" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">0 プレート上面</text><path d="M326 190h10" stroke="#5d636b"/><text x="340" y="194" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−2.2 基板上面</text><path d="M326 284h10" stroke="#5d636b"/><text x="340" y="288" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−11.6 床</text></svg>
+ <p class="note">縮尺は実寸どおりです。プレートの上面を 0 としています。</p>
 </section>
-<section data-view="explode" id="structure">
- <h2>上ケースと下ケース</h2>
- <p>上ケースは一回り大きく、下ケースごと上から被さります。外から合わせ目が見えにくくなり、上ケースの外壁は机まで届くので、机の上から下ケースは見えません。</p>
- <div class="tbl"><table>
-  <thead><tr><th>外形</th><th>MX</th><th>ロープロ</th></tr></thead>
-  <tbody>
-   <tr><th>左</th><td>147.5 × 125.8 mm</td><td>145.3 × 123.4 mm</td></tr>
-   <tr><th>右</th><td>147.5 × 133.8 mm</td><td>145.3 × 129.5 mm</td></tr>
-   <tr><th>高さ</th><td>手前 約 20 mm / 奥 約 35 mm</td><td>15.1 mm（MCU の台は 20.4 mm）</td></tr>
-  </tbody>
- </table></div>
- <ul>
-  <li>天面のベゼルは約 5.3 mm、上ケースの外壁は 2 mm、上下の嵌め合いの隙間は 0.3 mm です。</li>
-  <li>外側の角は R2.5、天面の外周は R1 です。トラックボールの手前で一段下げた所だけ、ピン角にしています。</li>
-  <li>奥の外形は、左右の奥の角を通る 1 本の円弧です。</li>
-  <li>親指と MCU の間やキーの脇は、上ケースのガードで塞ぎます。打鍵で動くプレートに当たらないよう、1 mm 浮かせています。</li>
- </ul>
-</section>
-<section data-view="stack" id="gasket">
- <h2>ガスケットマウント</h2>
- <p>プレートのタブを、下ケースの棚と、上ケース外壁の内側の段差で上下から挟みます。プレートはケースに固定されず、ガスケットの上で浮きます。</p>
- <figure><svg class="stack" viewBox="0 0 455 302" role="img" aria-label="MX とロープロの高さ方向の積層図"><text x="0" y="16" font-size="14" font-weight="600" fill="#17191c">MX</text><rect x="0" y="33" width="86" height="75" fill="#cfcfca"/><text x="43" y="74.5" font-size="10.5" text-anchor="middle" fill="#17191c">キーキャップ</text><rect x="0" y="98" width="86" height="70" fill="#303236"/><text x="43" y="137" font-size="10.5" text-anchor="middle" fill="#fff">上ケース</text><rect x="0" y="168" width="86" height="12" fill="#d4a437"/><rect x="0" y="218" width="86" height="16" fill="#0b0c0d"/><text x="43" y="230" font-size="10.5" text-anchor="middle" fill="#fff">基板</text><rect x="0" y="234" width="86" height="18" fill="#9aa0a6"/><text x="43" y="247" font-size="10.5" text-anchor="middle" fill="#17191c">ソケット</text><rect x="0" y="278" width="86" height="20" fill="#303236"/><text x="43" y="292" font-size="10.5" text-anchor="middle" fill="#fff">床</text><path d="M86 98h10" stroke="#5d636b"/><text x="100" y="102" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">+7 天面</text><path d="M86 168h10" stroke="#5d636b"/><text x="100" y="172" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">0 プレート上面</text><path d="M86 218h10" stroke="#5d636b"/><text x="100" y="222" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−5 基板上面</text><path d="M86 278h10" stroke="#5d636b"/><text x="100" y="282" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−11 床</text><text x="240" y="16" font-size="14" font-weight="600" fill="#17191c">ロープロ</text><rect x="240" y="100" width="86" height="35" fill="#cfcfca"/><text x="283" y="121.5" font-size="10.5" text-anchor="middle" fill="#17191c">キーキャップ</text><rect x="240" y="148" width="86" height="20" fill="#303236"/><text x="283" y="162" font-size="10.5" text-anchor="middle" fill="#fff">上ケース</text><rect x="240" y="168" width="86" height="12" fill="#d4a437"/><rect x="240" y="190" width="86" height="16" fill="#0b0c0d"/><text x="283" y="202" font-size="10.5" text-anchor="middle" fill="#fff">基板</text><rect x="240" y="206" width="86" height="18" fill="#9aa0a6"/><text x="283" y="219" font-size="10.5" text-anchor="middle" fill="#17191c">ソケット</text><rect x="240" y="224" width="86" height="55" fill="#b6a98f"/><text x="283" y="255.5" font-size="10.5" text-anchor="middle" fill="#17191c">バッテリー</text><rect x="240" y="284" width="86" height="15" fill="#303236"/><text x="283" y="295.5" font-size="10.5" text-anchor="middle" fill="#fff">床</text><path d="M326 148h10" stroke="#5d636b"/><text x="340" y="152" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">+2 天面</text><path d="M326 168h10" stroke="#5d636b"/><text x="340" y="172" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">0 プレート上面</text><path d="M326 190h10" stroke="#5d636b"/><text x="340" y="194" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−2.2 基板上面</text><path d="M326 284h10" stroke="#5d636b"/><text x="340" y="288" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−11.6 床</text></svg><figcaption>プレート上面を基準にした高さの積層図。縮尺は実寸どおりです。</figcaption></figure>
- <ul>
-  <li>MX のガスケットは厚さ 3 mm で、2.4 mm に潰して挟みます。ロープロは 1 mm を 0.8 mm に潰します。</li>
-  <li>左は 6 か所、右は 5 か所で、それぞれタブの上と下に入ります。</li>
-  <li>溝の幅はタブの先端 + 2.6 mm（最低 19 mm）、角は R1 です。ガスケットが実寸より大きくはみ出すので、片側 1 mm ずつ広げました。</li>
-  <li>段差は外壁と一体の肉厚部です。独立した突起にしないのは、強度と加工のためです。</li>
- </ul>
-</section>
-<section data-view="open" id="magnet">
- <h2>磁石で閉じる</h2>
- <p>φ6×3 の磁石を上ケースのリング下面と下ケースの棚に向かい合わせ、左右各 4 か所で留めます。上下で極性を揃えるので、向きを間違えると閉まりません。</p>
- <ul>
-  <li>左：奥に 2 個、親指の段差に 1 個、右下の切り欠きに 1 個</li>
-  <li>右：奥に 2 個、左の辺の切り欠きに 1 個、右手前に 1 個</li>
-  <li>穴は φ6.1、深さは上下とも 3.1 mm、周りの壁は 0.8 mm です。</li>
-  <li>ロープロは上のリングが薄いので、穴を 2.1 mm にして磁石を 0.9 mm 突き出させます。下の 4.1 mm の穴に入り、位置決めを兼ねます。</li>
- </ul>
-</section>
-<section data-view="floor" id="floor">
- <h2>床</h2>
- <p>MX の床は水平で、プレート上面からの深さは 11 mm です。ソケットの下に、吸音フォーム用の隙間が 2.6 mm 残ります。傾斜は机側の面だけなので、床の厚さは手前の 2 mm から奥へ増えていきます。</p>
- <p>電池の所だけ 16.9 mm、そのコネクタの真下は 19.1 mm まで掘っています。打鍵で基板が 1.5 mm 沈んでも、ソケットが電池に、コネクタが床に当たらない深さです。ロープロは空洞全体が電池の深さ（11.6 mm）です。</p>
-</section>
-<section data-view="tilt" id="tilt">
- <h2>傾斜とゴム足</h2>
- <p>内部はすべてプレート面を基準に作り、底面だけを 7° で切ります。上ケースの外壁の下端も、同じ傾斜で切ります。ロープロは傾斜なしです。</p>
- <p>机側の四隅に、φ10 のゴム足を貼る φ10.5 の凹みがあります。MX は深さ 1 mm で、厚さ 1 mm 以下の足を埋めて底を平らにします。MX の机側には φ6×3 の磁石も 4 個入り、<a href="tent.html">テント</a>や、裏返した左右どうしの連結に使います。</p>
-</section>
-<section data-view="cover" id="usb">
- <h2>USB-C の開口</h2>
- <p>レセプタクルの先が、溝の奥の壁と面一になる形です。外から差込口の面まで、上が開いた溝を掘り、上は <a href="mcu-cover.html">MCU カバー</a>が閉じます。ケーブルの成形部は 12.5 × 7 mm まで通ります。横穴にしないので、上から削れます。</p>
- <p>溝とレセプタクルの切り欠きの下端は、基板がガスケットで沈む分だけ 1.5 mm 下げています。以前は下の隙間が 0.37 mm しかなく、レセプタクルが壁に当たってガスケットが沈みませんでした。</p>
- <p class="note">MX と EC で下ケースを共用するため、2026-12-30 の設計で USB の切り欠きをさらに 1.0 mm 深く、幅も少し広げました。この変更は、公開中のケースのデータにはまだ入っていません。</p>
-</section>
-<section data-view="switch" id="switch">
- <h2>スライドスイッチの開口</h2>
- <p>つまみは外壁側を向きます。指を入れる凹みとつまみまでの穴は、上から切る溝です。横穴にしないので、段取りが増えません。</p>
-</section>
-<section data-view="compare" id="variants">
- <h2>MX とロープロの高さ</h2>
+<section id="variants">
+ <h2>MX とロープロ</h2>
  <div class="tbl"><table>
   <thead><tr><th>プレート上面 = 0</th><th>MX</th><th>ロープロ</th></tr></thead>
   <tbody>
+   <tr><th>外形（左）</th><td>147.5 × 125.8 mm</td><td>145.3 × 123.4 mm</td></tr>
+   <tr><th>外形（右）</th><td>147.5 × 133.8 mm</td><td>145.3 × 129.5 mm</td></tr>
+   <tr><th>高さ</th><td>手前 約 20 mm / 奥 約 35 mm</td><td>15.1 mm（MCU の台は 20.4 mm）</td></tr>
    <tr><th>基板の上面</th><td>−5.0</td><td>−2.2</td></tr>
    <tr><th>天面</th><td>+7.0</td><td>+2.0</td></tr>
    <tr><th>空洞の深さ</th><td>11（電池部 16.9、コネクタの下 19.1）</td><td>11.6</td></tr>
-   <tr><th>MCU 部</th><td>外壁を +3.9 まで下げる</td><td>天面より高い台 +4.8</td></tr>
-   <tr><th>MCU カバーの上面</th><td>+6.9</td><td>+7.3</td></tr>
-   <tr><th>磁石穴（上 / 下）</th><td>3.1 / 3.1</td><td>2.1 / 4.1</td></tr>
+   <tr><th>ガスケット</th><td>3 mm → 2.4 mm</td><td>1 mm → 0.8 mm</td></tr>
+   <tr><th>磁石穴（上 / 下）</th><td>3.1 / 3.1</td><td>2.1 / 4.1（位置決めを兼ねる）</td></tr>
    <tr><th>外壁 / 嵌め合い</th><td>2 / 0.3</td><td>1.5 / 0.2</td></tr>
-   <tr><th>トラックボール座面</th><td>−9.0</td><td>−6.2</td></tr>
   </tbody>
  </table></div>
 </section>
-<section data-view="under" id="cnc">
- <h2>CNC と検証</h2>
- <p>本番は JLCCNC のアルミ削り出し、試作は 3D プリントです。形は Python が計算して Fusion で作り直すので、検査もスクリプトで繰り返せます。段取りは上下 2 回です。</p>
+<section id="rules">
+ <h2>加工ルールの検査</h2>
  <div class="chk">
   <b>0</b><span>アンダーカット</span>
   <b>0</b><span>鋭い内角、深さに足りない内角 R（R ≥ H/10 + 0.5）</span>
   <b>0</b><span>深すぎる穴（深さ &gt; 径 × 4）</span>
   <b>0</b><span>0.8 mm 未満の肉</span>
  </div>
- <p class="note">MX とロープロの左右 4 版、上下ケースとも 0 件です（<code>case/cnc_*.json</code>）。検査は <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/machinability.py"><code>case/fusion/machinability.py</code></a> です。</p>
- <p>干渉は <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/check.py"><code>case/fusion/check.py</code></a> と <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/check_parts.py"><code>case/fusion/check_parts.py</code></a> で調べます。基板、部品、キーキャップの押し込み、USB プラグの通り道などがケースに重ならないことを見ます。MX は <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/check_sink.py"><code>case/fusion/check_sink.py</code></a> で、基板を 1.5 mm まで沈めた状態も調べます。</p>
+ <p class="note">MX とロープロの左右、上下とも 0 件です。干渉は <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/check.py"><code>case/fusion/check.py</code></a> と <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/check_parts.py"><code>case/fusion/check_parts.py</code></a>、沈んだ状態は <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/check_sink.py"><code>case/fusion/check_sink.py</code></a> で調べます。</p>
 </section>
-<section data-view="hero" id="files">
+<section id="files">
  <h2>ファイル</h2>
  <ul>
-  <li>平面の数値：<a href="https://github.com/Diwamoto/sage60/blob/main/case/casegeo.py"><code>case/casegeo.py</code></a>、右の差分は <a href="https://github.com/Diwamoto/sage60/blob/main/case/make_right.py"><code>case/make_right.py</code></a></li>
-  <li>高さと穴径：<a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/stage0.py"><code>case/fusion/stage0.py</code></a>（ロープロは <code>LP_PARAMS</code>）</li>
-  <li>CNC：<a href="https://github.com/Diwamoto/sage60/tree/main/production/case_cnc"><code>production/case_cnc/</code></a> の STEP</li>
-  <li>試作の印刷：<a href="https://github.com/Diwamoto/sage60/tree/main/production/case_print"><code>production/case_print/</code></a> の 3MF</li>
+  <li>CNC：<a href="https://github.com/Diwamoto/sage60/tree/main/production/case_cnc"><code>production/case_cnc</code></a> の STEP</li>
+  <li>試作の印刷：<a href="https://github.com/Diwamoto/sage60/tree/main/production/case_print"><code>production/case_print</code></a> の 3MF</li>
+  <li>平面の数値：<a href="https://github.com/Diwamoto/sage60/blob/main/case/casegeo.py"><code>case/casegeo.py</code></a>、高さと穴径：<a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/stage0.py"><code>case/fusion/stage0.py</code></a></li>
  </ul>
- <p>MX の STEP は書き出し直しが必要です。どのファイルが使えるかは<a href="production.html">発注データ</a>のページにまとめています。</p>
 </section>
-</article>
+</div></div>
 </main>
 
 <footer><div class="wrap">

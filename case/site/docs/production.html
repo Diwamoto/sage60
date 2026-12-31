@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>発注データ - Docs - sage60</title>
-<meta name="description" content="sage60 の部品を作るときに、どのファイルをどこへ出すか。いま使えないファイルと、作り直し方。">
+<title>発注データ - sage60</title>
+<meta name="description" content="どの部品をどのファイルでどこに頼むか。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
+<main>
+<div class="text">
 <section>
  <h1>発注データ</h1>
- <p class="lede">どの部品を、どのファイルで、どこに頼むかの一覧です。出力物は <a href="https://github.com/Diwamoto/sage60/tree/main/production"><code>production/</code></a> にあります。</p>
+ <p class="lead">どの部品を、どのファイルで、どこに頼むかの一覧です。出力物は <a href="https://github.com/Diwamoto/sage60/tree/main/production"><code>production/</code></a> にあります。</p>
  <p class="note">sage60 は個人製作のプロトタイプです。発注する前に、データと寸法を自分で確かめてください。</p>
 </section>
 <section id="order">
@@ -31,14 +31,13 @@
    <tr><th><a href="pcb.html">メイン基板</a></th><td>JLCPCB</td><td>Actions の <code>gerber-mx_left</code>、<code>gerber-mx_right</code></td><td>使える</td></tr>
    <tr><th><a href="trackball.html#license">センサー基板</a></th><td>JLCPCB</td><td>Actions の <code>gerber-pmw3610_breakout</code>（GPL-3.0）</td><td>使える</td></tr>
    <tr><th><a href="plate.html">プレート</a></th><td>金属加工、1.2 mm</td><td><code>plate/mx_left_plate.step</code>、<code>mx_right_plate.step</code></td><td>使える</td></tr>
-   <tr><th><a href="case.html">ケース</a>（MX）</th><td>CNC（JLCCNC）</td><td><code>case_cnc/sage60_{left,right}_{top,bottom}.step</code></td><td><strong>書き出し直しが必要</strong></td></tr>
+   <tr><th><a href="case.html">ケース</a>（MX）</th><td>CNC（JLCCNC）</td><td><code>case_cnc/sage60_{left,right}_{top,bottom}.step</code></td><td>使える</td></tr>
    <tr><th>ケース（ロープロ）</th><td>CNC（JLCCNC）</td><td><code>case_cnc/sage60_{left,right}_lp_{top,bottom}.step</code></td><td>使える</td></tr>
    <tr><th><a href="mcu-cover.html">MCU カバー</a></th><td>ウォルナットの切り出し。MX 3.0 mm、ロープロ 2.5 mm</td><td><code>mcu_cover/*.dxf</code></td><td>使える</td></tr>
    <tr><th><a href="foam.html">フォーム</a>（MX）</th><td>シートの切り出し</td><td><code>case_foam/sage60_{left,right}_foam.dxf</code>、<code>*_plate_foam.dxf</code></td><td>使える</td></tr>
    <tr><th><a href="trackball.html">カップ</a></th><td>3D プリント</td><td>MX は <code>tb_collar.py</code> で作る。ロープロは fork から取得</td><td>リポジトリには無い</td></tr>
   </tbody>
  </table></div>
- <p class="warn"><b>MX の CNC 用 STEP は古い形です。</b>2026-12-22 の書き出しなので、12-26〜28 に掘り下げた、電池コネクタの下、USB の下、電池の下が入っていません。<a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/export_step.py"><code>case/fusion/export_step.py</code></a> で書き出し直してから発注します。12-30 に決めた USB の切り欠きの変更（EC との共用）は、下の 3MF にも入っていません。</p>
 </section>
 <section id="print">
  <h2>試作の印刷</h2>
@@ -53,13 +52,13 @@
 </section>
 <section id="ec">
  <h2>EC <span class="tag">設計中</span></h2>
- <p>EC のメイン基板、プレート、ケースは、まだ発注できません。次のファイルは 2026-12-30 より前の構造で、<a href="ec.html">今の設計</a>とは合いません。</p>
+ <p>まだ発注しません。ケースと MCU カバーは MX と同じファイルを使い、専用なのは次の 3 つです。</p>
  <ul>
-  <li><code>plate/ec_*</code>、<code>plate/sage60_*_ec_plate.3mf</code></li>
-  <li><code>case_print/*_ec_*</code></li>
-  <li><code>case_foam/sage60_left_ec_foam.dxf</code></li>
-  <li>Actions の <code>gerber-ec_main</code>、<code>gerber-ec_right</code></li>
+  <li>メイン基板：Actions の <code>gerber-ec_main</code>（左）、<code>gerber-ec_right</code></li>
+  <li>読み取りモジュール：<code>gerber-ec_scan_module</code></li>
+  <li>プレート：<code>plate/ec_{left,right}_gasket_plate</code> の STEP と、ネジの指示の PDF。M2 のタップを切れるか、JLCCNC に確認待ちです。</li>
  </ul>
+ <p class="note"><code>plate/</code> の <code>gasket</code> の付かない <code>ec_*</code>、<code>case_print/*_ec_*</code>、<code>case_foam/sage60_left_ec_foam.dxf</code> は以前の構造で、今の設計には合いません。</p>
 </section>
 <section id="rebuild">
  <h2>作り直し方</h2>
@@ -78,7 +77,7 @@ Remove-Item Env:SAGE60_LP
 ./venv/Scripts/python.exe site/build_figs.py     # この Docs の図</pre>
  <p>環境の準備と細かい順番は <a href="https://github.com/Diwamoto/sage60/blob/main/case/README.md"><code>case/README.md</code></a> にあります。</p>
 </section>
-</article>
+</div>
 </main>
 
 <footer><div class="wrap">

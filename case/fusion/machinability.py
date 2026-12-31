@@ -145,4 +145,4 @@ def run(_c):
         for k, v in res.items():
             for it in v[:40]: print('  ', k, it)
     globals()['REPORT'] = report
-    json.dump(report, open(SCR + 'cnc_%s%s.json' % (SIDE, SFX), 'w', encoding='utf-8', newline='\n'), indent=0)
+    json.dump(report, open(SCR + 'cnc_%s%s.json' % (SIDE, '_ec_gasket' if EC_TOP else SFX), 'w', encoding='utf-8', newline='\n'), indent=0)

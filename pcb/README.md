@@ -7,6 +7,7 @@ KiCad の元データ（`.kicad_pro` / `.kicad_pcb` / `.kicad_sch`）だけを�
 | `mx/left/` | MX 左のメイン基板（`mx.kicad_*`、XIAO nRF52840） |
 | `mx/right/` | MX 右（トラックボール、PMW3610 センサー基板へ J1） |
 | `ec/main/` | 東プレ（静電容量）左メイン |
+| `ec/right/` | 東プレ右メイン（トラックボール。センサー基板へは J3 からケーブル、`case/oneshot/ec_right_cable/README.md`） |
 | `ec/scan_module/` | 静電容量の読み取りモジュール |
 | `modules/footprint/sage60.pretty/`、`modules/symbol/sage60.kicad_sym` | 自作部品（XIAO nRF52840 Plus）。`mx/right` と `ec/main` の `fp-lib-table` / `sym-lib-table` が読む |
 

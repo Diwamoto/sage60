@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MX 右基板 - sage60</title>
+<meta name="description" content="sage60 の右手側のメイン基板。トラックボールのセンサーへ伸びる舌を持つ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="page">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main>
+<div class="part">
+<div class="head"><div><h1>MX 右</h1><p>右手側のメイン基板。親指の外側 2 キー分をトラックボールにゆずり、センサーまで細い舌を伸ばしています。</p></div><div class="fig"><div><b>26</b><span>キー</span></div><div><b>134.9 × 113.2</b><span>mm</span></div><div><b>2 層</b><span>1.6 mm</span></div></div></div>
+<figure class="board" data-board="mx_right_top"><figcaption>表</figcaption><div><img src="img/mx_right_top.webp" width="1800" height="1511" alt="右基板の表"><span class="pin2" data-at="64.83,34" hidden><i></i><b>XIAO nRF52840 Plus</b></span><span class="pin2" data-at="57.41,54.86" hidden><i></i><b>電源スイッチ</b></span><span class="pin2" data-at="166.64,122.4" hidden><i></i><b>J1（センサー）</b></span><span class="pin2" data-at="64.4,104" hidden><i></i><b>磁石の柱の逃げ</b></span></div></figure>
+<div class="focus">
+ <div>
+  <img src="img/close_mx_right_j1.webp" loading="lazy" alt="J1 の舌">
+  <h2>センサーへ伸びる舌</h2>
+  <p>ボールの横に立つセンサー基板まで、幅 6.48 mm の舌を伸ばしました。先の 7 ピンに、センサー基板を直接差します。</p>
+ </div>
+ <div>
+  <img src="img/close_mx_right_xiao.webp" loading="lazy" alt="内側の端に付いた XIAO nRF52840 Plus">
+  <h2>右だけ Plus</h2>
+  <p>キーの 11 本に、センサーの 4 本が加わります。標準の XIAO ではピンが足りません。</p>
+ </div>
+ <div>
+  <img src="img/close_mx_right_thumb.webp" loading="lazy" alt="親指の 2 キー">
+  <h2>親指は 2 キー</h2>
+  <p>左にある外側の 2 キーの場所に、φ34 のボールが入ります。</p>
+ </div>
+</div>
+<figure class="board" data-board="mx_right_bottom"><figcaption>裏</figcaption><div><img src="img/mx_right_bottom.webp" width="1800" height="1511" loading="lazy" alt="右基板の裏"><span class="pin2" data-at="161.02,52.6" hidden><i></i><b>ホットスワップソケット</b></span><span class="pin2" data-at="64.4,54.55" hidden><i></i><b>電池コネクタ</b></span><span class="pin2" data-at="166.64,130" hidden><i></i><b>J1</b></span></div></figure>
+
+<div class="data"><div>
+<section id="j1">
+ <h2>J1 のピン</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>J1</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+  <tbody>
+   <tr><th>信号</th><td>SCLK</td><td>CS</td><td>GND</td><td>3.3V</td><td>未使用</td><td>SDIO</td><td>MOTION</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <tbody>
+   <tr><th>マイコン</th><td>XIAO nRF52840 Plus。追加パッドと NFC のパッドも使う</td></tr>
+   <tr><th>マトリクス</th><td>6 列 × 5 行、col2row</td></tr>
+   <tr><th>J1</th><td>1×7、2.54 mm ピッチ</td></tr>
+   <tr><th>電池と電源</th><td><a href="mx-left.html">左</a>と同じ</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/mx/right/mx_right.kicad_pcb"><code>pcb/mx/right/mx_right.kicad_pcb</code></a>（同じ場所に回路図）</li>
+  <li>XIAO nRF52840 Plus のフットプリント（自作）：<a href="https://github.com/Diwamoto/sage60/tree/main/pcb/modules"><code>pcb/modules</code></a></li>
+  <li>発注：Actions の <code>gerber-mx_right</code>（<a href="production.html">発注データ</a>）</li>
+ </ul>
+</section>
+</div></div>
+</div>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>

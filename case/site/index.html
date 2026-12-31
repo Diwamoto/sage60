@@ -19,7 +19,7 @@
   <button type="button" data-v="ec">EC</button>
  </div>
  <span class="hint">ドラッグで回転</span>
- <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。このモデルは以前の構造の左手側で、<a href="docs/ec.html">今の設計</a>とは違います。</p>
+ <p class="evnote" id="evNote" hidden>EC（東プレ）は設計中です。PCB・ラバードーム・キーキャップは簡易形状です。</p>
  <a class="tov" href="#viewer" data-go="viewer" hidden>ビュアーで見る</a>
 </div>
 <div id="viewer" hidden><a class="back" href="#home" data-go="home">← ギャラリーに戻る</a></div>
@@ -35,7 +35,7 @@
    <section class="step" data-view="split">
     <h2>手の幅に、開いて置く。</h2>
     <p>左右は完全に分かれ、ケーブルなしで Bluetooth 接続します。肩幅に合わせて好きな位置に置けます。</p>
-    <div class="fig"><div><b>58</b><span>キー</span></div><div><b>60%</b><span>配列</span></div><div><b>2</b><span>台の XIAO nRF52840</span></div></div>
+    <div class="fig"><div><b>54</b><span>キー</span></div><div><b>60%</b><span>配列</span></div><div><b>2</b><span>台の XIAO nRF52840</span></div></div>
    </section>
    <section class="step" data-view="ball">
     <h2>ホームポジションのまま、ポインタを動かす。</h2>
@@ -56,7 +56,7 @@
    </section>
    <section class="step" data-view="cover">
     <h2>アンテナの上は、ウォルナットで。</h2>
-    <p>金属で覆うと無線が届きにくくなるので、MCU の上だけ木にしました。カバーは磁石 1 個で留まり、工具なしで外せます。</p>
+    <p>金属で覆うと無線が届きにくくなるので、MCU の上だけ木にしました。カバーは磁石 2 個で留まり、工具なしで外せます。</p>
    </section>
    <section class="step" data-view="under">
     <h2>削り出せる形だけで、できている。</h2>
@@ -108,7 +108,7 @@ window.onVariant = v => {
 };
 
 // the docs were part of this page until 2026-12-30: old #docs-... links go to their page
-const OLD = {structure:'case.html#structure', gasket:'case.html#gasket', magnet:'case.html#magnet', floor:'case.html#floor', tilt:'case.html#tilt', mcu:'mcu-cover.html',
+const OLD = {structure:'case.html#top', gasket:'case.html#gasket', magnet:'case.html#magnet', floor:'case.html#floor', tilt:'case.html#tilt', mcu:'mcu-cover.html',
  switch:'case.html#switch', ball:'trackball.html', j1:'trackball.html#j1', variants:'case.html#variants', ec:'ec.html', cnc:'case.html#cnc', build:'production.html#rebuild', open:'index.html#open'};
 if (location.hash.startsWith('#docs')) location.replace('docs/' + (OLD[location.hash.slice(6)] || ''));
 

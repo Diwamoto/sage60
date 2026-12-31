@@ -1,45 +1,44 @@
-// shared by every docs page: page list, menu, prev / next, and (pages with [data-view] sections) the 3D model from ../viewer.js
+// shared by every docs page: the strip of pages under the menu, prev / next, the call-outs on the board pictures, and the 3D model on pages with [data-view] steps
 (function(){
 const PAGES = [
- ['', [['index.html','概要']]],
- ['部品', [['pcb.html','メイン基板'], ['plate.html','プレート'], ['case.html','ケース'], ['mcu-cover.html','MCU カバー'], ['trackball.html','トラックボール'], ['foam.html','フォームとバッテリー'], ['tent.html','テント']]],
- ['EC（設計中）', [['ec.html','EC（東プレ）版'], ['scan-module.html','読み取りモジュール']]],
- ['作る', [['assembly.html','組み立て'], ['firmware.html','ファームウェア'], ['production.html','発注データ']]],
+ [['index.html','概要']],
+ [['pcb.html','メイン基板'], ['mx-left.html','MX 左'], ['mx-right.html','MX 右'], ['ec-left.html','EC 左'], ['ec-right.html','EC 右'], ['scan-module.html','読み取りモジュール']],
+ [['plate.html','プレート'], ['case.html','ケース'], ['mcu-cover.html','MCU カバー'], ['trackball.html','トラックボール'], ['foam.html','フォームとバッテリー'], ['tent.html','テント'], ['ec.html','EC（東プレ）版']],
+ [['assembly.html','組み立て'], ['firmware.html','ファームウェア'], ['production.html','発注データ']],
 ];
 const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
-const here = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');   // Pages also serves /docs/plate
-const flat = PAGES.flatMap(g => g[1]), at = flat.findIndex(p => p[0] === here + '.html');
-const link = ([f, t]) => `<a href="${f === 'index.html' ? './' : f}"${f === here + '.html' ? ' aria-current="page"' : ''}>${t}</a>`;
-const docs = q('#docs'), art = q('#art'), model = q('[data-view]');
+const here = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html';   // Pages also serves /docs/plate
+const flat = PAGES.flat(), at = flat.findIndex(p => p[0] === here), url = f => f === 'index.html' ? './' : f;
+q('body > nav').insertAdjacentHTML('afterend', `<div class="strip" role="navigation" aria-label="Docs のページ"><div>${PAGES.map(g => `<span>${g.map(([f, t]) => `<a href="${url(f)}"${f === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</span>`).join('')}</div></div>`);
+const strip = q('.strip'), cur = q('.strip [aria-current]');
+const center = () => { if (cur) strip.scrollLeft = cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2; };
+center(); document.fonts?.ready.then(center);   // the web font is wider
 
-// contents: every page, and the sections of this one under it
-const subs = all('#art section[id]').map(s => `<a class="sub" href="#${s.id}" data-t="${s.id}">${s.querySelector('h2').firstChild.textContent}</a>`).join('');
-const toc = PAGES.map(([g, ps]) => (g ? `<b>${g}</b>` : '') + ps.map(p => link(p) + (p[0] === here + '.html' ? subs : '')).join('')).join('');
-docs.insertAdjacentHTML('afterbegin', `<details class="menu"><summary>Docs の目次</summary><div>${flat.map(link).join('')}</div></details><div class="toc">${toc}</div>`);
-const go = (p, a, b) => p ? `<a href="${p[0] === 'index.html' ? './' : p[0]}">${a}${p[1]}${b}</a>` : '';
-art.insertAdjacentHTML('beforeend', `<div class="pager">${go(flat[at-1], '← ', '')}${go(flat[at+1], '', ' →')}</div>`);
+const go = (p, k) => p ? `<a href="${url(p[0])}"><small>${k}</small>${p[1]}</a>` : '<span></span>';
+q('main').insertAdjacentHTML('beforeend', `<div class="pager">${go(flat[at-1], '前')}${go(flat[at+1], '次')}</div>`);
 
-const mark = id => all('.toc a.sub').forEach(a => a.classList.toggle('on', a.dataset.t === id));
-if (!model){
- docs.classList.add('plain');
- const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) mark(e.target.id); }, {rootMargin:'-20% 0px -70% 0px'});
- all('#art section[id]').forEach(s => io.observe(s));
-}
+// call-outs on a board picture: data-at is the place on the board in KiCad's mm (img/boards.json, written by build_figs.py, says what the picture shows)
+const figs = all('[data-board]');
+if (figs.length) fetch('img/boards.json').then(r => r.json()).then(info => {
+ for (const f of figs){
+  const b = info[f.dataset.board], pins = [...f.querySelectorAll('[data-at]')];
+  // phones have no room for the names: numbered dots, names in a list below (site.css picks)
+  if (pins.length) f.insertAdjacentHTML('beforeend', `<ol class="key">${pins.map(p => `<li>${p.lastChild.innerHTML}</li>`).join('')}</ol>`);
+  for (const [n, p] of pins.entries()){
+   p.firstChild.dataset.n = n + 1;
+   const [x, y] = p.dataset.at.split(',').map(Number), u = (x - b.x) / b.w;
+   p.style.left = u*100 + '%'; p.style.top = (y - b.y) / b.h*100 + '%'; p.classList.toggle('flip', u > .5); p.hidden = false;
+  }
+ }
+}).catch(console.error);
+
 window.docsStart = () => {   // after viewer.js
- // the intro is often shorter than half a screen: at the top of the page it wins over the section in the middle
- let cur = model, shown;
- const pick = () => { const s = scrollY < 60 ? model : cur; if (s !== shown){ shown = s; setView(s.dataset.view); mark(s.id); } };
- startViewer(s => { cur = s; shown = null; pick(); });
+ const first = q('[data-view]'); let now = first, shown;
+ // the first step wins at the top of the page
+ const pick = () => { const s = scrollY < 60 ? first : now; if (s !== shown){ shown = s; setView(s.dataset.view); } };
+ startViewer(s => { now = s; shown = null; pick(); });
  addEventListener('scroll', pick, {passive:true});
- const st = q('#stage'), v = q('#viewer');
- const show = on => { v.hidden = !on; q('.tov').hidden = true; (on ? v : q('#docPin')).append(st); if (renderer) resize(); };
- q('.tov').addEventListener('click', e => { e.preventDefault(); show(true); });
- q('.back').addEventListener('click', e => { e.preventDefault(); show(false); });
 };
-if (model) docs.insertAdjacentHTML('beforeend', `<div class="docpin" id="docPin"><div id="stage" aria-label="sage60 の 3D モデル。ドラッグで回転">
- <div class="ctl" role="group" aria-label="モデルの切り替え"><button type="button" data-v="mx">MX</button><button type="button" data-v="lp">ロープロ</button></div>
- <span class="hint">ドラッグで回転</span><a class="tov" href="#" hidden>ビュアーで見る</a></div></div>
- <div id="viewer" hidden><a class="back" href="#">← Docs に戻る</a></div>`);
-// the menu and the model above the text moved an #anchor that was already scrolled to
+// the strip above the text moved an #anchor that was already scrolled to
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();

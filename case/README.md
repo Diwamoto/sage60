@@ -15,6 +15,7 @@ Windows で動かす（2026-12-23〜）。コマンドは `case/` の PowerShell
 ./venv/Scripts/python.exe make_ec.py       # EC 左（東プレ）の平面だけ: left_ec_spec.json (+ left_ec_geo.png)。MX 左の外形を EC_GROW 広げ、PCB を上ケースのボスに M2 で留める
 ./venv/Scripts/python.exe ec_dummy_pcb.py  # EC 左のダミーPCB（外形＋M2穴＋XIAO・読み取りモジュールの箱）-> production/case_print/sage60_left_ec_dummy_pcb.3mf（make_ec.py の後）
 & "C:/Program Files/KiCad/10.0/bin/python.exe" ec_plate_step.py  # EC プレートの板金発注用 STEP（1.2mm）: production/plate/ec_{left,right}_plate.dxf -> .step（make_ec.py の後）
+./venv/Scripts/python.exe ec_gasket_plate.py  # EC プレート（ガスケットマウント版、2026-12-30）: MX プレートの外形＋東プレの穴＋M2 タップ11か所（SCREWS）-> production/plate/ec_{left,right}_gasket_plate.{dxf,pdf}（pdf はねじの指示を書いた図面）、ec_gasket_plate.png。STEP は続けて KiCad の python で `ec_plate_step.py left_gasket right_gasket`
 ./venv/Scripts/python.exe make_checkpts.py  # 干渉チェック用の点
 ./venv/Scripts/python.exe pcb_step.py       # models/{left,right}{,_lp}_pcb.step（PCB＋部品＋スイッチ＋キーキャップ。KiCadが変わったら）
 ```
@@ -42,8 +43,18 @@ $env:SAGE60_LP = '1'
 Remove-Item Env:SAGE60_LP         # 通常版に戻す
 ```
 Fusion では exec の globals に `'LP': True` を足す（`{'SIDE': 'left', 'LP': True}`）。check.py も `{'LP': True}`（片側だけなら `'SIDES': ('left',)`）。
-サイト（`site/`）の 3D モデルは `./venv/Scripts/python.exe site/build_models.py` で `production/` と KiCad から作る。形を変えたら 3MF を書き出し直してから流す。トラックボールケース（GPL-3.0）は `site/models/` に置かず、ページが fork から取得する。`main` に push すると GitHub Pages に公開される（`.github/workflows/pages.yml`）。
+サイト（`site/`）の 3D モデルは `./venv/Scripts/python.exe site/build_models.py` で `production/` と KiCad から作る。形を変えたら 3MF を書き出し直してから流す。Docs の基板写真・図面・`img/boards.json`（引き出し線の座標）は `site/build_figs.py` で作る（基板だけなら `boards mx_left` のように名前を渡す）。トラックボールケース（GPL-3.0）は `site/models/` に置かず、ページが fork から取得する。`main` に push すると GitHub Pages に公開される（`.github/workflows/pages.yml`）。
 平面の差分は `casegeo.py` の `LP` 分岐（CASE_OFF 3.5 / clr 0.2 / wall 1.5 / open_clr 0.5 / Zスタック）、高さ方向は `fusion/stage0.py` の `LP_PARAMS`。
+
+## EC（東プレ）のケース（2026-12-30〜）
+ケースと MCU カバーは MX と同じもの（2026-12-30 に MX の内側キーをやめ、上ケースも共通になった）。書き出しも MX のものを使う。
+EC の基板・部品との干渉を見るときだけ、Fusion の exec の globals に `'EC_TOP': True` を足して stage5 と検査を流す。`make_left.py` / `make_right.py` は、共通の上ケースと EC のキーキャップ・読み取りモジュールの隙間も確かめる（`ec_gasket_plate.check_top`）。
+`'EC': True` と `make_ec.py` / `make_ec_right.py` は廃止した耳＋ボスの構造。`casegeo.py` の MCU まわりが変わったので、今流しても当時の形にはならない（要るときはコミット 5001468 で流す）。`foam_dxf.py` の `left_ec` のフォームもこの古い構造のもので、今のケースには合わない。
+- 基板モデルは `pcb_step.py left_ec right_ec`（EC の座標のまま出し、stage5 が MX の座標へずらす）。
+- 検査も同じ（`check.py`・`check_parts.py`・`check_sink.py`・`machinability.py` に `EC_TOP`）。右の `check_sink` は J2（JST SH、付けない）だけが床に当たる。それ以外は 0。stage6 の J1 のヘッダは EC には無い（ケーブル）。
+- スイッチの形は Fusion の `ec-switch`（自作のハウジング＋MX 軸スライダー、読み取り専用で保管）。`fusion/ec_switch.py` が `models/ec_switch.{step,stl}` に書き出し、stage5 とサイトのモデルが使う。つばの縦は 18.5 で、ネジ位置の計算（`ec_gasket_plate.py`、18.2）より大きい。18.5 が正しいと M2 の軸とハウジングの隙間は 0（軸心から 0.99）なので、プレート発注前に実物を測る。
+- ラバードームは公開データが見つからず、`ec_dome.py` で起こした見た目用（`models/ec_dome.stl`、サイトの EC モデルに使う）。高さ 7.82 は基板上面〜`ec-switch` のスライダー下面。裾は正方形のシート（18.3 角 × 0.86）で、縁をハウジングの下端が基板へ押さえる（0.86 は `ec-switch` の下端と基板の隙間）。円錐と肉厚は目分量。実物を測ったら先頭の定数を直して `ec_dome.py` → `site/build_models.py ec`。成形の型には使えない。
+- `export_3mf.py` と `export_step.py` は stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
 
 ## プレートの3MF（試作プリント用）
 ```sh
@@ -79,7 +90,7 @@ Fusion のユーザーパラメータで動くのは高さ方向と穴径など�
 - MX は `fusion/check_sink.py`（globals に `SIDE`）で、PCB と全部品をガスケットの分（0.5 / 1.0 / 1.5）沈めても、ケースにもバッテリーにも当たらないことを見る。
 
 ## mcu_cover_dxf.py
-MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/sage60_{left,right}{,_lp}_mcu_cover.dxf` に書き出す（make_left.py / make_right.py の spec の `MCU_COVER` から。mm、上から見た Fusion の XY、レイヤー 0 が外形（貫通）、`RECESS_UNDERSIDE_0.6` が裏の φ8.2×深さ0.6 の凹み（φ8×0.5 の鉄の円板。カバーは上ケースの φ6×3 磁石で留める、2026-10-24）。厚さは MX 3.0 / ロープロ 2.5。
+MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/sage60_{left,right}{,_lp}_mcu_cover.dxf` に書き出す（make_left.py / make_right.py の spec の `MCU_COVER` から。mm、上から見た Fusion の XY、レイヤー 0 が外形（貫通）、`RECESS_UNDERSIDE_0.6` が裏の φ8.2×深さ0.6 の凹み（φ8×0.5 の鉄の円板。カバーは上ケースの φ6×3 磁石で留める、2026-10-24。2026-12-30 から2か所）。厚さは MX 3.0 / ロープロ 2.5。
 
 ## oneshot/centre_hole.py / centre_reroute.py
 一回限り（2026-10-14 適用済み）。KiCad の Python（`C:/Program Files/KiCad/10.0/bin/python.exe`）で動かす。numpy と shapely はその Python 用に `kicad_site/` へ入れる（`<KiCad python> -m pip install --target kicad_site numpy shapely`）。
@@ -99,8 +110,14 @@ MCU カバー（ウォルナット）の発注用 DXF を `production/mcu_cover/
 ## oneshot/ec_ears.py
 EC 左 PCB（`pcb/ec/main`）に、上ケースへ M2 で留める耳4か所と M2 の穴6か所（H1〜H6）を入れた一回限りのスクリプト（2026-11-24 適用済み。再実行すると二重に入る）。KiCad の Python で動かし、あと `kicad-cli pcb drc --refill-zones --save-board`。耳は縁に垂直な幅8の長方形＋R4の半円（付け根 R1.5）。E1 は段差の上の辺を左へ伸ばした形、角の E3・E4 は縁から円へ直線で伸ばす（へこみ無し）。Edge.Cuts は元の線・円弧を残し、耳のまわりだけ線と円弧で描き直す。kicad-cli は起動時のフォルダ読み込みで止まることがあるので、ゾーンの塗り直しは KiCad の Python（`pcbnew.ZONE_FILLER`）でもできる。
 
+## oneshot/inner_keys.py / inner_keys_plate.py
+MX の親指内側の 2 キー（SW29・SW30 と D29・D30、配線、右の回路図のシンボル）と、左右プレートのその穴を消した一回限りのスクリプト（2026-12-30 適用済み）。外形・ネジ・ほかの配線は変えていない。前の基板とプレートも、内側の 2 か所に何も付けなければ今のケースで使える。
+
 ## oneshot/ec_right/
 EC 右 PCB（`pcb/ec/right`）を ec_main のミラー＋MX 右の手前から作った一回限りのスクリプト一式（2026-12-05 適用済み）。順番と使う Python は同じフォルダの `README.md`。
+
+## oneshot/ec_gasket/
+EC 左右 PCB の耳を取り、プレートへの M2 の穴 11 か所を開けた一回限りのスクリプト（2026-12-30 適用済み）。順番と結果は同じフォルダの `README.md`。上の `ec_ears.py` の耳はこれで無くなった。
 
 ## oneshot/shorten_tabs.py
 プレートのタブを5→2.5mmにした一回限りのスクリプト（2026-10-02に適用済み。再実行するとさらに短くなる）。2026-10-09 に `cut -0.9 keep 1.2` で 2.5→3.4mm に伸ばした（適用済み）。

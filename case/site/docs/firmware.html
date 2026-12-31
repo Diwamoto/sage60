@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ファームウェア - Docs - sage60</title>
-<meta name="description" content="sage60 の ZMK ファームウェア。ビルド、キーマップ、トラックボール、ピン割り当て、EC の校正。">
+<title>ファームウェア - sage60</title>
+<meta name="description" content="ZMK の書き込み、レイヤー、ピン割り当て。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
+<main>
+<div class="text">
 <section>
  <h1>ファームウェア</h1>
- <p class="lede"><a href="https://zmk.dev/">ZMK</a> を使います。左が親機で、PC との接続とキーマップを受け持ちます。右はキーとボールの動きを無線で左へ送ります。</p>
+ <p class="lead"><a href="https://zmk.dev/">ZMK</a> を使います。左が親機で、PC との接続とキーマップを受け持ちます。右はキーとボールの動きを無線で左へ送ります。</p>
 </section>
 <section id="build">
  <h2>ビルドと書き込み</h2>
@@ -102,7 +102,7 @@
   <li>ビルドの一覧：<a href="https://github.com/Diwamoto/sage60/blob/main/firmware/zmk/build.yaml"><code>firmware/zmk/build.yaml</code></a></li>
  </ul>
 </section>
-</article>
+</div>
 </main>
 
 <footer><div class="wrap">

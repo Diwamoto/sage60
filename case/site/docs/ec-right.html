@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EC 右基板 - sage60</title>
+<meta name="description" content="東プレ（静電容量）版の右手側のメイン基板。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="page">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main>
+<div class="part">
+<div class="head"><div><h1>EC 右 <span class="tag">設計中</span></h1><p>東プレ版の右基板。センサーとは舌ではなく、XIAO の真下からケーブルでつなぎます。</p></div><div class="fig"><div><b>26</b><span>キー</span></div><div><b>134.9 × 111.5</b><span>mm</span></div><div><b>11</b><span>M2 の穴</span></div></div></div>
+<figure class="board" data-board="ec_right_bottom"><figcaption>裏</figcaption><div><img src="img/ec_right_bottom.webp" width="1800" height="1489" alt="EC 右基板の裏"><span class="pin2" data-at="72,55.6" hidden><i></i><b>J3（センサーのケーブル）</b></span><span class="pin2" data-at="72.11,78.66" hidden><i></i><b>電池コネクタ</b></span><span class="pin2" data-at="68.82,102.04" hidden><i></i><b>読み取りモジュールのピン</b></span><span class="pin2" data-at="164.63,81.26" hidden><i></i><b>電極の裏は銅を抜く</b></span></div></figure>
+<div class="focus">
+ <div>
+  <img src="img/close_ec_right_cable.webp" loading="lazy" alt="XIAO の裏の 6 つの穴">
+  <h2>センサーは 6 本の線で</h2>
+  <p>XIAO の真下の穴に、裏から線をはんだ付けします。白いコネクタ J2 は予備で、付けなくて構いません。</p>
+ </div>
+ <div>
+  <img src="img/close_ec_right_sense.webp" loading="lazy" alt="裏の配線">
+  <h2>ノイズの元を、遠ざける</h2>
+  <p>舌をやめたことで、センサーの信号が基板を横切らなくなりました。配線の合計は 3178 mm から 2196 mm に減り、キーの検知線のすぐ脇を走る区間もなくなりました。</p>
+ </div>
+ <div>
+  <img src="img/close_ec_right_thumb.webp" loading="lazy" alt="親指の 2 つの電極">
+  <h2>親指は 2 キー</h2>
+  <p>MX 右と同じ並びです。外側はトラックボールの場所です。</p>
+ </div>
+</div>
+<figure class="board" data-board="ec_right_top"><figcaption>表</figcaption><div><img src="img/ec_right_top.webp" width="1800" height="1489" loading="lazy" alt="EC 右基板の表"><span class="pin2" data-at="68.78,60" hidden><i></i><b>XIAO nRF52840 Plus</b></span><span class="pin2" data-at="72.17,133.44" hidden><i></i><b>M2 の穴</b></span><span class="pin2" data-at="164.63,81.26" hidden><i></i><b>電極</b></span></div></figure>
+
+<div class="data"><div>
+<section id="j3">
+ <h2>J3 の線</h2>
+ <div class="tbl"><table>
+  <thead><tr><th></th><th>USB 側</th><th>中</th><th>手前</th></tr></thead>
+  <tbody>
+   <tr><th>奥の列（スイッチ側）</th><td>CS</td><td>3.3V（3V）</td><td>MOTION（MO）</td></tr>
+   <tr><th>手前の列</th><td>SDIO（SD）</td><td>GND（G）</td><td>SCLK（CK）</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">かっこの中は基板の印字です。線は信号名で合わせます。</p>
+</section>
+<section id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/right/ec_right.kicad_pcb"><code>pcb/ec/right/ec_right.kicad_pcb</code></a></li>
+  <li>ケーブルにした経緯：<a href="https://github.com/Diwamoto/sage60/blob/main/case/oneshot/ec_right_cable/README.md"><code>case/oneshot/ec_right_cable/README.md</code></a></li>
+ </ul>
+</section>
+</div></div>
+</div>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>

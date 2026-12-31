@@ -3,6 +3,7 @@ ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/
 SCR = os.path.join(ROOT, 'case', '')
 LP = globals().get('LP', False)          # low-profile variant: its own documents and *_lp_spec.json
 EC = globals().get('EC', False)          # EC (Topre) left: left_ec_spec.json from make_ec.py (2026-11-26)
+EC_TOP = globals().get('EC_TOP', False)  # the EC board as the reference in the MX case (stage5 and the checks); the case itself is the same one
 SFX = '_ec' if EC else '_lp' if LP else ''
 DOC = 'sage60_case'                      # one document for every variant (Fusion personal: 10 editable docs); stage0 rebuilds it
 app = adsk.core.Application.get()
@@ -221,8 +222,7 @@ def top_fillet(r, spec, name='TOP_FILLET'):
     MCU cover.  stage3, before stage4's cuts (after them the right side failed, ASM_BAD_BOUNDARY_COEDGE, 2026-11-08)"""
     m = r.bRepBodies.itemByName('MOCK_A')
     ring = _polylines(spec['TOP_WALL_OUTER'])
-    bx = [p for c in spec['TOP_MCU_OPEN'] if c[0] == 'line' for p in c[1:3]]
-    x0, x1 = min(p[0] for p in bx), max(p[0] for p in bx); y0, y1 = min(p[1] for p in bx), max(p[1] for p in bx)
+    zt = design(DOC).userParameters.itemByName('top_h').value       # cm; the wall under the cover is higher (LP) or lower (MX)
     es = []
     for e in m.edges:
         if e.faces.count != 2: continue
@@ -231,7 +231,7 @@ def top_fillet(r, spec, name='TOP_FILLET'):
         ns = [f.evaluator.getNormalAtPoint(q)[1] for f in e.faces]
         if not (any(n.z > 0.99 for n in ns) and any(abs(n.z) < 0.05 for n in ns)): continue
         xy = (q.x * 10, q.y * 10)
-        if x0 - 0.01 <= xy[0] <= x1 + 0.01 and y0 - 0.01 <= xy[1] <= y1 + 0.01: continue    # under the walnut cover
+        if abs(q.z - zt) > 0.001: continue    # under the walnut cover
         if _dist(xy, ring) < 0.05: es.append(e)
     ff = r.features.filletFeatures
     i = ff.createInput(); i.addConstantRadiusEdgeSet(oc(es), VI.createByString('top_fillet'), False)

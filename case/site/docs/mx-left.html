@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MX 左基板 - sage60</title>
+<meta name="description" content="sage60 の左手側のメイン基板。MX と Choc v2 の両対応。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="page">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main>
+<div class="part">
+<div class="head"><div><h1>MX 左</h1><p>左手側のメイン基板。MX と Choc v2 のどちらも、同じ 1 枚に挿せます。</p></div><div class="fig"><div><b>28</b><span>キー</span></div><div><b>134.9 × 111.5</b><span>mm</span></div><div><b>2 層</b><span>1.6 mm</span></div></div></div>
+<figure class="board" data-board="mx_left_top"><figcaption>表</figcaption><div><img src="img/mx_left_top.webp" width="1800" height="1489" alt="左基板の表"><span class="pin2" data-at="181,34" hidden><i></i><b>XIAO nRF52840</b></span><span class="pin2" data-at="188.43,54.86" hidden><i></i><b>電源スイッチ</b></span><span class="pin2" data-at="84.82,57.15" hidden><i></i><b>MX / Choc v2 両対応の穴</b></span><span class="pin2" data-at="181.6,103.8" hidden><i></i><b>磁石の柱の逃げ</b></span></div></figure>
+<div class="focus">
+ <div>
+  <img src="img/close_mx_left_xiao.webp" loading="lazy" alt="基板の内側の端に付いた XIAO">
+  <h2>XIAO nRF52840</h2>
+  <p>左が親機です。PC とつながり、キーマップもここで動きます。</p>
+ </div>
+ <div>
+  <img src="img/close_mx_left_key.webp" loading="lazy" alt="スイッチ 1 個分の穴">
+  <h2>2 種類の足を、1 か所に</h2>
+  <p>MX と Choc v2 の足の穴を重ねてあります。中心の穴は φ5 で、Choc v2 の太い軸も通ります。</p>
+ </div>
+ <div>
+  <img src="img/close_mx_left_notch.webp" loading="lazy" alt="縁の半円の切り欠き">
+  <h2>磁石の柱をよける</h2>
+  <p>上下のケースを留める φ6 磁石の柱が、親指キーと右端の列の間を通ります。</p>
+ </div>
+</div>
+<figure class="board" data-board="mx_left_bottom"><figcaption>裏</figcaption><div><img src="img/mx_left_bottom.webp" width="1800" height="1489" loading="lazy" alt="左基板の裏"><span class="pin2" data-at="84.82,52.6" hidden><i></i><b>ホットスワップソケット</b></span><span class="pin2" data-at="73.39,99.43" hidden><i></i><b>ダイオード</b></span><span class="pin2" data-at="181.4,54.55" hidden><i></i><b>電池コネクタ</b></span></div></figure>
+<div class="focus">
+ <div>
+  <img src="img/close_mx_left_socket.webp" loading="lazy" alt="裏のソケットとダイオード">
+  <h2>はんだ付けなしで交換</h2>
+  <p>スイッチはソケットに挿すだけです。隣の小さな部品は、キーごとに 1 個のダイオードです。</p>
+ </div>
+ <div>
+  <img src="img/close_mx_left_power.webp" loading="lazy" alt="電池コネクタと電源スイッチの足">
+  <h2>電池はここに</h2>
+  <p>JST PH のコネクタです。隣の 3 本足のスライドスイッチで電源を切ります。</p>
+ </div>
+</div>
+<div class="data"><div>
+<section id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <tbody>
+   <tr><th>マイコン</th><td>XIAO nRF52840</td></tr>
+   <tr><th>マトリクス</th><td>6 列 × 5 行、col2row。最下行は親指の 4 キー</td></tr>
+   <tr><th>電池コネクタ</th><td>JST PH（S2B-PH-K）</td></tr>
+   <tr><th>電源スイッチ</th><td>3 ピン THT、2.54 mm ピッチ</td></tr>
+   <tr><th>ピン割り当て</th><td><a href="firmware.html#pins">ファームウェア</a></td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/mx/left/mx.kicad_pcb"><code>pcb/mx/left/mx.kicad_pcb</code></a>（同じ場所に回路図）</li>
+  <li>発注：Actions の <code>gerber-mx_left</code>（<a href="production.html">発注データ</a>）</li>
+ </ul>
+</section>
+</div></div>
+</div>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>

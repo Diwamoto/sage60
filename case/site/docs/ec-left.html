@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EC 左基板 - sage60</title>
+<meta name="description" content="東プレ（静電容量）版の左手側のメイン基板。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<nav aria-label="メイン">
+ <a class="logo" href="../">sage60</a>
+ <a href="../">ギャラリー</a>
+ <a href="./" aria-current="page">Docs</a>
+ <a href="https://github.com/Diwamoto/sage60">GitHub</a>
+</nav>
+
+<main>
+<div class="part">
+<div class="head"><div><h1>EC 左 <span class="tag">設計中</span></h1><p>東プレのスイッチを載せる左基板。スイッチの足を挿す穴はなく、電極だけが並びます。</p></div><div class="fig"><div><b>28</b><span>キー</span></div><div><b>134.9 × 111.5</b><span>mm</span></div><div><b>11</b><span>M2 の穴</span></div></div></div>
+<figure class="board" data-board="ec_left_top"><figcaption>表</figcaption><div><img src="img/ec_left_top.webp" width="1800" height="1489" alt="EC 左基板の表"><span class="pin2" data-at="81.2,81.26" hidden><i></i><b>電極</b></span><span class="pin2" data-at="71.69,71.73" hidden><i></i><b>M2 の穴</b></span><span class="pin2" data-at="177.02,102.04" hidden><i></i><b>読み取りモジュールの席</b></span><span class="pin2" data-at="177.06,60" hidden><i></i><b>XIAO nRF52840 Plus</b></span></div></figure>
+<div class="focus">
+ <div>
+  <img src="img/close_ec_left_pad.webp" loading="lazy" alt="キー 1 個分の電極">
+  <h2>足の穴の代わりに、電極</h2>
+  <p>押し込むと、この上の静電容量が増えます。接点がないので、どの深さで反応させるかをファームウェアで決められます。</p>
+ </div>
+ <div>
+  <img src="img/close_ec_left_screw.webp" loading="lazy" alt="ハウジングの間の M2 の穴">
+  <h2>ネジでプレートに吊るす</h2>
+  <p>スイッチで固定できないので、裏から M2 のネジを通し、プレートのタップに留めます。</p>
+ </div>
+ <div>
+  <img src="img/close_ec_left_scan.webp" loading="lazy" alt="読み取りモジュールのピン穴">
+  <h2>読み取りモジュールの席</h2>
+  <p><a href="scan-module.html">読み取りモジュール</a>が、部品面を下にして載ります。MCU カバーの下に隠れる場所です。</p>
+ </div>
+</div>
+<figure class="board" data-board="ec_left_bottom"><figcaption>裏</figcaption><div><img src="img/ec_left_bottom.webp" width="1800" height="1489" loading="lazy" alt="EC 左基板の裏"><span class="pin2" data-at="173.7,78.66" hidden><i></i><b>電池コネクタ</b></span><span class="pin2" data-at="81.2,81.26" hidden><i></i><b>電極の裏は銅を抜く</b></span></div></figure>
+
+<div class="data"><div>
+<section id="spec">
+ <h2>仕様</h2>
+ <div class="tbl"><table>
+  <tbody>
+   <tr><th>マイコン</th><td>XIAO nRF52840 Plus</td></tr>
+   <tr><th>外形</th><td>MX 左と同じ。同じケースに入る</td></tr>
+   <tr><th>裏のグラウンド</th><td>網目。電極の裏は丸く抜く</td></tr>
+   <tr><th>プレートとの間隔</th><td>4.76 mm（試作で確かめる）</td></tr>
+  </tbody>
+ </table></div>
+</section>
+<section id="files">
+ <h2>ファイル</h2>
+ <ul>
+  <li>元データ：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/main/ec.kicad_pcb"><code>pcb/ec/main/ec.kicad_pcb</code></a>（同じ場所に回路図）</li>
+  <li>組み合わせ方は <a href="ec.html">EC（東プレ）版</a></li>
+ </ul>
+</section>
+</div></div>
+</div>
+</main>
+
+<footer><div class="wrap">
+ <span>sage60 は個人製作のプロトタイプです。販売はしていません。</span>
+ <span>本体は MIT。センサー基板とロープロのトラックボールケースは <a href="trackball.html#license">GPL-3.0（別リポジトリ）</a></span>
+</div></footer>
+
+<script src="docs.js"></script>
+</body>
+</html>

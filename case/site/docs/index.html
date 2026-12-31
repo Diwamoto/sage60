@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Docs - sage60</title>
-<meta name="description" content="sage60 を構成する部品の解説。何のための部品か、どう組み合わさるか、なぜその形か。">
+<meta name="description" content="sage60 を構成する部品を 1 つずつ見る。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
@@ -16,64 +16,52 @@
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section data-view="hero">
- <h1>Docs</h1>
- <p class="lede">sage60 を構成する部品を 1 つずつ解説する資料です。何のための部品か、隣の部品とどう組み合わさるか、なぜその形なのか、どのファイルで作るのかをまとめています。</p>
- <p class="note">3D モデルは、読んでいる章に合わせて動きます。座標はプレート上面を z = 0 とし、単位は mm です。数値の正はリポジトリのコード（<a href="https://github.com/Diwamoto/sage60/blob/main/case/casegeo.py"><code>case/casegeo.py</code></a> と <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/stage0.py"><code>case/fusion/stage0.py</code></a>）で、食い違ったらコードに従います。</p>
-</section>
-<section data-view="explode" id="parts">
- <h2>部品</h2>
- <div class="cards">
-  <a href="pcb.html"><b>メイン基板</b><span>左右 2 枚。MX と Choc v2 のどちらも挿せるホットスワップ</span></a>
-  <a href="plate.html"><b>プレート</b><span>厚さ 1.2 mm。スイッチを支え、タブでガスケットに挟まれる</span></a>
-  <a href="case.html"><b>ケース</b><span>上下 2 分割。ガスケット、磁石、7° の傾斜、USB の開口</span></a>
-  <a href="mcu-cover.html"><b>MCU カバー</b><span>アンテナの上だけウォルナットにする、磁石で外れるふた</span></a>
-  <a href="trackball.html"><b>トラックボール</b><span>φ34 のボール、カップ、センサー基板、J1 コネクタ</span></a>
-  <a href="foam.html"><b>フォームとバッテリー</b><span>空洞を埋める吸音フォームと、床に収まる電池</span></a>
-  <a href="tent.html"><b>テント</b><span>机側の磁石に吸い付く 12° のくさび</span></a>
-  <a href="ec.html"><b>EC（東プレ）版</b><span>設計中。静電容量スイッチの基板と、MX との違い</span></a>
-  <a href="scan-module.html"><b>読み取りモジュール</b><span>設計中の EC 版で、静電容量を電圧に変える小さな基板</span></a>
+<main>
+<div class="story">
+ <div class="pin" id="homePin"><div id="stage" aria-label="Docs の 3D モデル。ドラッグで回転"><span class="hint">ドラッグで回転</span></div></div>
+ <div class="steps">
+  <section class="step" data-view="docIndex">
+   <h1>中身を、1 つずつ。</h1>
+   <p class="lead">名前を選ぶと、その部品のページを開きます。</p>
+  </section>
  </div>
- <p>作るときは、<a href="assembly.html">組み立て</a>、<a href="firmware.html">ファームウェア</a>、<a href="production.html">発注データ</a>を見てください。</p>
-</section>
-<section data-view="explode" id="stack">
- <h2>重なり方</h2>
- <p>下から順に、下ケース、メイン基板、プレート、上ケース、キーキャップと重なります。基板はスイッチを通してプレートにつながり、プレートはガスケットで上下のケースに挟まれます。基板もプレートも、ケースには固定しません。上ケースは下ケースごと上から被さり、磁石で留まります。</p>
- <p>右は、左を x = 122.92 で反転し、トラックボールの分を足した形です。</p>
-</section>
-<section data-view="compare" id="variants">
- <h2>3 つの版</h2>
- <div class="tbl"><table>
-  <thead><tr><th></th><th>MX</th><th>ロープロ</th><th>EC <span class="tag">設計中</span></th></tr></thead>
-  <tbody>
-   <tr><th>スイッチ</th><td>Cherry MX 互換</td><td>Kailh Choc v2</td><td>東プレ（静電容量）</td></tr>
-   <tr><th>キー数</th><td colspan="2">58（左 30、右 28）</td><td>54（左 28、右 26）</td></tr>
-   <tr><th>基板</th><td colspan="2">共通</td><td>専用。外形は MX と同じ</td></tr>
-   <tr><th>プレート</th><td colspan="2">共通、1.2 mm</td><td>専用、1.2 mm</td></tr>
-   <tr><th>プレート上面から基板上面</th><td>5.0 mm</td><td>2.2 mm</td><td>5.96 mm（未実測）</td></tr>
-   <tr><th>傾斜</th><td>7°</td><td>なし</td><td>7°（下ケースが MX と共通）</td></tr>
-   <tr><th>ケース</th><td>専用</td><td>専用</td><td>上ケースだけ専用。下ケースと MCU カバーは MX と共通</td></tr>
-  </tbody>
- </table></div>
- <p>ロープロの方針は、余白と隙間を詰めてできるだけ薄くすることです。MX と構造は同じで、数値だけを変えています（<a href="case.html#variants">高さの一覧</a>）。</p>
-</section>
-<section data-view="hero" id="license">
- <h2>ライセンス</h2>
- <p>本体は MIT です（<a href="https://github.com/Diwamoto/sage60/blob/main/LICENSE"><code>LICENSE</code></a>）。PMW3610 のセンサー基板と、roBa 由来のトラックボールケースは GPL-3.0 なので、このリポジトリには入れず <a href="https://github.com/Diwamoto/roBa/tree/sage60">Diwamoto/roBa の sage60 ブランチ</a>に分けています。くわしくは<a href="trackball.html#license">トラックボール</a>のページにあります。</p>
-</section>
-<section data-view="hero" id="open">
- <h2>未決事項</h2>
+</div>
+<div class="part" id="parts">
+<section><h2 class="sec">基板</h2>
+<div class="tiles">
+ <a href="mx-left.html"><img src="img/mx_left_top.webp" loading="lazy" alt=""><b>MX 左</b><span>28 キー。PC とつながる親機</span></a>
+ <a href="mx-right.html"><img src="img/mx_right_top.webp" loading="lazy" alt=""><b>MX 右</b><span>26 キー。センサーへ伸びる舌</span></a>
+ <a href="ec-left.html"><img src="img/ec_left_top.webp" loading="lazy" alt=""><b>EC 左 <span class="tag">設計中</span></b><span>28 キー。足の穴の代わりに電極</span></a>
+ <a href="ec-right.html"><img src="img/ec_right_top.webp" loading="lazy" alt=""><b>EC 右 <span class="tag">設計中</span></b><span>26 キー。センサーはケーブルで</span></a>
+ <a href="scan-module.html"><img src="img/scan_module_top.webp" loading="lazy" alt=""><b>読み取りモジュール <span class="tag">設計中</span></b><span>EC の静電容量を電圧に変える</span></a>
+ <a href="trackball.html#j1"><b>センサー基板</b><span>PMW3610 を載せ、ボールの横に立つ。GPL-3.0 なので別リポジトリ</span></a>
+</div></section>
+<section><h2 class="sec">そのほかの部品</h2>
+<div class="tiles three">
+ <a href="trackball.html"><b>トラックボール</b><span>φ34 のボールとカップ、センサー</span></a>
+ <a href="foam.html"><b>フォームとバッテリー</b><span>空洞を埋めるフォームと、床に収まる電池</span></a>
+ <a href="tent.html"><b>テント</b><span>磁石で付く 12° のくさび</span></a>
+ <a href="ec.html"><b>EC（東プレ）版 <span class="tag">設計中</span></b><span>静電容量スイッチの構造と、MX との違い</span></a>
+</div></section>
+<section><h2 class="sec">作る</h2>
+<div class="tiles three">
+ <a href="assembly.html"><b>組み立て</b><span>必要な部品と、組む順番</span></a>
+ <a href="firmware.html"><b>ファームウェア</b><span>書き込み、レイヤー、ピン割り当て</span></a>
+ <a href="production.html"><b>発注データ</b><span>どのファイルを、どこに頼むか</span></a>
+</div></section>
+<div class="data"><div>
+<section id="open">
+ <h2>まだ決まっていないこと</h2>
  <ul>
   <li>クリアランスの確定値は、実物で決めます。</li>
   <li>Choc v2 の取付高さ 2.2 mm は、v1 と同じと仮定しています（未実測）。</li>
-  <li>スライドスイッチの開口の高さは、部品が決まってからつまみに合わせます。</li>
-  <li>MCU カバーは外壁側をひねると回ります。気になればピンを足します。</li>
-  <li>EC 版の未確認の項目は、<a href="ec.html#open">EC のページ</a>にまとめています。</li>
+  <li>電源スイッチの開口の高さは、部品が決まってからつまみに合わせます。</li>
+  <li>EC 版の未確認の項目は、<a href="ec.html#open">EC のページ</a>にあります。</li>
  </ul>
+ <p class="note">単位は mm、高さはプレートの上面を 0 としています。数値が食い違ったら、<a href="https://github.com/Diwamoto/sage60/blob/main/case/casegeo.py"><code>case/casegeo.py</code></a> と <a href="https://github.com/Diwamoto/sage60/blob/main/case/fusion/stage0.py"><code>case/fusion/stage0.py</code></a> が正です。</p>
 </section>
-</article>
+</div></div>
+</div>
 </main>
 
 <footer><div class="wrap">

@@ -3,85 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EC（東プレ）版 - Docs - sage60</title>
-<meta name="description" content="設計中の静電容量（東プレ）版。固定のしかた、MX との違い、未確認の項目。">
+<title>EC（東プレ）版 - sage60</title>
+<meta name="description" content="東プレの静電容量スイッチを使う版。設計中。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
+<body class="docs">
 <nav aria-label="メイン">
  <a class="logo" href="../">sage60</a>
  <a href="../">ギャラリー</a>
- <a href="./" aria-current="true">Docs</a>
+ <a href="./" aria-current="page">Docs</a>
  <a href="https://github.com/Diwamoto/sage60">GitHub</a>
 </nav>
 
-<main id="docs">
-<article id="art">
-<section>
- <h1>EC（東プレ）版 <span class="tag">設計中</span></h1>
- <p class="lede">東プレの静電容量スイッチを使う版です。基板とプレートと上ケースを専用にし、下ケースと MCU カバーは MX 版と共用します。</p>
- <p class="warn"><b>この構成はまだ組んで確かめていません。</b>このページは 2026-12-30 の設計を書いています。リポジトリの EC のファイルと、ギャラリーの EC のモデルは、それより前の構造（基板の耳を上ケースにネジ留めする形）のままです。</p>
-</section>
-<section id="structure">
- <h2>固定のしかた</h2>
- <p>東プレ用の基板には、電極のパッドがあるだけで、スイッチの足を挿す穴がありません。MX のようにスイッチで基板をプレートにつなげないので、ネジで留めます。</p>
- <ul>
-  <li>プレートに M2 のタップを片側 11 か所切り、下から基板を通して M2×8 の低頭ネジで留めます。</li>
-  <li>ネジで一体になったプレートと基板を、MX と同じようにプレートのタブでガスケットに挟みます。</li>
-  <li>ハウジングはプレートの穴を通って基板に乗ります。</li>
- </ul>
- <figure><svg class="stack" viewBox="0 0 455 168" role="img" aria-label="EC の高さ方向の積層図"><text x="0" y="16" font-size="14" font-weight="600" fill="#17191c">キーの所</text><rect x="0" y="34" width="86" height="12" fill="#d4a437"/><text x="43" y="44" font-size="10.5" text-anchor="middle" fill="#fff">プレート</text><rect x="0" y="46" width="86" height="47.6" fill="#9aa0a6"/><text x="43" y="73.8" font-size="10.5" text-anchor="middle" fill="#17191c">ハウジング</text><rect x="0" y="93.6" width="86" height="16" fill="#0b0c0d"/><text x="43" y="105.6" font-size="10.5" text-anchor="middle" fill="#fff">基板</text><rect x="0" y="144" width="86" height="20" fill="#303236"/><text x="43" y="158" font-size="10.5" text-anchor="middle" fill="#fff">床（MX と共通）</text><path d="M86 34h10" stroke="#5d636b"/><text x="100" y="38" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">0 プレート上面</text><path d="M86 93.6h10" stroke="#5d636b"/><text x="100" y="97.6" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−5.96 基板上面</text><path d="M86 144h10" stroke="#5d636b"/><text x="100" y="148" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−11 床</text><text x="240" y="16" font-size="14" font-weight="600" fill="#17191c">モジュールの所</text><rect x="240" y="35.6" width="86" height="16" fill="#b6a98f"/><text x="283" y="47.6" font-size="10.5" text-anchor="middle" fill="#17191c">モジュール</text><rect x="240" y="51.6" width="86" height="42" fill="#9aa0a6"/><text x="283" y="76.6" font-size="10.5" text-anchor="middle" fill="#17191c">ソケット 4.2</text><rect x="240" y="93.6" width="86" height="16" fill="#0b0c0d"/><text x="283" y="105.6" font-size="10.5" text-anchor="middle" fill="#fff">基板</text><rect x="240" y="144" width="86" height="20" fill="#303236"/><text x="283" y="158" font-size="10.5" text-anchor="middle" fill="#fff">床（MX と共通）</text><path d="M326 35.6h10" stroke="#5d636b"/><text x="340" y="39.6" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−0.16 モジュール上面</text><path d="M326 93.6h10" stroke="#5d636b"/><text x="340" y="97.6" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−5.96 基板上面</text><path d="M326 144h10" stroke="#5d636b"/><text x="340" y="148" font-size="11" fill="#5d636b" font-family="JetBrains Mono,monospace">−11 床</text></svg><figcaption>プレート上面を基準にした高さの積層図。4.76 mm は資料の値で、実測していません。</figcaption></figure>
+<main>
+<div class="story">
+ <div class="pin" id="homePin"><div id="stage" aria-label="EC（東プレ）版 の 3D モデル。ドラッグで回転"><span class="hint">ドラッグで回転</span></div></div>
+ <div class="steps">
+  <section class="step" data-view="ecHero">
+   <h1>EC（東プレ）版</h1>
+   <p class="lead">東プレの静電容量スイッチを使う版。ケースは MX と同じで、中身だけが変わります。<span class="tag">設計中</span></p>
+  </section>
+  <section class="step" data-view="ecStack" id="structure">
+   <h2>接点の代わりに、ドーム。</h2>
+   <p>上から、プレート、ハウジングとスライダー、ラバードーム、基板。押し込む深さを、基板の電極が読みます。</p>
+  </section>
+  <section class="step" data-view="ecScrew" id="screw">
+   <h2>ここだけは、ネジ留め。</h2>
+   <p>スイッチの足がないので、裏から M2×8 の低頭ネジを片側 11 本通し、プレートに直接留めます。</p>
+  </section>
+  <section class="step" data-view="ecCase" id="case">
+   <h2>挟み方は、MX のまま。</h2>
+   <p>ネジで一体になったプレートと基板を、同じタブで挟みます。空いた内側の端に<a href="scan-module.html">読み取りモジュール</a>が載ります。</p>
+  </section>
+ </div>
+</div>
+<div class="data"><div>
+<section id="boards">
+ <h2>基板</h2>
+ <div class="tiles">
+ <a href="ec-left.html"><img src="img/ec_left_top.webp" loading="lazy" alt=""><b>EC 左 <span class="tag">設計中</span></b><span>28 キー。足の穴の代わりに電極</span></a>
+ <a href="ec-right.html"><img src="img/ec_right_top.webp" loading="lazy" alt=""><b>EC 右 <span class="tag">設計中</span></b><span>26 キー。センサーはケーブルで</span></a>
+</div>
 </section>
 <section id="diff">
- <h2>MX 版との違い</h2>
+ <h2>MX との違い</h2>
  <div class="tbl"><table>
   <thead><tr><th></th><th>MX</th><th>EC</th></tr></thead>
   <tbody>
-   <tr><th>キー</th><td>58（左 30、右 28）</td><td>54（左 28、右 26）</td></tr>
-   <tr><th>内側の列の 2 キー</th><td>あり</td><td>なし。その場所に<a href="scan-module.html">読み取りモジュール</a>が入る</td></tr>
-   <tr><th>基板の外形</th><td colspan="2">同じ</td></tr>
+   <tr><th>スイッチ</th><td>MX 互換、ソケット</td><td>東プレ、電極</td></tr>
    <tr><th>プレートの下面から基板</th><td>3.8 mm</td><td>4.76 mm</td></tr>
-   <tr><th>基板の固定</th><td>スイッチとソケット</td><td>M2×8 の低頭ネジ 11 本（片側）</td></tr>
-   <tr><th>ガスケット</th><td colspan="2">同じ（プレートのタブを上下から挟む）</td></tr>
-   <tr><th>上ケース</th><td>専用</td><td>専用。ガードがモジュールの上まで覆う</td></tr>
-   <tr><th>下ケース、MCU カバー</th><td colspan="2">共通</td></tr>
-   <tr><th>センサー基板</th><td>J1 のヘッダ</td><td>J3 に 6 芯のケーブルをハンダ付け。J2 は使わない</td></tr>
-   <tr><th>マイコン</th><td>左 XIAO nRF52840、右 Plus</td><td>左右とも XIAO nRF52840 Plus</td></tr>
+   <tr><th>基板の固定</th><td>スイッチ</td><td>M2×8 の低頭ネジ、片側 11 本</td></tr>
+   <tr><th>センサー基板</th><td>J1 に直結</td><td>J3 から 6 本のケーブル</td></tr>
+   <tr><th>マイコン（左）</th><td>XIAO nRF52840</td><td>XIAO nRF52840 Plus</td></tr>
+   <tr><th>ケース、MCU カバー、配列</th><td colspan="2">共通</td></tr>
   </tbody>
  </table></div>
 </section>
-<section id="why">
- <h2>なぜこの形か</h2>
- <ul>
-  <li><strong>下ケースを共用する。</strong>基板の外形を MX に揃えたので、同じ下ケースに収まります。基板の上面が MX より 0.96 mm 低いので、共用のケースは USB の切り欠きを 1.0 mm 深く、幅も少し広げました。</li>
-  <li><strong>耳をやめた。</strong>以前は基板から耳を出して上ケースのボスにネジ留めしていました。基板の外形が MX より大きくなり、下ケースも専用でした。</li>
- </ul>
-</section>
-<section id="plate">
- <h2>プレート</h2>
- <p>厚さ 1.2 mm で、材質は SUS304 の予定です。穴の形や塗装用の版は<a href="plate.html#ec">プレート</a>のページにあります。</p>
-</section>
 <section id="open">
- <h2>未確認の項目</h2>
+ <h2>まだ確かめていないこと</h2>
  <ul>
-  <li>1.2 mm の SUS304 に、JLCCNC で M2 のタップを切れるか。</li>
-  <li>プレートの下面から基板までの 4.76 mm。<a href="https://github.com/tomsmalley/custom-topre-guide">custom-topre-guide</a> の 3/16 インチのスペーサーの値で、試作で測ります。</li>
-  <li>穴の面取り。ガイドは 1.0 mm、いまの設計は 1.33 mm なので、ハウジングの角が当たれば 1.0 mm にします。</li>
-  <li>右手側の SPI のピンとボールの向き。実機での調整が要ります。</li>
+  <li>1.2 mm の SUS304 に、M2 のタップを切れるか（JLCCNC に確認）。</li>
+  <li>プレートの下面から基板までの 4.76 mm。<a href="https://github.com/tomsmalley/custom-topre-guide">custom-topre-guide</a> のスペーサーの値で、試作で測ります。</li>
+  <li>ハウジングの実寸。ネジの軸との隙間がほとんどないので、プレートの発注前に測ります。</li>
  </ul>
+ <p class="note">3D モデルのラバードームは、見た目のために起こした形です。</p>
 </section>
 <section id="files">
  <h2>ファイル</h2>
- <p>次の元データには、2026-12-30 の変更がまだ入っていません。参照用で、発注には使えません。</p>
  <ul>
-  <li>基板：<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/main/ec.kicad_pcb"><code>pcb/ec/main/ec.kicad_pcb</code></a>（左）、<a href="https://github.com/Diwamoto/sage60/blob/main/pcb/ec/right/ec_right.kicad_pcb"><code>pcb/ec/right/ec_right.kicad_pcb</code></a>（右）</li>
-  <li>プレート：<code>production/plate/ec_*</code></li>
-  <li>ケース：<a href="https://github.com/Diwamoto/sage60/blob/main/case/make_ec.py"><code>case/make_ec.py</code></a>、<a href="https://github.com/Diwamoto/sage60/blob/main/case/make_ec_right.py"><code>case/make_ec_right.py</code></a>、<code>production/case_print/*_ec_*</code></li>
+  <li>プレート：<a href="https://github.com/Diwamoto/sage60/blob/main/case/ec_gasket_plate.py"><code>case/ec_gasket_plate.py</code></a> と <a href="https://github.com/Diwamoto/sage60/tree/main/production/plate"><code>production/plate/ec_{left,right}_gasket_plate</code></a></li>
+  <li>ファームウェア：<a href="firmware.html#ec">校正の手順</a></li>
  </ul>
- <p>ファームウェアと校正の手順は<a href="firmware.html#ec">ファームウェア</a>にあります。</p>
 </section>
-</article>
+</div></div>
 </main>
 
 <footer><div class="wrap">
@@ -90,5 +85,10 @@
 </div></footer>
 
 <script src="docs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../viewer.js"></script>
+<script>docsStart();</script>
 </body>
 </html>
