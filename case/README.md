@@ -52,8 +52,10 @@ EC の基板・部品との干渉を見るときだけ、Fusion の exec の glo
 `'EC': True` と `make_ec.py` / `make_ec_right.py` は廃止した耳＋ボスの構造。`casegeo.py` の MCU まわりが変わったので、今流しても当時の形にはならない（要るときはコミット 5001468 で流す）。`foam_dxf.py` の `left_ec` のフォームもこの古い構造のもので、今のケースには合わない。
 - 基板モデルは `pcb_step.py left_ec right_ec`（EC の座標のまま出し、stage5 が MX の座標へずらす）。
 - 検査も同じ（`check.py`・`check_parts.py`・`check_sink.py`・`machinability.py` に `EC_TOP`）。右の `check_sink` は J2（JST SH、付けない）だけが床に当たる。それ以外は 0。stage6 の J1 のヘッダは EC には無い（ケーブル）。
-- スイッチの形は Fusion の `ec-switch`（自作のハウジング＋MX 軸スライダー、読み取り専用で保管）。`fusion/ec_switch.py` が `models/ec_switch.{step,stl}` に書き出し、stage5 とサイトのモデルが使う。つばの縦は 18.5 で、ネジ位置の計算（`ec_gasket_plate.py`、18.2）より大きい。18.5 が正しいと M2 の軸とハウジングの隙間は 0（軸心から 0.99）なので、プレート発注前に実物を測る。
-- ラバードームは公開データが見つからず、`ec_dome.py` で起こした見た目用（`models/ec_dome.stl`、サイトの EC モデルに使う）。高さ 7.82 は基板上面〜`ec-switch` のスライダー下面。裾は正方形のシート（18.3 角 × 0.86）で、縁をハウジングの下端が基板へ押さえる（0.86 は `ec-switch` の下端と基板の隙間）。円錐と肉厚は目分量。実物を測ったら先頭の定数を直して `ec_dome.py` → `site/build_models.py ec`。成形の型には使えない。
+- スイッチの形は Fusion の `ec-switch`（自作のハウジング＋MX 軸スライダー、読み取り専用で保管）。`fusion/ec_switch.py` が `models/ec_switch.{step,stl}` に書き出し、stage5 とサイトのモデルが使う。つばは 18.5 角に簡略化してあるが、Bit Trade One の図面（ADELCPS、btoshop.jp/products/adelcps の Housing.pdf）では 18.50（プレート穴 14.6 の向き）× 18.10（14 の向き。寸法の記入は無く図面の線から）、角 R2.85。M2 の軸との隙間は 0.07〜0.10（KiCad の OEM モデル 18.6 × 18.2 R3.2 で 0.14〜0.16）で、ネジ位置はそのまま。東プレ純正の図面は見つからない。
+- プレート下面〜基板上面は 4.50（2027-01-01、ユーザー「BTO版でいいよとりあえず」）：同図面の つば 3.90＋脚 0.60。前は OEM モデルと custom-topre-guide の 4.76。`make_ec.EC_PCB_GAP`・`stage5.py`・`check.py`・`pcb_step.py`・`build_models.py`・`ec_dome.py` に同じ値があるので、変えるときは全部直す。
+- ラバードームと円錐バネは `ec_dome.py` が Bit Trade One の図面（btoshop.jp/products/adelcpru の rubber.pdf、adelcps の spring.pdf）から起こす見た目用（`models/ec_dome.stl`・`ec_spring.stl`、サイトの EC モデルに使う）。ドームは全高 7.11・裾 φ13・上 φ7・シート 0.5。売り物はフルサイズ 1 枚のシートで、1 キーごとの正方形（18.3 角）に切って縁をハウジングに押さえさせる想定。成形の型には使えない。
+- 静止時のドームの上の遊び：BTO のプランジャーで 0.24（静音リングが入る所）、`ec-switch` のスライダーだと 0.45。BTO のプランジャーは MX 軸（十字 3.95）なので、そのまま MX のキーキャップが付く。
 - `export_3mf.py` と `export_step.py` は stage5 より前に流す（基板モデルがあると 1 ファイル 3 分、無ければ 1 秒）。
 
 ## プレートの3MF（試作プリント用）

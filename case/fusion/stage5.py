@@ -3,8 +3,8 @@ import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('
 exec(open(os.path.join(ROOT, 'case', 'fusion', 'fx.py'), encoding='utf-8').read())
 
 def ec_parts(d, r, top):
-    """what the EC STEP has no models of: Topre housings + sliders (models/ec_switch.step, from ec_switch.py), the scan module (upside down on 4.2 sockets, pin ends 1.0 over the plate),
-    the M2 screw heads under the PCB (low head 1.3 + the pan head's 2.1 as EC_PAN: check only)"""
+    """what the EC STEP has no models of: Topre housings + sliders (models/ec_switch.step, from ec_switch.py), the scan module (upside down on 4.2 sockets, pin ends 1.1 over the plate),
+    the M2 x 8 screws from under the PCB, ends 0.7 over the plate (low head 1.3 + the pan head's 2.1 as EC_PAN: check only)"""
     P = json.load(open(SCR + 'checkpts.json'))[SIDE + '_ec']; IDN = (adsk.core.Vector3D.create(1, 0, 0), adsk.core.Vector3D.create(0, 1, 0))
     for o in [o for o in r.occurrences if o.component.name.startswith('EC_PARTS')]: o.deleteMe()
     c = r.occurrences.addNewComponent(adsk.core.Matrix3D.create()).component; c.name = 'EC_PARTS'
@@ -22,8 +22,10 @@ def ec_parts(d, r, top):
             q.setToRotation(a, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0)); q.translation = adsk.core.Vector3D.create(x / 10, y / 10, 0)
             tbm.transform(b, q); c.bRepBodies.add(b, bf).name = name
     x0, y0, x1, y1 = P['module']; block('EC_MODULE', (x0 + x1) / 2, (y0 + y1) / 2, 0, x1 - x0, y1 - y0, top + 4.2, top + 5.8)
-    for x in ((x0 + x1) / 2 - 6.35, (x0 + x1) / 2 + 6.35): block('EC_MODULE_PINS', x, (y0 + y1) / 2, 0, 2.5, 20.3, top - 1.6 - 1.4, 0.9)
-    for x, y in P['screws']: c.bRepBodies.add(tbm.createCylinderOrCone(P3((x, y), top - 1.6), 0.2, P3((x, y), top - 1.6 - 1.3), 0.2), bf).name = 'EC_SCREW'
+    for x in ((x0 + x1) / 2 - 6.35, (x0 + x1) / 2 + 6.35): block('EC_MODULE_PINS', x, (y0 + y1) / 2, 0, 2.5, 20.3, top - 1.6 - 1.4, top + 6.86)
+    for x, y in P['screws']:
+        for z0, z1, rad in ((top - 1.6 - 1.3, top - 1.6, 0.2), (top - 1.6, top - 1.6 + 8, 0.1)):
+            c.bRepBodies.add(tbm.createCylinderOrCone(P3((x, y), z0), rad, P3((x, y), z1), rad), bf).name = 'EC_SCREW'
     bf.finishEdit(); print('EC_PARTS', c.bRepBodies.count)
 
 def run(_c):
@@ -31,7 +33,7 @@ def run(_c):
     for o in [o for o in r.occurrences if o.component.name.startswith('PCB_REF')]: o.deleteMe()
     v = lambda n: d.userParameters.itemByName(n).value          # cm
     m = adsk.core.Matrix3D.create()
-    gap = 0.476 if EC_TOP else v('pcb_gap')     # EC: Topre housings, PCB 0.96 lower than the MX's in the same case
+    gap = 0.45 if EC_TOP else v('pcb_gap')     # EC: Topre housings, PCB 0.70 lower than the MX's in the same case
     sx, sy = ((0.361412 if SIDE == 'left' else -0.361412), 2.41128) if EC_TOP else (0, 0)      # EC frame -> MX frame (ec_gasket_plate.EC)
     m.translation = adsk.core.Vector3D.create(sx, sy, -(v('plate_t') + gap) - 0.151)   # STEP board: bottom 0, top 1.51 mm
     # import into an occurrence that is already in place (moving the imported occurrence afterwards leaves some parts behind)

@@ -13,7 +13,7 @@ from casegeo import *
 import make_ec as E, make_right as R
 from tb import TBX, TBY
 
-EC_DZ = -(E.EC_PCB_GAP - PCB_GAP)                      # -0.96: the trackball assembly follows the PCB
+EC_DZ = -(E.EC_PCB_GAP - PCB_GAP)                      # -0.70 (-0.96 until 2027-01-01): the trackball assembly follows the PCB
 E.SIDE, E.EC_PCB, E.EC_SHIFT = -1, B + 'ec/right/ec_right.kicad_pcb', (-3.61412, 24.1128)
 E.SCREWS_KI = [(C2 - x, y) for x, y in E.SCREWS_KI[:4] + E.SCREWS_KI[5:]]   # E1-E4, E6 mirrored (KiCad x' = 245.84 - x)
 E.SCREWS = [E.to_mx(p) for p in E.SCREWS_KI]

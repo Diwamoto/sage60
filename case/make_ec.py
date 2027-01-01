@@ -17,7 +17,7 @@ import make_left
 
 EC_PCB = B + 'ec/main/ec.kicad_pcb'
 EC_SHIFT = (3.61412, 24.1128)          # EC (Fusion coords) -> MX left frame
-EC_PCB_GAP, EC_HEAD_CLR = 4.76, 2.0          # = Fusion pcb_gap / head_clr (stage0 EC_PARAMS / EC_EXTRA)
+EC_PCB_GAP, EC_HEAD_CLR = 4.50, 2.0          # = Fusion pcb_gap / head_clr (stage0 EC_PARAMS / EC_EXTRA)
 EC_MCU_R = 1.8                         # TOP_MCU_FILLET (Fusion mcu_r): the flat-underside fill makes that corner 11.5 deep -> R >= 1.65 (2026-12-05)
 EC_SEAT_LIP = CLR / 2   # fill left along the skirt face at the seat level (the ears there: CLR / 2 off it)
 EAR_OUT = 0.55                         # ear tip to the case outline at least: below it the outline grows there (2026-12-23, user: the right's 0.27 ear)

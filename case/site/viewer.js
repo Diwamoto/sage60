@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const BASE = new URL('.', document.currentScript.src).href;   // case/site/, from any page
 const CX = 122.92, CY = -75, RAD = Math.PI / 180;
 // how far each part lifts when exploded, mm
-const LIFT = {bottom:0, tb:32, ball:70, pcb:26, dome:37, plate:52, sw:52, top:90, cover:124, caps:150, tent:0};
+const LIFT = {bottom:0, tb:32, ball:70, pcb:26, spring:31, dome:39, plate:52, sw:52, top:90, cover:124, caps:150, tent:0};
 // views: focus half (both / L / R), target (production coords of that half, or scene coords for both), azimuth, elevation, distance, explode, hidden parts
 const VIEWS = {
  hero:   {f:'both', t:[0,-4,0],      az:-12, el:46, d:620},
@@ -14,10 +14,10 @@ const VIEWS = {
  cover:  {f:'L', t:[140,-30,2],       az:205, el:32, d:300},
  under:  {f:'L', t:[122,-75,-8],      az:18,  el:-48, d:640},
  stack:  {f:'L', t:[122,-75,0],       az:-30, el:32, d:330, hide:['caps','top','cover','sw']},
- open:   {f:'R', t:[122,-75,-5],      az:-16, el:58, d:340, hide:['caps','top','cover','plate','sw','dome','pcb','tb','ball']},
- floor:  {f:'L', t:[122,-75,-8],      az:12,  el:62, d:320, hide:['caps','top','cover','plate','sw','dome','pcb']},
+ open:   {f:'R', t:[122,-75,-5],      az:-16, el:58, d:340, hide:['caps','top','cover','plate','sw','dome','spring','pcb','tb','ball']},
+ floor:  {f:'L', t:[122,-75,-8],      az:12,  el:62, d:320, hide:['caps','top','cover','plate','sw','dome','spring','pcb']},
  switch: {f:'L', t:[190,-52,-2],      az:68,  el:20, d:170},
- ballopen:{f:'R',t:[150,-118,0],      az:40,  el:42, d:240, hide:['top','caps','cover','plate','sw','dome','ball']},
+ ballopen:{f:'R',t:[150,-118,0],      az:40,  el:42, d:240, hide:['top','caps','cover','plate','sw','dome','spring','ball']},
  compare:{f:'R', t:[105,-78,0],       az:-62, el:16, d:420},
  tent:   {f:'both', t:[0,0,22],      az:-14, el:12, d:700, tent:1},
  // docs pages: the part of the page on its own.  only: parts shown; ghost: parts shown as a faint shape around them; lift: mm per part;
@@ -50,7 +50,7 @@ const VIEWS = {
  tentOnly:{f:'both', t:[14,0,12],     az:-16, el:34, d:760, tent:1, v:'mx', only:['tent']},
  tentLift:{f:'L', t:[123,-75,8],      az:-30, el:14, d:440, tent:1, v:'mx', only:['tent','bottom','top'], ghost:['caps'], lift:{bottom:34,top:34,caps:34}, pins:[['12° のくさび',118,-128,-30]]},
  ecHero:  {f:'both', t:[0,-4,0],      az:-12, el:40, d:620, v:'ec'},
- ecStack: {f:'L', t:[123,-75,22],     az:22,  el:14, d:440, v:'ec', only:['pcb','dome','sw','plate'], lift:{pcb:0,dome:16,sw:34,plate:64}, pins:[['プレート',57,-100,64], ['ハウジングとスライダー',70,-86,36], ['ラバードーム',70,-86,14], ['メイン基板',60,-100,-6]]},
+ ecStack: {f:'L', t:[123,-75,28],     az:22,  el:14, d:470, v:'ec', only:['pcb','spring','dome','sw','plate'], lift:{pcb:0,spring:11,dome:27,sw:46,plate:76}, pins:[['プレート',57,-100,76], ['ハウジングとスライダー',70,-86,48], ['ラバードーム',70,-86,25], ['円錐バネ',70,-86,8], ['メイン基板',60,-100,-6]]},
  ecScrew: {f:'L', t:[118,-75,-4],     az:24,  el:-42, d:420, v:'ec', only:['pcb','plate','sw'], pins:[['M2×8',75.3,-47.6,-7.6], ['M2×8',131.5,-76.2,-7.6], ['M2×8',163.4,-110.9,-7.6]]},
  ecCase:  {f:'L', t:[118,-75,6],      az:-22, el:32, d:400, v:'ec', only:['bottom','plate','sw','pcb'], ghost:['top'], pins:[['読み取りモジュール',180.6,-78,0]]},
 };
@@ -91,6 +91,7 @@ function initGL(){
   pcb:new THREE.MeshStandardMaterial({color:0x0b0c0d, roughness:.55, envMapIntensity:.06}),
   sw:new THREE.MeshStandardMaterial({color:0x101113, roughness:.5, envMapIntensity:.25}),
   dome:new THREE.MeshStandardMaterial({color:0x7d8288, roughness:.85, envMapIntensity:.2}),
+  spring:new THREE.MeshStandardMaterial({color:0xc9ced4, metalness:.6, roughness:.35, envMapIntensity:.6}),
   caps:new THREE.MeshStandardMaterial({color:0x121315, roughness:.58, envMapIntensity:.35}),
   tb:new THREE.MeshStandardMaterial({color:0x1b1c1f, roughness:.55, envMapIntensity:.2, side:THREE.DoubleSide}),
   tent:new THREE.MeshStandardMaterial({color:0x3a3d42, roughness:.7, envMapIntensity:.15, side:THREE.DoubleSide}),

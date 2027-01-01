@@ -26,7 +26,7 @@ for side, f in PCBS.items():
     if sys.argv[1:] and side not in sys.argv[1:]: continue                 # pcb_step.py [left right left_ec right_ec]
     ec = side.endswith('_ec')
     txt = re.sub(r'\(model "([^"]*)"', fix, open(B + f, encoding='utf-8').read())
-    for sfx, (sw, cap, rim) in ({'': (None, 'keycap_mx.step', 5.96 + 6.0)} if ec else VARIANTS).items():
+    for sfx, (sw, cap, rim) in ({'': (None, 'keycap_mx.step', 5.70 + 6.0)} if ec else VARIANTS).items():
         n = [0]
         def add(m):
             n[0] += 1; return m.group(1) + (model(sw) if sw else '') + model(cap, rim) + m.group(2)

@@ -14,8 +14,8 @@ PCBS = {'left': 'mx/left/mx.kicad_pcb', 'right': 'mx/right/mx_right.kicad_pcb'}
 # rim above the plate, keycap (bottom, top, height), PCB top, as in pcb_step.py / fusion/keycap.py / stage0.py
 V = {'mx': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.0, stl='tb_placed.stl', cover=(3.9, 3.0), sw_top=(11.0, 11.0), sw_h=5.5),
      'lp': dict(sfx='_lp', rim=3.3, cap=(18.0, (15.5, 15.5), 3.5), pcb=-2.2, stl='tb_placed_lp.stl', cover=(4.8, 2.5), sw_top=(13.0, 13.0), sw_h=2.8),
-     # EC (Topre, ec_gasket_plate.py): the MX's case; PCB top -5.96 (pcb_gap 4.76), housings + sliders = models/ec_switch.stl (fusion/ec_switch.py)
-     'ec': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.96, cover=(3.9, 3.0))}
+     # EC (Topre, ec_gasket_plate.py): the MX's case; PCB top -5.70 (pcb_gap 4.50), housings + sliders = models/ec_switch.stl (fusion/ec_switch.py)
+     'ec': dict(sfx='', rim=6.0, cap=(18.0, (12.7, 14.5), 7.5), pcb=-5.70, cover=(3.9, 3.0))}
 BALL_R = 17.0
 # GPL-3.0 mesh: not copied into site/models, the page fetches it from the fork (pinned in trackball/README.md) and moves it
 TB_URL = re.search(r'^R=(\S+)', open(HERE + '/../trackball/README.md', encoding='utf-8').read(), re.M)[1] + '/trackballcase_low.stl'
@@ -124,7 +124,8 @@ for vk, c in V.items():
                 'pcb': extrude(shapely.affinity.translate(outline(path)[0], *sh), 1.6) + [0, 0, c['pcb'] - 1.6],
                 'caps': caps(ks, c['cap'], c['rim']),
                 'sw': place(ks, load(HERE + '/../models/ec_switch.stl'), 0),
-                'dome': place(ks, load(HERE + '/../models/ec_dome.stl'), c['pcb'])}      # ec_dome.py: looks only, not measured
+                'dome': place(ks, load(HERE + '/../models/ec_dome.stl'), c['pcb']),      # ec_dome.py: from Bit Trade One's drawings
+                'spring': place(ks, load(HERE + '/../models/ec_spring.stl'), c['pcb'])}
         else: parts = {
             'bottom': tris_3mf(P + 'case_print/sage60_%s%s_bottom.3mf' % (side, s)),
             'top': tris_3mf(P + 'case_print/sage60_%s%s_top.3mf' % (side, s)),

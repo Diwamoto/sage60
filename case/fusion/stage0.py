@@ -82,7 +82,7 @@ LP_PARAMS = {
 }
 # EC (Topre, left only): the PCB hangs from top-case bosses (M2), the plate floats on the housings, gasket over the tabs only
 EC_PARAMS = {
-    'pcb_gap': ('4.76 mm', 'プレート下面〜PCB上面（東プレ：鋼1.2プレート＋3/16インチのスペーサー。tomsmalley/custom-topre-guide。実測なし、試作で確認）'),
+    'pcb_gap': ('4.5 mm', 'プレート下面〜PCB上面（Bit Trade One のハウジングの図面：つば 3.90＋脚 0.60。2027-01-01、前は custom-topre-guide の 3/16 インチ＝4.76）'),
     'sock_h': ('0 mm', 'EC はホットスワップソケット無し'),
     'usb_sink': ('0 mm', 'EC：PCBは上ケースにネジ留めで沈まない'),
     'bat_sink': ('0 mm', 'EC：PCBは上ケースにネジ留めで沈まない'),

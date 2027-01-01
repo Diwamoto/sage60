@@ -1,14 +1,14 @@
 # interference checks for both sides (run after stage3/4; needs checkpts.json from make_checkpts.py)
 import adsk.core, adsk.fusion, json, struct
 import os; ROOT = os.path.normpath(globals().get('ROOT') or os.path.expanduser('~/Projects/sage60'))
-EC_TOP = globals().get('EC_TOP', False)         # the EC's PCB (0.96 lower) and plate in the MX case
+EC_TOP = globals().get('EC_TOP', False)         # the EC's PCB (0.70 lower) and plate in the MX case
 LP = globals().get('LP', False)                 # set LP=True in the exec globals for the low-profile documents
 DOCN = 'sage60_case'
 def zs(r):
     """z stack from the document's parameters (mm): plate_t, pcb top, USB receptacle centre, trackball seat"""
     v = lambda n: r.parentDesign.userParameters.itemByName(n).value * 10
     pt, gap = v('plate_t'), v('pcb_gap'); top = -(pt + gap)
-    if EC_TOP: top = -(pt + 4.76)
+    if EC_TOP: top = -(pt + 4.50)
     seat = -(pt + gap) - (v('tb_gap') + v('tb_leg_h')) if r.parentDesign.userParameters.itemByName('tb_gap') else None
     return pt, top, top + v('xiao_t') + v('usb_h_c') / 2, seat, v('mcu_cover_z'), v('usb_h')
 
